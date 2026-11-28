@@ -1,4 +1,4 @@
-# LakehouseBox agent skills: downloads (0.5.28)
+# LakehouseBox agent skills: downloads (0.5.29)
 
 Built from the `main` branch by its publish; do not edit here.
 
