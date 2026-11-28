@@ -7,7 +7,7 @@ Part of MCP (https://lakehousebox.com/docs/mcp/).
 
 ## The tools
 
-Thirteen tools only read, and are marked so (readOnlyHint, idempotentHint). connect_machine changes no data (readOnlyHint) but gives a machine a new token on each call. Nine change things: query_rw, document_table, set_agents_md, keep_account, talk_to_agent, ask_my_analyst, publish_artifact, delete_artifact and restore_change. query_rw and delete_artifact are marked destructiveHint, so a client that honours it asks before they run.
+Thirteen tools only read, and are marked so (readOnlyHint, idempotentHint). connect_machine changes no data (readOnlyHint) but gives a machine a new token on each call. Ten change things: query_rw, create_catalog, document_table, set_agents_md, keep_account, talk_to_agent, ask_my_analyst, publish_artifact, delete_artifact and restore_change. query_rw and delete_artifact are marked destructiveHint, so a client that honours it asks before they run.
 
 All twenty need the caller's key or token. All but open_public_catalog are bounded by the caller's grants. Name tables the way DuckDB does: catalog.namespace.table. A table in a catalog you cannot read answers 404, like one that does not exist.
 
@@ -23,6 +23,7 @@ All twenty need the caller's key or token. All but open_public_catalog are bound
 | open_public_catalog | another organisation's PUBLIC catalog, by <handle>/<catalog> | GET /v1/public/<handle>/<catalog>/connection |
 | connect_machine | a token of about an hour for a machine where the agent runs commands, with this connection's access | POST /v1/sandbox-token |
 | query_rw | one DuckDB statement that writes, run on our side | POST /v1/query_rw |
+| create_catalog | a new, empty catalog in the connection's organisation | POST /v1/warehouses |
 | document_table | a table's description and its columns' descriptions, in one commit | PATCH /v1/table |
 | set_agents_md | writes a catalog's AGENTS.md | PUT /v1/catalogs/{id}/agents-md |
 | keep_account | a link and a code that let the person keep an account the client set up | POST /v1/agent/identity/claim |
@@ -117,6 +118,30 @@ All twenty need the caller's key or token. All but open_public_catalog are bound
 
 - After a CREATE TABLE the answer carries next_step: describe the table with document_table and, when the catalog has no AGENTS.md yet, write one with set_agents_md.
 
+### create_catalog
+
+- name is the catalog's name: lowercase letters, digits and underscores, starting with a letter. The answer names the catalog, its catalog_id, the organisation it was made in, and what to do next (next_step).
+
+- The connection must hold write (catalogs:write). A connection approved for selected catalogs can use the catalog it creates.
+
+- The catalog gets the organisation's default access, usually Restricted: only the people and tokens given access. Opening it to everyone, making it public and deleting it stay the person's, on the account page or with lhbox.
+
+- Refusals are the API's: limit_exceeded (the plan's catalogs), quota_exceeded (the plan's storage), already_exists, invalid_name.
+
+- An answer with status: provisioning is a catalog still being made: wait retry_after_seconds before using it.
+
+### Loading a file
+
+query_rw writes what SQL can state; it reads no file and no URL (function_not_allowed or table_function_not_allowed, whose remedy says the same as here). A file is loaded from a machine that has it:
+
+- From a chat with a sandbox: connect_machine with level: "write", then lhbox table import <catalog>.<namespace>.<table> <file> (CSV or Parquet; the table first, then the files), or lhbox duckdb for anything else DuckDB reads.
+
+- From a chat without one (or whose sandbox cannot reach LakehouseBox): Import on the catalog's page of the account page, or the same command on your own machine after lhbox login.
+
+- A few rows fit INSERT … VALUES.
+
+guide("loading") tells the assistant the same.
+
 ### document_table
 
 - table is catalog.namespace.table. doc is the table's description; columns maps column names to theirs. Give either or both. Only the columns named change.
@@ -182,7 +207,7 @@ An artifact is a page people of your organisation open on LakehouseBox: a dashbo
 
 - read_artifact returns the current version's page files as text, each cut at 64 KB. Read a page before you change it. A file marked truncated is not the whole file: do not publish a version built from it.
 
-- list_artifacts returns what this connection can see. A connection approved on the consent page, and an agent's key, see the artifacts they published. A person's own API key also sees theirs and those shared with them.
+- list_artifacts returns what this connection can see. An agent's key sees the artifacts it published. A person's own API key also sees theirs and those shared with them. A connection approved on the consent page sees the artifacts it published and, marked listed_only, the pages its person may open (their own, the ones shared with them, the ones shared with the organisation), when the connection reads every private catalog the page names. A listed_only page has its id, title, address, sharing, version and catalogs, and nothing about who made it or who it is shared with; the connection neither reads it (read_artifact) nor publishes a version of it.
 
 - A lost answer to publish_artifact is outcome_unknown: call list_artifacts before publishing again.
 

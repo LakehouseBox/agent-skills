@@ -7,7 +7,7 @@ The server is hosted at https://mcp.lakehousebox.com/mcp: there is nothing to in
 
 The MCP server at https://mcp.lakehousebox.com/mcp gives an MCP host your data: Claude.ai, Claude Desktop, Claude Code, Cursor, anything that speaks the protocol. You find tables, see their columns and freshness, run read-only SQL on our side and read files such as photos. With write approved, you change data with SQL: save a result as a table, add, correct or remove rows.
 
-It is for people and agents in a chat, an agent whose sandbox cannot reach LakehouseBox, and a quick look from anywhere. Administration (catalogs, grants, tokens, members, the organisation) lives in the CLI (lhbox), the API and the account page, not here.
+It is for people and agents in a chat, an agent whose sandbox cannot reach LakehouseBox, and a quick look from anywhere. Administration (grants, tokens, members, the organisation, publishing or deleting a catalog) lives in the CLI (lhbox), the API and the account page, not here. The one exception is create_catalog: an empty catalog is data, not access.
 
 ## The short path
 
@@ -171,6 +171,7 @@ The last five are the server's own envelopes. The full list: Errors and help (ht
 | publish_artifact, read_artifact, list_artifacts added |  | 2026-11-12 |
 | delete_artifact added |  | 2026-11-15 |
 | connect_machine added |  | 2026-11-15 |
+| create_catalog added; list_artifacts lists the person's pages as listed_only; guide("loading") |  | 2026-11-28 |
 | object_history, restore_change added (listed where the server turns them on) |  | 2026-11-17 |
 
 The server is one file built on the official mcp Python package, pinned.
