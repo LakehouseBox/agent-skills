@@ -311,6 +311,22 @@ An agent with memory topics can also propose a change from a run, when the run i
 
 - A proposal changes the instructions only. What the agent may read, write, fetch or send is changed by you, in its definition.
 
+### An agent that looks after your sinks
+
+An agent can keep watch over scheduled SQL sinks and propose fixes to them: a new query when a source moved, a pause while one is failing, a resume, or a restore of an earlier version. It never changes a sink itself. You name the sinks in its definition (maintain_sinks, as catalog.sink_name; "Sinks it may propose changes to" on its settings page; up to 10), each a scheduled SQL sink in a catalog it reads that you, and its creator, may change.
+
+- What its runs can do. list_sinks and read_sink show each sink's query, schedule, whether it is paused and why, its latest runs (state, rows, error, the query version that ran) and its latest changes from the sink's history (who, when, why, before and after). preview_sink_sql runs the sink's query and a new one once each, now, against the sink's table, writes nothing and sends nothing (no POST), and answers whether the new rows fit and how they differ: columns added, removed or retyped, the row counts, and among the rows both returned (the first 50 of each) the ones only one of them has. A current query that fails is answered as current_error, and the new one still runs. The new query may read only the hosts the sink's query already reads, the catalog's connections and the agent's own web hosts, each URL written out whole (preview_host_not_allowed otherwise): a preview is not a way to reach the web. Three previews per run, repeats included.
+
+- What it proposes. propose_sink_change with an update (a new query, schedule or engine), a pause, a resume or a restore (a version from the sink's history, by its change_id), and its reason. A new query must be one the same run previewed: the platform attaches that preview as the evidence, and for every proposal the sink's latest runs (for a restore, how that version ran). One proposal per sink waits at a time; three per run; a change you discarded is refused when proposed again against the same version of the sink.
+
+- Who applies it. The proposal appears on the agent's page with the others: the query as a line diff, each other field before and after, the evidence and the reason. Apply makes the change as you, through the sink's own checks (write on the catalog, a builder's seat, the new query previewed again, a query that would suddenly return no rows refused), so only someone who manages the agent and may change that sink can apply it, signed in as themself. A reply in the conversation does not apply it: a chat does not show the whole change.
+
+- What history records. The change's row in lhbox.changes.log (and lhbox history) names you as the person who made it, and the agent, its version, the run that proposed it and its reason (external_ref is proposal:<id>). If the sink was changed after the proposal was made, Apply answers changed_since and changes nothing: discard it, and the agent proposes again against the sink as it is.
+
+- Refusals the agent is told: sink_not_declared, sink_not_readable, preview_host_not_allowed, preview_required, preview_does_not_fit, proposal_open, declined_before, nothing_to_change, creator_cannot_change (its creator can no longer change the sink), previews_used, proposals_used. A test run's proposal is checked and shown in its record, never stored.
+
+- Not yet: proposals on rows (cleaning personal data, fixing values) and on sinks that receive data you send.
+
 ## Integrations (MCP servers)
 
 Connect an MCP server once for the organisation (two per organisation), then let each agent use the tools you pick:
