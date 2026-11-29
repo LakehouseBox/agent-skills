@@ -267,6 +267,24 @@ Runs and memory are visible to whoever may run the agent. That is its creator (a
 
 One exception: an agent that uses, or ever used, your integrations or web keys. Then only people, signed in as themselves, run it by hand and read its runs' output, traces and memory. A token sees that the runs happened and how they ended, not what they said. Scheduled runs are not affected.
 
+## An agent that reviews the organisation (oversight)
+
+A governance or security agent has to read what it reviews: who did what (lhbox.access.audit) and what the other agents did (lhbox.agents.runs, steps, talks and the rest). Those are in the organisation's system catalog, which only admins read. An admin can give one job agent read on that whole catalog: on the agent's page, Setup › Oversight › Give read on the system catalog, or PUT /v1/agents/<name>/oversight with {"confirm": "all_catalogs"}. Remove it the same way (DELETE); its next query there is refused.
+
+- Only an admin, signed in as themselves, gives or removes it. A token can't, whatever its role, and neither can the agent itself.
+
+- It is for job agents an admin created, signed in as themselves. A personal analyst never holds it.
+
+- Once it has read the system catalog, only admins signed in as themselves change it, run it by hand or read its runs; tokens can't, even after the grant is removed, because its past runs still hold what it read.
+
+- What it writes, publishes or emails goes where its definition says. Check its tables, pages and web hosts before you give it.
+
+- It never includes people's conversations with their analyst. Admins don't read those either, and they are not in the system catalog.
+
+- The agent reads about every catalog of the organisation, including ones its subscribers cannot see. So only admins read its runs and get its emails.
+
+- Giving and removing it are in the audit, and the agent's page and GET /v1/agents/<name> (oversight) say it holds it.
+
 ## Talking to an agent and approving what it proposes
 
 Between runs, a person supervises the agent from its brief and by talking to it. Its creator and the organisation's admins may do both: on the agent's page, from the CLI signed in as themselves, or from an assistant connected through MCP (agent_brief, talk_to_agent, the MCP page (https://lakehousebox.com/docs/mcp/)).
