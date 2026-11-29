@@ -158,6 +158,8 @@ An admin of the organisation sets three things for all its agents: on the accoun
 
 The same page shows admins this month's spend by model, in euros at the providers' list prices. Your monthly allowance, and each person's, are still the limits that apply.
 
+Below it, Your agents shows every agent of the organisation to its admins (GET /v1/orgs/{org_id}/agent-fleet): which need someone first (stopped, with the reason; failing, with its last failure's code; not running, with the scheduled runs that did not start and why), this month's tokens and euros by type against the allowance, the last months, and for each job agent its runs, notices and the proposals people applied or discarded. Each person's analyst shows as that person's tokens against their budget, and its health: never what they said to it or what it answered.
+
 ## Schedules
 
 A schedule is a cron line of five fields, evaluated in a time zone, so summer time is handled. It may not run more often than hourly. It may not run more times a day than your organisation's runs per day.
