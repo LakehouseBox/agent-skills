@@ -20,7 +20,7 @@ An agent can do more than send a summary. It can make a call, write it down, che
 | Keep data healthy | checks that feeds still arrive and agree with their source, and proposes a fix | run_sql checks, note and resolve, flag_owner |  |
 | Report | summarises what changed, by email or on a page it keeps up to date | notify_owner, publish_artifact | a scheduled summary (https://lakehousebox.com/docs/scheduled-agents/) |
 
-Templates. "+ New agent" on the account page starts from one of these: Report, Watch, Predict, Data quality, Intake (it files what arrives into fixed tables) or Custom. Each sets a starting instruction, a schedule, memory topics and email, and says what access it asks for; you change all of it before you save. The template stays on the agent as a label (template in the API, on every version, run and conversation turn), so your admins can see spending and health by type. It gives the agent nothing: what it may touch is its definition. Report and Watch observe and tell, so an agent of either adds rows to no table (400 template_does_not_write); Predict, Data quality and Intake write their own tables.
+Templates. "+ New agent" on the account page starts from one of these: Report, Watch, Predict, Data quality, Intake (it files what arrives into fixed tables) or Custom. Each sets a starting instruction, a schedule, memory topics and email, and says what access it asks for; you change all of it before you save. The template stays on the agent as a label (template in the API, on every version, run and conversation turn), so your admins can see spending and health by type. It gives the agent nothing: what it may touch is its definition. Report and Watch observe and tell, so an agent of either adds rows to no table (400 template_does_not_write); Predict, Data quality and Intake write their own tables. From the CLI, lhbox agent create <name> --template watch … (report, watch, predict, data_quality, intake or custom, the default) sets the label; it fills in nothing.
 
 Who does what: your assistant builds the setup, Scheduled SQL (https://lakehousebox.com/docs/scheduled-sql/) fetches and transforms the data, the hosted agent runs and decides, and a person approves what it proposes (Talking to an agent).
 
@@ -269,7 +269,7 @@ One exception: an agent that uses, or ever used, your integrations or web keys. 
 
 ## An agent that reviews the organisation (oversight)
 
-A governance or security agent has to read what it reviews: who did what (lhbox.access.audit) and what the other agents did (lhbox.agents.runs, steps, talks and the rest). Those are in the organisation's system catalog, which only admins read. An admin can give one job agent read on that whole catalog: on the agent's page, Setup › Oversight › Give read on the system catalog, or PUT /v1/agents/<name>/oversight with {"confirm": "all_catalogs"}. Remove it the same way (DELETE); its next query there is refused.
+A governance or security agent has to read what it reviews: who did what (lhbox.access.audit) and what the other agents did (lhbox.agents.runs, steps, talks and the rest). Those are in the organisation's system catalog, which only admins read. An admin can give one job agent read on that whole catalog: on the agent's page, Setup › Oversight › Give read on the system catalog, lhbox agent oversight <name> on --yes, or PUT /v1/agents/<name>/oversight with {"confirm": "all_catalogs"}. Remove it the same way (lhbox agent oversight <name> off, or DELETE); its next query there is refused.
 
 - Only an admin, signed in as themselves, gives or removes it. A token can't, whatever its role, and neither can the agent itself.
 
@@ -320,6 +320,14 @@ Its creator and the admins can let other people of the organisation ask the agen
 - The conversation is the asker's. Nobody else reads it, the agent's creator and admins included, and it goes when the asker leaves the organisation.
 
 - It is charged to the asker: their monthly agent tokens and the organisation's. It never counts in the organisation's runs per day and never holds up one of the agent's runs.
+
+```
+lhbox agent share garden_morning ana@example.com                  # or: org (everyone), off; nothing shows who may now
+lhbox agent ask garden_morning "Is the bed-3 sensor working?"     # as Ana: waits for the answer and prints it
+lhbox agent ask garden_morning                                    # her conversation so far; --new begins another
+```
+
+The same over the API:
 
 ```
 curl -X PUT -H "Authorization: Bearer $KEY" https://api.lakehousebox.com/v1/agents/garden_morning/ask-sharing \
