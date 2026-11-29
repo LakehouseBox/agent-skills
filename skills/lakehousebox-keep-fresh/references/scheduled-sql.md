@@ -427,7 +427,7 @@ POST  /v1/sinks                {name, warehouse, table, sql, every, offset?, pau
 PATCH /v1/sinks/{id}           {sql?, every?, offset?, paused?, key?, engine?, min_rows?, allow_empty?}   a new query or
                                engine is previewed against the table first; 0 rows there after runs with rows: 409
                                preview_empty unless allow_empty
-POST  /v1/sinks/{id}/run       one run now (a paused sink too); 409 run_already_queued
+POST  /v1/sinks/{id}/run       one run now (a paused sink too: a builder's, 403 business_user); 409 run_already_queued
 POST  /v1/sql/connections     {warehouse, name, url_prefix, kind: bearer|header|basic, header_name?, value}
                               or {warehouse, name, url_prefix, kind: query, params: {NAME: value, …}}   (1 to 8)
                               or {warehouse, name, integration}   an organisation web key, no copy of it
