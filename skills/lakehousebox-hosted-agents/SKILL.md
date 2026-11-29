@@ -1,6 +1,6 @@
 ---
 name: lakehousebox-hosted-agents
-description: Create a LakehouseBox hosted agent - a prompt LakehouseBox runs next to the person's data, on demand, on a schedule or when a table gets new data, that reads their catalogs with SQL, writes its results to tables, keeps notes between runs and flags what only the owner can decide - to predict and score itself, watch and decide, keep data healthy or report; test it before it sends anything, read what each run did, and talk to it to approve the changes it proposes. On for every organisation. Builds on the lakehousebox skill.
+description: Create a LakehouseBox hosted agent - a prompt LakehouseBox runs next to the person's data, on demand, on a schedule or when a table gets new data, that reads their catalogs with SQL, writes its results to tables, keeps notes between runs and flags what only the owner can decide - to predict and score itself, watch and decide, keep data healthy or report; test it before it sends anything, read what each run did, talk to it to approve the changes it proposes, let others in the organisation ask it questions, have it propose fixes to scheduled SQL sinks, or give it oversight of the organisation. On for every organisation. Builds on the lakehousebox skill.
 ---
 
 # Hosted agents: a prompt LakehouseBox runs next to the data
@@ -27,6 +27,11 @@ runs and decides, a person approves. Not for an agent: collecting many web pages
 the table), Python or heavy models (run them elsewhere; the agent reads the results), replaying years of history
 (your own compute), alerts within minutes (at most hourly), POSTing to the web (an MCP integration).
 
+**Templates**: "+ New agent" on the account page starts from Report, Watch, Predict, Data quality, Intake or Custom;
+each fills in an instruction, a schedule, memory topics and email to edit before saving. It stays on the agent as a
+label (`template`) and grants nothing. Report and Watch only observe: `--write` on one is refused
+(400 `template_does_not_write`).
+
 ## The default path
 
 ```sh
@@ -47,6 +52,17 @@ lhbox agent show garden_morning                        # definition, schedule, m
   changed rather than repeat itself.
 - **Supervise it by talking**: `lhbox agent brief <name>` says what needs the owner; `lhbox agent talk <name> "…"`
   gets an answer and maybe a proposed change, which changes nothing until the owner's next message says yes.
+- **Let others ask it** (its creator or an admin): on its page, "Who may ask it", everyone in the organisation or
+  named people (`PUT /v1/agents/<name>/ask-sharing`). They ask on its page or over MCP (`ask_agent`). Ask only looks:
+  read tools, no email, rows, memory or proposals; the conversation is the asker's alone and charged to their tokens.
+  An asker must read every catalog the agent reads.
+- **Looking after sinks**: name scheduled SQL sinks in its definition (`maintain_sinks`, `catalog.sink_name`, up to
+  10) and its runs can read them, preview a new query and `propose_sink_change` (update, pause, resume, restore). It
+  never changes a sink: a person who may change that sink applies the proposal on the agent's page.
+- **Oversight** (governance or security agents): an admin, signed in as themselves, gives one job agent read on the
+  organisation's system catalog (audit, other agents' runs): Setup › Oversight on its page, or
+  `PUT /v1/agents/<name>/oversight` with `{"confirm": "all_catalogs"}`; `DELETE` removes it. After that only admins
+  change it, run it or read its runs.
 - `lhbox agent update <name>` changes any part (a new version each time); `--pause` and `--resume` stop and restart
   the schedule; `lhbox agent delete <name> --yes` removes it, and its runs stay readable.
 
@@ -61,4 +77,5 @@ tool calls ([hosted-agents](references/hosted-agents.md), "Limits").
 ## References
 
 - [hosted-agents](references/hosted-agents.md): creating one, what a run may do, models, schedules, test runs, run
-  records, integrations (MCP servers), limits.
+  records, talking to it and proposals, letting others ask, sinks it looks after, oversight, integrations (MCP
+  servers), limits.
