@@ -8,7 +8,7 @@ description: Create a LakehouseBox hosted agent - a prompt LakehouseBox runs nex
 The `lakehousebox` skill has the ways in. A hosted agent runs **on LakehouseBox**, not on the person's machine: their
 computer can be off. It acts through an identity of its own that reads exactly the catalogs its definition names.
 
-**On for every organisation**: up to three agents, 4 runs a day and 5 million tokens a month, free. An
+**On for every organisation**: as many agents as you need and 5 million tokens a month, free. An
 organisation made with `lhbox new` gets them once a person claims it (`403 claim_required` until then).
 
 ## What an agent is for
@@ -55,7 +55,7 @@ lhbox agent show garden_morning                        # definition, schedule, m
 It reads its catalogs' tables and AGENTS.md, runs read-only SQL, keeps small values between runs, appends rows to
 tables its definition names (`--write`), fetches from hosts it names (`--allow-host`), emails the owner and its
 subscribers (once per run, five times a day) and uses the tools of connected MCP servers it is allowed. The defaults
-per organisation: 4 runs a day, 5,000,000 tokens a month, the shortest schedule hourly; one run at most 400 s and 30
+per organisation: 5,000,000 tokens a month, the shortest schedule hourly; one run at most 400 s and 30
 tool calls ([hosted-agents](references/hosted-agents.md), "Limits").
 
 ## References

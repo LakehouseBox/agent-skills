@@ -3,7 +3,7 @@ This is a copy of https://lakehousebox.com/docs/hosted-agents/index.md taken whe
 
 # Hosted agents: a prompt LakehouseBox runs next to your data
 
-On for every organisation: up to three agents, 4 runs a day and 5 million tokens a month on the models we provide, free, and two integrations to act in the tools you use (the limits below). An organisation an agent made without an account gets them once a person claims it.
+On for every organisation: as many agents as you need and 5 million tokens a month on the models we provide, free, and two integrations to act in the tools you use (the limits below). An organisation an agent made without an account gets them once a person claims it.
 
 A hosted agent is a prompt that LakehouseBox runs for you: on demand, on a schedule, or when a table it watches gets new data. It reads the catalogs you choose with SQL and keeps a few values between runs. It can append rows to tables you name, read web hosts you name, email you and the members who subscribe, and use tools of MCP servers you connect. The model runs in the EU (Scaleway, Paris). Your agent brings no compute and holds no key.
 
@@ -142,7 +142,7 @@ The allowance counts tokens of the default model. A run on another model is char
 
 ### Comparing models on your own data
 
-lhbox agent eval "<prompt>" --models a,b,c --catalog <catalog> runs the same prompt on each model and prints their run records side by side: state, wall time, model requests, tool calls, tokens in and out, then each model's tool calls (with their SQL) and its final answer. --json gives the records whole. For each model it creates a temporary agent (eval_<model>_…, reading the catalogs you name, no email, no artifacts), makes one test run, reads the record and deletes the agent before the next model starts. So it runs any number of models within the plan's three agents, and outside today's runs. The tokens count against the month's allowance as any run's do. A model whose agent could not be created or run is listed with the server's error, which is also printed on stderr; when no model ran, that error is the command's answer. --run-seconds, --max-tool-calls and --timeout (each run's wait, default 600 s) apply to every model.
+lhbox agent eval "<prompt>" --models a,b,c --catalog <catalog> runs the same prompt on each model and prints their run records side by side: state, wall time, model requests, tool calls, tokens in and out, then each model's tool calls (with their SQL) and its final answer. --json gives the records whole. For each model it creates a temporary agent (eval_<model>_…, reading the catalogs you name, no email, no artifacts), makes one test run, reads the record and deletes the agent before the next model starts. So it runs any number of models without counting against the runs per day. The tokens count against the month's allowance as any run's do. A model whose agent could not be created or run is listed with the server's error, which is also printed on stderr; when no model ran, that error is the command's answer. --run-seconds, --max-tool-calls and --timeout (each run's wait, default 600 s) apply to every model.
 
 ### What your organisation's admins decide
 
@@ -334,17 +334,17 @@ Do not give your personal API key to an agent: it counts as you.
 | what you see | what it means | what to do |
 |---|---|---|
 | 403 feature_not_enabled | an operator turned hosted agents off for this organisation | ask at hello@lakehousebox.com |
-| 409 limit_reached | the organisation has as many agents as its plan allows (three) | delete one, or ask for more at hello@lakehousebox.com |
+| 409 limit_reached | the organisation has as many agents as its plan allows (500,000) | delete one, or ask for more at hello@lakehousebox.com |
 | integrations_unavailable | a token wrote the definition of an agent that uses your integrations | save the prompt yourself, or --confirm-definition |
 
 ## Limits (per organisation, unless said otherwise)
 
 |  | default |
 |---|---|
-| agents | 3 |
+| agents | 500,000 |
 | integrations (MCP servers) | 2 |
 | tokens (input and output, of the default model) per month | 5,000,000 |
-| runs per day (UTC) | 4 |
+| runs per day (UTC) | 100,000 |
 | test runs per agent per day | 10 |
 | one run | 350,000 tokens, 400 s, 15 model requests, 30 tool calls (up to 100 with --max-tool-calls), 6 images (3 MB) |
 | appended by one run | 5,000 rows, 5 MB (at most 1,000 rows per call) |
