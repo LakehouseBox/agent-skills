@@ -283,7 +283,7 @@ A governance or security agent has to read what it reviews: who did what (lhbox.
 
 - The agent reads about every catalog of the organisation, including ones its subscribers cannot see. So only admins read its runs and get its emails.
 
-- Giving and removing it are in the audit, and the agent's page and GET /v1/agents/<name> (oversight) say it holds it.
+- Giving and removing it are in the audit, and the agent's page and GET /v1/agents/<name> (oversight) say it holds it. When another admin gives or removes it, the agent's creator gets one email saying who did it and linking to the agent's page; a call that changes nothing emails nobody.
 
 ## Talking to an agent and approving what it proposes
 
@@ -367,6 +367,8 @@ An agent can keep watch over scheduled SQL sinks and propose fixes to them: a ne
 - What it proposes. propose_sink_change with an update (a new query, schedule or engine), a pause, a resume or a restore (a version from the sink's history, by its change_id), and its reason. A new query must be one the same run previewed: the platform attaches that preview as the evidence, and for every proposal the sink's latest runs (for a restore, how that version ran). One proposal per sink waits at a time; three per run; a change you discarded is refused when proposed again against the same version of the sink.
 
 - Who applies it. The proposal appears on the agent's page with the others: the query as a line diff, each other field before and after, the evidence and the reason. Apply makes the change as you, through the sink's own checks (write on the catalog, a builder's seat, the new query previewed again, a query that would suddenly return no rows refused), so only someone who manages the agent and may change that sink can apply it, signed in as themself. A reply in the conversation does not apply it: a chat does not show the whole change.
+
+- The email. The agent's creator gets one email for each new proposal: the agent, the sink, what it would change and a link to the catalog's Sinks section. The same change proposed again sends no second email.
 
 - On the sink's own card. The catalog's Sinks section shows the same box, "An agent proposes a change", with a link to the agent, and Apply and Discard there do exactly what they do on the agent's page. Whoever reads the sink sees that a proposal waits, its action and when; the reason, the change and the evidence only someone who may change the sink and manages the agent (pending_proposals on GET /v1/sinks and GET /v1/sinks/{id}, full: true).
 
