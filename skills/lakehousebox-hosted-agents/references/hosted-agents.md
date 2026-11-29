@@ -20,6 +20,8 @@ An agent can do more than send a summary. It can make a call, write it down, che
 | Keep data healthy | checks that feeds still arrive and agree with their source, and proposes a fix | run_sql checks, note and resolve, flag_owner |  |
 | Report | summarises what changed, by email or on a page it keeps up to date | notify_owner, publish_artifact | a scheduled summary (https://lakehousebox.com/docs/scheduled-agents/) |
 
+Templates. "+ New agent" on the account page starts from one of these: Report, Watch, Predict, Data quality, Intake (it files what arrives into fixed tables) or Custom. Each sets a starting instruction, a schedule, memory topics and email, and says what access it asks for; you change all of it before you save. The template stays on the agent as a label (template in the API, on every version, run and conversation turn), so your admins can see spending and health by type. It gives the agent nothing: what it may touch is its definition. Report and Watch observe and tell, so an agent of either adds rows to no table (400 template_does_not_write); Predict, Data quality and Intake write their own tables.
+
 Who does what: your assistant builds the setup, Scheduled SQL (https://lakehousebox.com/docs/scheduled-sql/) fetches and transforms the data, the hosted agent runs and decides, and a person approves what it proposes (Talking to an agent).
 
 Use something else for:
