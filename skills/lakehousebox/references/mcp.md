@@ -54,6 +54,14 @@ One organisation per connection. The connection is for the organisation the appr
 
 Opening the approval link in another browser, or another browser profile, to approve as the account signed in there is safe when you started the connection yourself: the approval goes back only to the application that asked, and only that application can use it. Never approve a link someone else sent you: it would connect their application to your account.
 
+### A device with no browser: a code
+
+A robot, a TV or a kiosk signs in with a code (the OAuth device grant, RFC 8628). The device shows or says a code and an address: the person opens https://lakehousebox.com/app/device on their phone or computer, signed in, types the code, and approves the connection on the same page as any other application. It gets the same kind of connection: the scopes and catalogs the person picks, a business user's analyst only, revocable under Settings › Access keys.
+
+For the device's developer: the metadata lists device_authorization_endpoint (https://api.lakehousebox.com/oauth/device_authorization). Send client_id, scope and optionally resource (https://mcp.lakehousebox.com/mcp); you get device_code, user_code, verification_uri, verification_uri_complete, expires_in (15 minutes) and interval (5 seconds). Poll the token endpoint with grant_type=urn:ietf:params:oauth:grant-type:device_code, device_code and client_id: authorization_pending until the person decides, slow_down when polled too often, then the tokens, or access_denied or expired_token. The client must offer the grant: a Client ID Metadata Document lists urn:ietf:params:oauth:grant-type:device_code in grant_types, or a dynamic registration registers it (with that grant only, neither needs redirect_uris). Any other client is unauthorized_client. Each device approved is its own connection, even when many devices share one client_id.
+
+Approve only a code that a device in front of you shows, for a sign-in you started on it. A device sign-in sends nothing back to a website, so whoever started it receives the connection: a code someone sent you would connect their device to your account.
+
 ### With no account yet
 
 A person who is not signed in can let the client set an account up on the consent page. The button names the client, e.g. Let Claude set it up. The click accepts the Terms and the Acceptable Use Policy (Terms, clause 2.5).
