@@ -307,6 +307,27 @@ lhbox agent talk garden_morning "yes"                             # your next me
 
 An agent that has used a person's own integrations or web keys is talked to on its page only, by people signed in as themselves.
 
+A client that cannot show a proposed change whole (a voice, a watch) sends "decide": false with its message: that message never applies or drops the waiting proposal, which stays for the agent's page.
+
+### Letting other people ask it
+
+Its creator and the admins can let other people of the organisation ask the agent questions, without letting them change it: on its page, under Who may ask it, choose everyone in the organisation or name the people. A person let in sees an Ask box on the agent's page, or asks from an assistant connected through MCP (ask_agent). Even a business user's connection, which may only ask, can do this.
+
+- It only looks. A question starts a run of the agent with its read tools: it may query what the agent reads, and it is told the items the agent flagged and its latest results. It sends no email, writes no rows, notes nothing in its memory, proposes nothing, and nothing of the conversation reaches its next runs.
+
+- Who may ask must also read every catalog the agent reads or ever read. An agent that has used a person's integrations can never be asked.
+
+- The conversation is the asker's. Nobody else reads it, the agent's creator and admins included, and it goes when the asker leaves the organisation.
+
+- It is charged to the asker: their monthly agent tokens and the organisation's. It never counts in the organisation's runs per day and never holds up one of the agent's runs.
+
+```
+curl -X PUT -H "Authorization: Bearer $KEY" https://api.lakehousebox.com/v1/agents/garden_morning/ask-sharing \
+  -d '{"share": "members", "members": ["ana@example.com"]}'
+curl -X POST -H "Authorization: Bearer $ANA" https://api.lakehousebox.com/v1/agents/garden_morning/ask \
+  -d '{"text": "Is the bed-3 sensor working?"}'                      # 202; the answer is read with GET .../ask
+```
+
 ### A run can propose a change, with its evidence
 
 An agent with memory topics can also propose a change from a run, when the run itself shows that its instructions should change: a better method it tested, a rule that proved wrong. It calls propose_change with the new instructions, its reason, and the run_sql statements of that run that support it.

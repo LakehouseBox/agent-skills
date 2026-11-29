@@ -7,9 +7,9 @@ Part of MCP (https://lakehousebox.com/docs/mcp/).
 
 ## The tools
 
-Thirteen tools only read, and are marked so (readOnlyHint, idempotentHint). connect_machine changes no data (readOnlyHint) but gives a machine a new token on each call. Ten change things: query_rw, create_catalog, document_table, set_agents_md, keep_account, talk_to_agent, ask_my_analyst, publish_artifact, delete_artifact and restore_change. query_rw and delete_artifact are marked destructiveHint, so a client that honours it asks before they run.
+Thirteen tools only read, and are marked so (readOnlyHint, idempotentHint). connect_machine changes no data (readOnlyHint) but gives a machine a new token on each call. Eleven change things: query_rw, create_catalog, document_table, set_agents_md, keep_account, talk_to_agent, ask_my_analyst, ask_agent, publish_artifact, delete_artifact and restore_change. query_rw and delete_artifact are marked destructiveHint, so a client that honours it asks before they run.
 
-All twenty need the caller's key or token. All but open_public_catalog are bounded by the caller's grants. Name tables the way DuckDB does: catalog.namespace.table. A table in a catalog you cannot read answers 404, like one that does not exist.
+All twenty-one need the caller's key or token. All but open_public_catalog are bounded by the caller's grants. Name tables the way DuckDB does: catalog.namespace.table. A table in a catalog you cannot read answers 404, like one that does not exist.
 
 | tool | what it does | API |
 |---|---|---|
@@ -31,6 +31,7 @@ All twenty need the caller's key or token. All but open_public_catalog are bound
 | agent_brief | what one of your hosted agents needs from you, what it remembers, its recent runs | GET /v1/agents/{agent}/brief |
 | talk_to_agent | a message to one of your hosted agents, and its answer; your yes applies what it proposed | POST /v1/agents/{agent}/talk |
 | ask_my_analyst | a question to your own analyst, which reads your data as you and answers with the figures; this connection keeps one conversation with it | POST and GET /v1/me/analyst/messages |
+| ask_agent | a question to one of your organisation's hosted agents that its managers opened to you; it only looks and answers, and changes nothing. Without an agent, the ones you may ask | GET /v1/me/ask, POST and GET /v1/agents/{agent}/ask |
 | list_artifacts | the artifacts this connection can see: pages published for people | GET /v1/artifacts |
 | read_artifact | one artifact's current version: its page files as text | GET /v1/artifacts/{id}/files |
 | publish_artifact | publishes a page for people, or the next version of one: its HTML, or a panel (https://lakehousebox.com/docs/artifacts/#panels)'s spec | POST /v1/artifacts |
