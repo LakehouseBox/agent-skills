@@ -311,7 +311,7 @@ A client that cannot show a proposed change whole (a voice, a watch) sends "deci
 
 ### Letting other people ask it
 
-Its creator and the admins can let other people of the organisation ask the agent questions, without letting them change it: on its page, under Who may ask it, choose everyone in the organisation or name the people. A person let in sees an Ask box on the agent's page, or asks from an assistant connected through MCP (ask_agent). Even a business user's connection, which may only ask, can do this.
+Its creator and the admins can let other people of the organisation ask the agent questions, without letting them change it: on its page, under Who may ask it, choose everyone in the organisation or name the people. A person let in sees an Ask box on the agent's page, or asks from an assistant connected through MCP (ask_agent). Even a business user's connection, which may only ask, can do this. A person you name gets one email saying who let them in and linking to the agent's page; choosing everyone in the organisation emails nobody.
 
 - It only looks. A question starts a run of the agent with its read tools: it may query what the agent reads, and it is told the items the agent flagged and its latest results. It sends no email, writes no rows, notes nothing in its memory, proposes nothing, and nothing of the conversation reaches its next runs.
 

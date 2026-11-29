@@ -317,6 +317,8 @@ To change a page, publish its next version: pass artifact_id to the API and the 
 
 - Sharing lets someone open the page. It gives them no data: a viewer who does not read a catalog sees a note such as "You can't read garden" in the panels that query it. The Share panel says so for each person before they are added.
 
+- A member you add by name gets one email with the page's title and address. Sharing with the whole organisation emails nobody.
+
 - A page is opened by a person signed in on the account page. An API key cannot open one.
 
 ## Deleting a page
