@@ -103,7 +103,7 @@ All twenty-one need the caller's key or token. All but open_public_catalog are b
 
 - Results are capped: default 200 rows, at most 2,000, about 50,000 characters. truncated says a result was cut, and max_rows_applied gives the cap used.
 
-- Each query has 20 seconds in a queue every tenant shares: see Limits.
+- Each query has 20 seconds (more when the organisation's query_seconds is higher) in a queue every tenant shares: see Limits.
 
 ### get_object
 
@@ -336,11 +336,12 @@ In a Claude cloud sandbox, every outside host was refused until the person allow
 
 ## Limits: no quota, one shared queue
 
-There is no query quota. A query's CPU time is counted (cpu_ms in its answer) and shown with the month's compute, but no query is refused on it. Every query gets 20 seconds of compute on a query host that every tenant shares. Write filtered, aggregated SQL the first time. All these limits are enforced:
+There is no query quota. A query's CPU time is counted (cpu_ms in its answer) and shown with the month's compute, but no query is refused on it. Every query gets 20 seconds of compute on a query host that every tenant shares, or more when its organisation's query_seconds is higher (a plan or an operator raises it, never past the installation's ceiling; a self-hosted installation gives 120 s by default). Write filtered, aggregated SQL the first time. All these limits are enforced:
 
 | limit | value | past it |
 |---|---|---|
-| query_seconds | 20 s per query, the same for everyone | 408 query_timeout; the remedy points at lhbox duckdb |
+| query_seconds | 20 s per query by default; an organisation's own limit, at most the installation's ceiling (lhbox usage and GET /v1/usage show yours) | 408 query_timeout (with query_seconds, the run it had); the remedy points at lhbox duckdb |
+| long_queries_per_org | 2 of an organisation's queries run past 20 s at once | the next one runs with 20 s; its 408 query_timeout names this limit |
 | query_max_rows | 2,000 rows (default 200), about 50,000 characters | the answer is cut: truncated, truncated_by; a larger max_rows is reduced and the answer says so (max_rows_applied, max_rows_requested) |
 | queries_per_org | 4 of an organisation's queries run at once | the rest wait their turn (at most 8 waiting, at most 20 s), then 429 busy |
 | queries_per_principal | 4 queries running or waiting per key (or person) | 429 busy at once |

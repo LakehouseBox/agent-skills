@@ -134,7 +134,7 @@ The code says what to change and the remedy how. Act on the remedy rather than r
 | namespace_required | a bare SHOW TABLES: use SHOW ALL TABLES or SHOW TABLES FROM catalog.namespace |
 | not_found | check did_you_mean and list_tables |
 | connection_not_granted | the catalog exists and the person reads it, but this connection was not granted it: tell the person the remedy |
-| query_timeout | past 20 s: aggregate or filter; or your own DuckDB |
+| query_timeout | past its query_seconds (20 s by default): aggregate or filter; or your own DuckDB |
 | query_memory | past the memory a server-side query has (1.5 GB; on the default engine, a claimed account's read that runs out is run once more with 8 GB and room to spill to disk, when that lane is free): fewer distinct GROUP BY keys, no huge lists or sorts; or your own DuckDB |
 | busy | retry after retry_after_seconds; limit names the limit that was full |
 | rate_limited | more requests a second from one key than query_requests_per_second: retry after retry_after_seconds |
