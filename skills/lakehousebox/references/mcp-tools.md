@@ -17,6 +17,8 @@ Questions to the person. A client that can show a form to the person (protocol 2
 
 - restore_change: the person confirms what is put back (the object, the version, the change it comes from, what it becomes). Anything else answers restored: false.
 
+Long answers as tasks. ask_my_analyst and ask_agent usually answer in 10 to 60 seconds. A client that declares the MCP tasks extension (io.modelcontextprotocol/tasks, protocol 2026-07-28: Claude Code does) on the call gets a task at once instead of waiting, and follows it with tasks/get until the answer is there (completed, the same answer the tool gives). The task's id names the question and is good for one hour, for the caller who asked it only: another caller's tasks/get is "task not found". tasks/cancel is acknowledged, but a question already asked is answered anyway and uses the allowance. Without the extension the tools wait and answer state: working with check: true, as before. talk_to_agent is never a task (the agent's answer comes in the same call).
+
 A client that cannot show a form gets the answers described below, unchanged. The API enforces every rule either way. The answer the client sends back is bound to the call: the same tool and arguments, the same caller, within 10 minutes. An altered one, one sent for another page or by another caller, or a stale one is refused (invalid_request_state) and nothing is done.
 
 All twenty-one need the caller's key or token. All but open_public_catalog are bounded by the caller's grants. Name tables the way DuckDB does: catalog.namespace.table. A table in a catalog you cannot read answers 404, like one that does not exist.
