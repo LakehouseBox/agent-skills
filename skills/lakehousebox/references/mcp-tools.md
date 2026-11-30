@@ -246,6 +246,26 @@ Once per session they say how to act as another account or organisation. Revoke 
 
 Every answer is compact JSON (no indentation, non-ASCII as itself): an agent pays for every character it reads.
 
+### Skills the server serves
+
+The server also serves three skills, through the Skills over MCP extension (io.modelcontextprotocol/skills). They are for a person working in a chat with the connector, with no shell:
+
+| skill | what it teaches the agent |
+|---|---|
+| ask-about-your-data | finding the table, asking the person's analyst or running one query, reading the answer right (the row cap, the 20 seconds, how fresh it is, each error) |
+| make-a-page | a page or dashboard as a panel or as HTML, its next version, deleting one, and who shares it |
+| work-with-your-agents | the organisation's hosted agents: their health, the brief, replying to a flag, approving or turning down a proposal, asking an agent a question |
+
+- A client sees them only on a connection at protocol 2026-07-28: server/discover lists the extension, skills/list the skills, each with a manifest of its files (uri, digest, size), and resources/read serves each file as skill://<skill>/<path>. A client on an older protocol sees nothing new.
+
+- Claude Code (2.1.331 or later, where skills from MCP servers are in beta) lists them as <server>:<skill>, such as lakehousebox:ask-about-your-data, and loads one when a task matches it, or when you type it as a command. Measured on 2026-11-30 with Claude Code 2.1.332: it read the skill's SKILL.md, checked it against the manifest, then called the tools.
+
+- A server serves a skill only while it offers every tool the skill uses: without the artifact tools, no make-a-page.
+
+- The plugin (https://lakehousebox.com/docs/skills/) carries the skills for builders, not these three: it brings this server too, so the three reach the agent from the server.
+
+- LHBOX_MCP_SKILLS=0 turns them off on a server you run yourself.
+
 ## Public catalogs
 
 open_public_catalog is the one tool not bounded by your grants. It opens a catalog its owner has made PUBLIC, which any account may read. Name it <handle>/<catalog> (e.g. commons/pubdata). It is not in list_tables.

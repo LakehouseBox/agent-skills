@@ -16,7 +16,7 @@ maintains the tables. Everything is in open formats the person can take elsewher
 |---|---|---|
 | a shell that reaches `https://s3.lakehousebox.com/` (check with `curl -sI`), and the person has an account or will create one | the `lhbox` CLI, then DuckDB on this machine | [agent-setup](references/agent-setup.md) |
 | a shell, no account yet (or nobody to approve right now) | `lhbox new`, then `lhbox claim` when the person is there | the section below, then [agent-setup](references/agent-setup.md), "Without an account" |
-| a chat with no shell, or a sandbox whose network refuses `s3.lakehousebox.com` | the MCP server, `https://mcp.lakehousebox.com/mcp` | [mcp](references/mcp.md) |
+| a chat with no shell, or a sandbox whose network refuses `s3.lakehousebox.com` | the MCP server, `https://mcp.lakehousebox.com/mcp` | [mcp](references/mcp.md); a person's questions, pages and hosted agents: the skills the server serves (below) |
 | a public catalog, no account | DuckDB with unsigned requests | the section below, then [public-catalogs](references/public-catalogs.md) |
 | another organisation's public catalog, with an account | `lhbox duckdb --catalog <handle>/<catalog>`, or the MCP tool `open_public_catalog` | [public-catalogs](references/public-catalogs.md) |
 | data that lives elsewhere (a bucket, an Azure container, another Iceberg catalog, open data), read without copying it | a connection, attached as a connected catalog, then read with the MCP `query` tool or `lhbox query "<sql>"` | [connected-catalogs](references/connected-catalogs.md) |
@@ -139,6 +139,11 @@ Load the one the task needs; each builds on this one.
 - `lakehousebox-hosted-agents`: a prompt LakehouseBox runs next to the data, on a schedule or on new data, that
   decides, writes its results to tables and scores itself, watches, checks data, or reports.
 - `lakehousebox-portolan`: reading or hosting Portolan geospatial catalogs (STAC, GeoParquet, Cloud-Optimized GeoTIFF).
+
+For a person working in a chat with the connector rather than building, the MCP server itself serves three skills
+(in Claude Code `lakehousebox:<skill>`): `ask-about-your-data` (their figures and tables, their analyst, reading the
+answers), `make-a-page` (a page or dashboard over their data) and `work-with-your-agents` (their hosted agents' briefs,
+flags and proposals).
 
 Everything else is in the docs; each page has a Markdown copy at the same URL plus `index.md`, and
 https://lakehousebox.com/llms.txt lists them all.

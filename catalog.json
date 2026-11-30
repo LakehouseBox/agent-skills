@@ -1,11 +1,15 @@
 {
   "name": "lakehousebox-skills",
-  "version": "0.5.50",
+  "version": "0.5.51",
   "site": "https://lakehousebox.com",
   "layers": {
     "base": "what every LakehouseBox task needs: the ways in, the rules, reading public catalogs; depends on nothing",
     "workflow": "one capability of the service (loading data, keeping tables fresh, sharing, hosted agents); depends on base only",
     "use-case": "an end-to-end job for one community or kind of data; depends on base and workflow skills"
+  },
+  "served_by": {
+    "plugin": "the plugin, lakehousebox/agent-skills (Claude Code, Codex, Gemini CLI, the skill zips): people and agents with a shell",
+    "mcp": "the MCP server, through the Skills over MCP extension (a 2026-07-28 connection): people in a chat with the connector; written files only, served only while the server offers every tool in `requires`"
   },
   "skills": {
     "lakehousebox": {
@@ -24,6 +28,9 @@
       "written": [],
       "runs": [
         "runs/2026-10-12-sandbox-egress.md"
+      ],
+      "served_by": [
+        "plugin"
       ]
     },
     "lakehousebox-load-data": {
@@ -41,6 +48,9 @@
       "runs": [
         "runs/2026-10-11-workflow-agent-test.md",
         "runs/2026-10-20-lhbox-file.md"
+      ],
+      "served_by": [
+        "plugin"
       ]
     },
     "lakehousebox-keep-fresh": {
@@ -58,6 +68,9 @@
       "written": [],
       "runs": [
         "runs/2026-10-11-workflow-agent-test.md"
+      ],
+      "served_by": [
+        "plugin"
       ]
     },
     "lakehousebox-share": {
@@ -72,7 +85,10 @@
         "references/access-credentials.md": "web/docs/access/credentials/index.md",
         "references/artifacts.md": "web/docs/artifacts/index.md"
       },
-      "written": []
+      "written": [],
+      "served_by": [
+        "plugin"
+      ]
     },
     "lakehousebox-hosted-agents": {
       "layer": "workflow",
@@ -82,7 +98,10 @@
       "generated": {
         "references/hosted-agents.md": "web/docs/hosted-agents/index.md"
       },
-      "written": []
+      "written": [],
+      "served_by": [
+        "plugin"
+      ]
     },
     "lakehousebox-portolan": {
       "layer": "use-case",
@@ -99,6 +118,9 @@
         "runs/2026-10-10-portolan-reader.md",
         "runs/2026-10-12-portolan-reader.md",
         "runs/2026-10-10-agent-test.md"
+      ],
+      "served_by": [
+        "plugin"
       ]
     },
     "lakehousebox-home-assistant": {
@@ -113,6 +135,70 @@
       "written": [],
       "runs": [
         "runs/2026-10-12-home-assistant-agent-test.md"
+      ],
+      "served_by": [
+        "plugin"
+      ]
+    },
+    "ask-about-your-data": {
+      "layer": "workflow",
+      "depends_on": [],
+      "served_by": [
+        "mcp"
+      ],
+      "requires": [
+        "list_tables",
+        "describe_table",
+        "query"
+      ],
+      "generated": {},
+      "written": [
+        "references/reading-answers.md"
+      ],
+      "runs": [
+        "runs/2026-11-30-business-skills.md",
+        "runs/business_skills.py"
+      ]
+    },
+    "make-a-page": {
+      "layer": "workflow",
+      "depends_on": [],
+      "served_by": [
+        "mcp"
+      ],
+      "requires": [
+        "list_tables",
+        "query",
+        "list_artifacts",
+        "read_artifact",
+        "publish_artifact",
+        "delete_artifact"
+      ],
+      "generated": {},
+      "written": [
+        "references/panels.md"
+      ],
+      "runs": [
+        "runs/2026-11-30-business-skills.md",
+        "runs/business_skills.py"
+      ]
+    },
+    "work-with-your-agents": {
+      "layer": "workflow",
+      "depends_on": [],
+      "served_by": [
+        "mcp"
+      ],
+      "requires": [
+        "list_agents",
+        "agent_brief",
+        "talk_to_agent"
+      ],
+      "generated": {},
+      "written": [],
+      "runs": [
+        "runs/2026-11-30-business-skills.md",
+        "runs/business_skills.py"
       ]
     }
   }
