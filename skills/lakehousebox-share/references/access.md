@@ -77,7 +77,7 @@ Joining an organisation (https://lakehousebox.com/docs/access/organisation/), a 
 
 ## What members may do
 
-An admin decides four things for the whole organisation. They are on the account page under Settings › General › Member permissions, or in lhbox org policy. Everyone in the organisation can read them. Only an admin who is a person changes them; a token cannot, whatever its role.
+An admin decides these for the whole organisation. They are on the account page under Settings › General › Member permissions, or in lhbox org policy. Everyone in the organisation can read them. Only an admin who is a person changes them; a token cannot, whatever its role.
 
 The API checks each one whenever the thing is made, whatever made the request: the account page, the CLI, an MCP client or a script.
 
@@ -86,6 +86,7 @@ The API checks each one whenever the thing is made, whatever made the request: t
 | publish_catalogs | admins; members (admins, and member people on a catalog they can write; a member token never publishes); or nobody (admins included) | admins |
 | connect_agents | members (admins and members) or admins: tokens (lhbox token create), lhbox login approvals, MCP clients approved on the consent page, and personal API keys | members |
 | hosted_agents | members or admins: who may create hosted agents (https://lakehousebox.com/docs/hosted-agents/) | members |
+| chat_whatsapp, chat_telegram | members, admins or nobody: who may continue a conversation with their analyst (https://lakehousebox.com/docs/your-analyst/) or an agent in WhatsApp or Telegram. A chat already connected follows the setting at its next message | members |
 | new_catalogs | not a permission but a default: the general access a new catalog starts with, restricted or organisation | restricted |
 
 A token counts as what its organisation role says: a member token is a member here.
