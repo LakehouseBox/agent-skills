@@ -9,6 +9,16 @@ Part of MCP (https://lakehousebox.com/docs/mcp/).
 
 Thirteen tools only read, and are marked so (readOnlyHint, idempotentHint). connect_machine changes no data (readOnlyHint) but gives a machine a new token on each call. Eleven change things: query_rw, create_catalog, document_table, set_agents_md, keep_account, talk_to_agent, ask_my_analyst, ask_agent, publish_artifact, delete_artifact and restore_change. query_rw and delete_artifact are marked destructiveHint, so a client that honours it asks before they run.
 
+Questions to the person. A client that can show a form to the person (protocol 2026-07-28 elicitation, form mode: Claude Code does) is asked three things directly, so the agent never answers for the person:
+
+- talk_to_agent: when the agent proposes a change, the person sees the whole proposal (the reply, the instructions before and after, the items to mark done) and picks Apply the change or Discard it. Their choice is sent to the agent as their next message, naming that proposal: if another one is open by then, nothing is decided (acted.not_applied, proposal_changed). Declining or closing the form leaves the proposal open and sends nothing. The answer has proposed (what was proposed), person_said (apply, discard, or null), decided and the agent's answer to it.
+
+- delete_artifact: a page that is public, shared with the organisation or shared with people by name is deleted only when the person confirms. The question says who loses it. Anything else answers deleted: false and deletes nothing. A private page is deleted without a question.
+
+- restore_change: the person confirms what is put back (the object, the version, the change it comes from, what it becomes). Anything else answers restored: false.
+
+A client that cannot show a form gets the answers described below, unchanged. The API enforces every rule either way. The answer the client sends back is bound to the call: the same tool and arguments, the same caller, within 10 minutes. An altered one, one sent for another page or by another caller, or a stale one is refused (invalid_request_state) and nothing is done.
+
 All twenty-one need the caller's key or token. All but open_public_catalog are bounded by the caller's grants. Name tables the way DuckDB does: catalog.namespace.table. A table in a catalog you cannot read answers 404, like one that does not exist.
 
 | tool | what it does | API |
