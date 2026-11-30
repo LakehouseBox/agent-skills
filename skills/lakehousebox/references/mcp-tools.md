@@ -19,6 +19,8 @@ Questions to the person. A client that can show a form to the person (protocol 2
 
 Long answers as tasks. ask_my_analyst and ask_agent usually answer in 10 to 60 seconds. A client that declares the MCP tasks extension (io.modelcontextprotocol/tasks, protocol 2026-07-28: Claude Code does) on the call gets a task at once instead of waiting, and follows it with tasks/get until the answer is there (completed, the same answer the tool gives). The task's id names the question and is good for one hour, for the caller who asked it only: another caller's tasks/get is "task not found". tasks/cancel is acknowledged, but a question already asked is answered anyway and uses the allowance. Without the extension the tools wait and answer state: working with check: true, as before. talk_to_agent is never a task (the agent's answer comes in the same call).
 
+Long queries in the background. query with background: true runs a query longer than query_seconds allows, for up to the organisation's query_background_seconds (at most 10 minutes; 0, the default on the managed service, means none), in workers of its own. A client that declared the tasks extension gets a task, follows it with tasks/get to the same answer query gives, and tasks/cancel stops the query where it runs. Any other client waits about 40 seconds for a quick one, then gets state: working with a query_id, and reads the answer with query(check=<query_id>) after poll_after_seconds. Either way the answer is kept for an hour, for the caller who asked only: another caller's task id or query_id is "not found".
+
 A client that cannot show a form gets the answers described below, unchanged. The API enforces every rule either way. The answer the client sends back is bound to the call: the same tool and arguments, the same caller, within 10 minutes. An altered one, one sent for another page or by another caller, or a stale one is refused (invalid_request_state) and nothing is done.
 
 All twenty-one need the caller's key or token. All but open_public_catalog are bounded by the caller's grants. Name tables the way DuckDB does: catalog.namespace.table. A table in a catalog you cannot read answers 404, like one that does not exist.
@@ -29,7 +31,7 @@ All twenty-one need the caller's key or token. All but open_public_catalog are b
 | list_catalogs | the catalogs you can read, a page at a time: number of tables, size, and the first lines of each AGENTS.md | GET /v1/catalogs, GET /v1/tables, GET /v1/catalogs/{id}/agents-md |
 | guide | one topic of the server's guidance: where to compute, public catalogs, documenting, accounts, bugs, artifacts, agents | none |
 | describe_table | one table's columns, layout and recent commits | GET /v1/table?snapshots=N, GET /v1/catalogs/{id}/agents-md?text=false |
-| query | one read-only statement in DuckDB's SQL, run on our side | POST /v1/query |
+| query | one read-only statement in DuckDB's SQL, run on our side; background: true for a longer one, check to read it | POST /v1/query, GET /v1/queries/{id} |
 | get_object | one file of a catalog's file storage, by key (a photo whose key a table holds) | GET /v1/object |
 | read_agents_md | a catalog's AGENTS.md, labelled as the owner's words | GET /v1/catalogs/{id}/agents-md |
 | open_public_catalog | another organisation's PUBLIC catalog, by <handle>/<catalog> | GET /v1/public/<handle>/<catalog>/connection |
