@@ -53,7 +53,7 @@ lhbox file put PATH [KEY] --catalog garden does the same as cp up, and lhbox fil
 | --content-language | stored with the file |
 | --metadata name=value (or --meta) | stored as x-amz-meta-name; several as a=1,b=2, or JSON {"a": "1"} |
 | --part-size | in MiB, at least 5: a file larger than this (64 MiB by default) goes up in parts |
-| --parallel | parts sent at a time (four by default) |
+| --parallel | parts of a large file, or a folder's smaller files, sent at a time (four by default) |
 | --skip-unchanged | cp and put skip a file whose other copy has the same size and checksum |
 | --dryrun (or --dry-run) | lists what would be copied or deleted |
 | --progress | progress on stderr always, not only when stderr is a terminal |
