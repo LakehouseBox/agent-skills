@@ -34,6 +34,7 @@ All twenty-one need the caller's key or token. All but open_public_catalog are b
 | query | one read-only statement in DuckDB's SQL, run on our side; background: true for a longer one, check to read it | POST /v1/query, GET /v1/queries/{id} |
 | get_object | one file of a catalog's file storage, by key (a photo whose key a table holds) | GET /v1/object |
 | read_agents_md | a catalog's AGENTS.md, labelled as the owner's words | GET /v1/catalogs/{id}/agents-md |
+| propose_agents_md | proposes a change to a catalog's AGENTS.md (what the agent had to discover); a person who writes the catalog accepts or declines it | POST /v1/catalogs/{id}/agents-md/proposals |
 | open_public_catalog | another organisation's PUBLIC catalog, by <handle>/<catalog> | GET /v1/public/<handle>/<catalog>/connection |
 | connect_machine | a token of about an hour for a machine where the agent runs commands, with this connection's access | POST /v1/sandbox-token |
 | query_rw | one DuckDB statement that writes, run on our side | POST /v1/query_rw |
@@ -174,6 +175,14 @@ guide("loading") tells the assistant the same.
 - On a public catalog it is public at once.
 
 - The CLI does the same: lhbox catalog agents-md <catalog> --set AGENTS.md.
+
+### propose_agents_md
+
+- When an agent had to discover something about a catalog's data that its AGENTS.md does not say (which table answers what, a column's meaning, a unit, a gap), it proposes it, so the next session need not discover it again.
+
+- Read access is enough. append (the default) adds a short section at the end of the file as it is when accepted; append: false proposes a whole new file, with the base_sha256 it was edited from ("none" when there was none).
+
+- Nothing changes until a person who writes the catalog accepts it on the account page; an agent never accepts. At most 5 open proposals per proposer and 20 per catalog.
 
 ### connect_machine
 
