@@ -176,7 +176,15 @@ A schedule is a cron line of five fields, evaluated in a time zone, so summer ti
 
 - A scheduled run that ends "needs attention" emails you its final message.
 
-- lhbox agent list and GET /v1/agents show each agent's health: state is active, on_demand, paused (by a person), stopped (by LakehouseBox; reason says why), failing or not_running, with since, last_succeeded_at and slots_not_run.
+- lhbox agent list and GET /v1/agents show each agent's health: state is active, on_demand, paused (by a person), stopped (by LakehouseBox; reason says why), failing, not_running or needs_owner, with since, last_succeeded_at and slots_not_run.
+
+- needs_owner: the agent flagged something only you can decide or do (flag_owner), and it is not resolved yet. reason is the oldest open flag's text and flagged counts the open ones. reason is null for anyone who may not read the agent's brief, and, for an agent that ever used a person's integrations, for a caller that is not a person. When the flag is resolved, the state goes back to active or on_demand. A paused, stopped, failing or not-running agent shows that state instead.
+
+- What shows "Needs attention" on the account page (the agents list and Home):
+
+from LakehouseBox: a pause it applied, or a last run that went wrong;
+
+- from the agent: an open flag, shown with its text.
 
 The account page previews the next five runs.
 
