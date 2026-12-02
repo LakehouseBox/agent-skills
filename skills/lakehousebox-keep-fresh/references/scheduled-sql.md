@@ -51,7 +51,9 @@ lhbox sink resume docs_quakes                                          # start t
 
 The preview shows the rows and each column's Iceberg type. With --table, it also says whether they fit an existing table. It carries at most 50 rows and 50,000 characters per value (--limit only chooses how many of those to print); when it cut either, the answer says so (truncated, truncated_by, rows_shown, values_truncated). A run keeps every row and the whole value.
 
---create-table makes the table from the query's columns. --key quake_id keeps one row per quake (below); a key needs a format-version 2 table, so the table is made format version 2. Give the key here, at creation: a key added later with lhbox sink update is refused (409 key_unsupported) when the table was made format version 3, the catalog's default. --every 1h --offset 7m runs the query at seven minutes past every hour (UTC). --paused holds the schedule until you have seen one run.
+--create-table makes the table from the query's columns. --key quake_id keeps one row per quake (below); a key needs a format-version 2 table, so the table is made format version 2. Give the key here, at creation: a key added later with lhbox sink update is refused (409 key_unsupported) when the table was made format version 3, the catalog's default. --every 1h --offset 7m runs the query at seven minutes past every hour (UTC). --paused holds the schedule until you have seen one run. lhbox sink get shows it under schedule (and, with the query, under sql).
+
+lhbox sink run --wait waits up to 300 s for the run and, once its rows are stored, at least 180 s more for their commit (--timeout sets the whole wait instead). run_not_committed (exit 1) means the rows are stored and the wait ended before the commit: sink_state says whether the sink still commits; while it is active, do not run it again, read lhbox sink runs.
 
 This feed covers a whole hour, so a quake is read by several runs. With a key, each run replaces the rows that share it, and the latest one wins (see a key (https://lakehousebox.com/docs/ingest/#a-key-one-row-per-key-not-one-per-send)). Without a key, runs append, and a quake read by two runs is stored twice. Every row carries __ingest_ts, the time its run was committed. A reader can use it to keep the latest row per key:
 
@@ -313,7 +315,7 @@ A sink feeds a format-version 2 table that is not partitioned, or a format-versi
 
 - a partition other than time (partitioned_table_unsupported), or any partition on a format-version 2 table;
 
-- a key on a format-version 3 table (key_unsupported): a key needs format version 2. Read the latest row per key with QUALIFY instead.
+- a key on a format-version 3 table (key_unsupported): a key needs format version 2. Read the latest row per key with QUALIFY instead, or recreate the table as version 2 (dropping it drops its description and column docs too; the drop's answer hands them back as docs_dropped).
 
 A geometry column takes a GEOMETRY, WKB in a BLOB, or WKT in a VARCHAR. Build a point from two numbers with format('POINT ({} {})', lon, lat)::GEOMETRY; ST_GeomFromWKB(…) and, on engine 2.0, ST_GeomFromGeoJSON(…) work too. A sink that reads URLs has no spatial extension, so ST_Point and ST_Transform are not available there (a derived sink has it). A value that does not parse fails the run with type_mismatch and a sample. A geometry labelled OGC:CRS84 or EPSG:4326 (x = longitude) is taken as longitude/latitude. One in another coordinate system fails the same way.
 

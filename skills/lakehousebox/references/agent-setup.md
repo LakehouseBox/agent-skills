@@ -53,6 +53,15 @@ lhbox login --no-browser    # the browser is on another computer: a link and a c
 
 On a computer with a browser, lhbox login opens the account page and waits up to 10 minutes. The person signs in if needed and clicks Allow; the browser comes back to this computer and the CLI is signed in. If no browser opens (you run without a terminal), give the person the printed link: it works when they open it on this computer.
 
+The command must stay alive until they click Allow. If your tool call may end, time out or run in the background before that, use the code login in two steps, which survives it:
+
+```
+lhbox login --no-wait         # prints a link and a code, exits; give them to the person
+lhbox login --resume --wait   # collects the key once they allow it
+```
+
+A browser login that is stopped (SIGTERM, SIGHUP) says so on stderr (login_interrupted, exit 3) with these commands; the person then sees a connection error on 127.0.0.1.
+
 The key the CLI saves acts as the person: it can do what they can do on the website, in every organisation they belong to, for 30 days. Then run lhbox login again. They can see or revoke it under Settings › Access keys.
 
 No browser on this computer (an SSH session, a cloud sandbox, a server): lhbox login uses the code login by itself, or ask for it with --no-browser. It prints a link and a code; say "Open this link and allow it (the code XXXX-XXXX is filled in)." The code lives 15 minutes; --no-wait prints the link and exits (its code lives an hour, for a person who sees the message later), --resume checks later (exit 0 approved, exit 3 still waiting). That login saves the same key: it acts as the person.

@@ -198,7 +198,7 @@ lhbox login --no-wait       # with a code: print the link and exit; finish later
 
 A login is yes or no. The key it saves acts as you: it can do what you can do on the website, in every organisation you belong to, for 30 days. Then run lhbox login again. You see and revoke it under Settings › Access keys.
 
-On a computer with a browser, lhbox login opens the account page. You sign in if needed and click Allow; the browser comes back to this computer and the CLI is signed in. An agent running on this computer can give you the link instead: it works when you open it on this computer.
+On a computer with a browser, lhbox login opens the account page. You sign in if needed and click Allow; the browser comes back to this computer and the CLI is signed in. An agent running on this computer can give you the link instead: it works when you open it on this computer. The command must keep running until you click Allow; an agent whose command may be cut off uses lhbox login --no-wait, then lhbox login --resume --wait.
 
 Without a browser here (an SSH session, a server), or with --no-browser, the CLI prints a link and a code. Open the link anywhere: the code is filled in, and the page says what asks (its name, machine, where and when it started). Approve only a login you or your agent started, and deny one someone else sent you. The code is valid for 15 minutes (an hour with --no-wait).
 
