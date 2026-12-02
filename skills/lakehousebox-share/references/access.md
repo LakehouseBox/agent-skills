@@ -164,6 +164,8 @@ lhbox catalog get sales                                # the setting, and your l
 
 On a catalog that exists, only an admin of the organisation changes it: a person, or a token with the admin role. On the account page it is in the catalog's Access section.
 
+This setting is about your organisation's members only. While a catalog is public (https://lakehousebox.com/docs/public-catalogs/), anyone on the internet reads all of it, whatever the setting says. The Access section then says so, with a link to each public page (https://lakehousebox.com/docs/artifacts/#making-a-page-public) that made the catalog public or reads it. In the API that is public and public_pages in GET /v1/catalogs/{id}/org-access, which names only pages you may open.
+
 A member reading an open catalog is listed with via: membership. Write still takes a grant.
 
 Opening a catalog gives every member read on it. It is refused with 409 scoped_grants_held while a member who would start reading holds a namespace grant there. The answer names them: revoke those grants, then open it.

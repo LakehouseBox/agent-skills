@@ -351,7 +351,7 @@ Public pages are turned on per organisation. Where they are on, the Share panel'
 
 - The owner needs a verified address, and the organisation's setting for publishing catalogs has to let them publish: admins by default.
 
-- A public page reads public catalogs only. If the page names a private catalog, the panel lists it with its tables and its size, and making the page public makes that catalog public too. Anyone on the internet can then read and copy every table of it, not only what the page shows. You confirm each catalog by typing its name.
+- A public page reads public catalogs only. If the page names a private catalog, the panel lists it with its tables and its size, and making the page public makes that catalog public too. Anyone on the internet can then read and copy every table of it, not only what the page shows. You confirm each catalog by typing its name. The catalog's Access section then says it is public and links to the page.
 
 - A public page keeps only the version it shows. Its earlier versions are deleted when it becomes public, and each new version replaces the one before. Whoever opens the page can read its files, so put nothing in them you would not publish.
 
