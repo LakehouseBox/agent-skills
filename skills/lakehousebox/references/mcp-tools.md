@@ -7,7 +7,7 @@ Part of MCP (https://lakehousebox.com/docs/mcp/).
 
 ## The tools
 
-Thirteen tools only read, and are marked so (readOnlyHint, idempotentHint). connect_machine changes no data (readOnlyHint) but gives a machine a new token on each call. Eleven change things: query_rw, create_catalog, document_table, set_agents_md, keep_account, talk_to_agent, ask_my_analyst, ask_agent, publish_artifact, delete_artifact and restore_change. query_rw and delete_artifact are marked destructiveHint, so a client that honours it asks before they run.
+Thirteen tools only read, and are marked so (readOnlyHint, idempotentHint). connect_machine changes no data (readOnlyHint) but gives a machine a new token on each call. Eleven change things: query_rw, create_catalog, document_table, set_agents_md, keep_account, talk_to_agent, ask_my_analyst, ask_agent, publish_artifact, delete_artifact and restore_change. The counts include object_history and restore_change, which only a server that turns them on lists (below). query_rw and delete_artifact are marked destructiveHint, so a client that honours it asks before they run.
 
 Questions to the person. A client that can show a form to the person (protocol 2026-07-28 elicitation, form mode: Claude Code does) is asked three things directly, so the agent never answers for the person:
 
@@ -51,8 +51,8 @@ All twenty-one need the caller's key or token. All but open_public_catalog are b
 | read_artifact | one artifact's current version: its page files as text | GET /v1/artifacts/{id}/files |
 | publish_artifact | publishes a page for people, or the next version of one: its HTML, or a panel (https://lakehousebox.com/docs/artifacts/#panels)'s spec | POST /v1/artifacts |
 | delete_artifact | deletes a page this connection published, into the trash for 30 days | DELETE /v1/artifacts/{id} |
-| object_history | what changed in a catalog: who changed a sink, a setting, a table or the AGENTS.md, how, why, and the object before and after | GET /v1/changes, GET /v1/changes/{id} |
-| restore_change | puts a sink, a catalog's settings or its AGENTS.md back to a version from its history | POST /v1/changes/{id}/restore |
+| object_history | listed only where the server turns it on, not at mcp.lakehousebox.com (below): what changed in a catalog: who changed a sink, a setting, a table or the AGENTS.md, how, why, and the object before and after | GET /v1/changes, GET /v1/changes/{id} |
+| restore_change | listed only where the server turns it on, not at mcp.lakehousebox.com: puts a sink, a catalog's settings or its AGENTS.md back to a version from its history | POST /v1/changes/{id}/restore |
 
 ### list_tables
 
