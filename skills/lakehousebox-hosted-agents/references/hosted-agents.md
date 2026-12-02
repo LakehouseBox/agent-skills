@@ -303,7 +303,7 @@ lhbox agent talk garden_morning "skip watering until Friday"      # it answers, 
 lhbox agent talk garden_morning "yes"                             # your next message decides the proposal
 ```
 
-- The brief starts with attention: what the agent flagged, decisions due, a change it proposed and is waiting on, a pause, a failed run, runs that did not happen and why. It shows the proposed change in full (open_proposal).
+- The brief starts with attention: what the agent flagged, decisions due, a change it proposed and is waiting on, a pause, a failed run, runs that did not happen and why, and a step that failed when its run did not get past it (what failed, and what you can do). A step the agent retried or did without in a run that ended well is not there: it is in that run's record, under Activity. The brief shows the proposed change in full (open_proposal).
 
 - What it can propose: a new version of its instructions (before and after), or items of its memory to mark done.
 
