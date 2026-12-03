@@ -287,7 +287,7 @@ lhbox catalog restore sales                       # within the grace period
 
 A deleted catalog stays restorable for a 7-day grace period. From the moment it is deleted, it is gone for everyone:
 
-- it leaves every list, and its routes answer that it was deleted;
+- it leaves every list, and its routes answer that it was deleted when named by its id (warehouse_deleted); by its name it is warehouse_not_found;
 
 - its sinks are refused;
 

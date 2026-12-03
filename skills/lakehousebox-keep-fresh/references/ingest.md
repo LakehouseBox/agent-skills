@@ -23,7 +23,7 @@ curl -X POST https://api.lakehousebox.com/v1/sinks/<sink_id> \
      -H "Authorization: Bearer al_send_…" -H "Idempotency-Key: 2026-09-21T12:00:00Z-0001" \
      -H "Content-Type: application/json" \
      -d '[{"x": 1, "who": "north"}, {"x": 2}]'
--> 202 {"accepted": 2, "rejected": 0, "reasons": [], "batch_id": "…", "bytes": 33, "received_at": "…", "state": "pending"}
+-> 202 {"accepted": 2, "rejected": 0, "reasons": [], "batch_id": "…", "bytes": 34, "received_at": "…", "state": "pending"}
 ```
 
 ## What a sink is
@@ -115,7 +115,7 @@ Each roll. The roller ticks every 10 s. For every sink whose policy says so, it 
 
 - It validates them row by row against the table's current schema, and writes the rejects files.
 
-- It writes one Parquet file with the Iceberg field ids, and commits one append. The snapshot summary carries lakehousebox.sink.id, lakehousebox.sink.batches (the consumed ids), lakehousebox.sink.rows, lakehousebox.sink.rejected_rows and lakehousebox.sink.rolled_at. An older roll carries the same keys under an earlier prefix, and they still count.
+- It writes one Parquet file with the Iceberg field ids, and commits one append. On a format-version 2 table the snapshot summary carries lakehousebox.sink.id, lakehousebox.sink.batches (the consumed ids), lakehousebox.sink.rows, lakehousebox.sink.rejected_rows and lakehousebox.sink.rolled_at. An older roll carries the same keys under an earlier prefix, and they still count. A format-version 3 table is written by DuckDB, which sets no summary keys: its roll is recorded in the table property lakehousebox.sink.roll and the committed marker instead (below).
 
 - It deletes the consumed batches, reports, and sweeps rejects older than 7 days.
 
@@ -261,7 +261,7 @@ POST   /internal/sinks/{id}/table-change  the roller's first-roll change to the 
 
 The sink commands are create, update, dedupe, list, get, delete and send, and for a device route device-token, mapping and test. Every flag is in the CLI reference. A send takes its key from --send-key-file FILE, --send-key K or LHBOX_SEND_KEY, and its batch id from --batch-id ID.
 
-lhbox connect mentions sinks in its notes: sinks_note, and ingest_url in GET /v1/connection. The audit log records sink.create, sink.delete and sink.roll. A sink.roll is recorded for a roll that did something (committed batches, added or rejected rows, refused a replace, stopped the sink), not for a check that found nothing to roll, and is kept 15 days.
+lhbox connect mentions sinks in its notes: sinks_note, and ingest_url in GET /v1/connection. The audit log records sink.create, sink.delete and sink.roll; a roll is the platform's, so it shows in the organisation's audit (lhbox audit --org <org_id>), not in your own. A sink.roll is recorded for a roll that did something (committed batches, added or rejected rows, refused a replace, stopped the sink), not for a check that found nothing to roll, and is kept 15 days.
 
 ## Not in v1
 

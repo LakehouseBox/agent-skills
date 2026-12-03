@@ -42,13 +42,13 @@ The examples use the catalog acme_corp. Yours has its own name: run lhbox catalo
 
 - DuckDB 2.0.0 recommended; 1.5.5 or newer works. Filtering by geometry needs 1.5.6 or 2.0.0 (below). 1.5.0 writes manifest lists the catalog's maintenance cannot read (gotchas (https://lakehousebox.com/docs/engines/)).
 
-- lhbox connect and lhbox duckdb warn when the DuckDB they find is older. lhbox doctor shows which one that is: the duckdb Python module or the binary.
+- lhbox connect warns when the DuckDB it finds is older, and lhbox duckdb refuses it (duckdb_too_old; --no-version-check goes on anyway). lhbox doctor shows which one that is: the duckdb Python module or the binary.
 
 - Most runs on this page used 1.5.6; those on 2.0.0 say so. In our tests DuckDB 2.0.0 keeps what this page describes, spatial pruning included. Tables it writes stay readable from 1.5.6 (Known limitations).
 
 - Extensions. The recipe installs and loads iceberg and httpfs. Geometry functions need spatial: INSTALL spatial; LOAD spatial;.
 
-- In Python, TIMESTAMP WITH TIME ZONE values need the pytz module (gotchas (https://lakehousebox.com/docs/engines/)).
+- In Python with DuckDB 1.5.x, TIMESTAMP WITH TIME ZONE values need the pytz module (gotchas (https://lakehousebox.com/docs/engines/)); 2.0.1 returns them without it (2026-12-03).
 
 ## Connect
 
@@ -87,7 +87,7 @@ ATTACH '<handle>--<catalog>' AS <catalog_name> (TYPE ICEBERG, ENDPOINT 'https://
 
 The lhbox_s3 secret is not needed to read or write tables through the catalog: vended credentials cover that. It lets read_blob('s3://acme-corp--acme-corp/**') and friends inspect the bucket. The recipe attaches the catalog under its own name (catalog_alias in the API answer). That is acme_corp for the default catalog, which the examples on this page assume.
 
-Attach the bare bucket name, as the recipe does. ATTACH 's3://<bucket>/' attaches read-only (gotchas (https://lakehousebox.com/docs/engines/)).
+Attach the bare bucket name, as the recipe does. With DuckDB 1.5.x, ATTACH 's3://<bucket>/' attaches read-only and every INSERT fails (gotchas (https://lakehousebox.com/docs/engines/)); 2.0.1 writes through either form (2026-12-03).
 
 ## Reading
 
@@ -127,9 +127,9 @@ It reads every file in one statement, so the whole set is one Iceberg commit. Th
 
 The report says rows, files, bytes, seconds, commits (1) and the path taken. --full adds the generated SQL statements. The path depends on the format version:
 
-- Format version 2 (the catalog's default unless changed): DuckDB's own CREATE TABLE with the inferred column types, then one INSERT.
+- Format version 2 (--format-version 2, or a catalog whose default was set to 2): DuckDB's own CREATE TABLE with the inferred column types, then one INSERT.
 
-- Format version 3 (--format-version 3, or the catalog's default): the table is created through POST /v1/tables with the schema DuckDB inferred, geometry columns typed. One INSERT then fills it.
+- Format version 3 (a new catalog's default, or --format-version 3): the table is created through POST /v1/tables with the schema DuckDB inferred, geometry columns typed. One INSERT then fills it.
 
 Either way, the table gets write.target-file-size-bytes = 134217728 and write.parquet.compression-codec = zstd before its first row. The rows are written ORDER BY the first DATE/TIMESTAMP column, so a query on that column skips whole files. --order-by names another column, and --no-order keeps the files' order. Why it matters: how tables are laid out (https://lakehousebox.com/docs/performance/).
 
@@ -153,11 +153,11 @@ Put the whole file list in one statement: 40 files in one statement took 2.4 s, 
 
 - DuckDB's own CREATE TABLE makes a format-version 2 table unless the statement asks for 3, whatever the catalog's default_format_version: DuckDB names the version in every create it sends and does not read a default from the catalog. Ask for 3 in the statement: CREATE TABLE acme_corp.demo.places (id INT, geom GEOMETRY) WITH ('format-version' = '3'), or CREATE TABLE acme_corp.demo.places WITH ('format-version' = '3') AS SELECT …. Both made version 3 tables that INSERT then filled, a geometry column included (DuckDB 1.5.6, 2026-11-15). Every column of a CREATE TABLE … AS is optional, with no identifier fields and no partitioning. For any of those, create the table first (lhbox table create, below) and INSERT into it.
 
-- Settings a table needs before its first row. A table DuckDB created has neither the 128 MiB file size nor ZSTD. DuckDB writes SNAPPY by default: a 5,210-polygon table took 722 MB as SNAPPY and 461 MB as ZSTD (DuckDB 1.5.6, 2026-10-02). Set them with CALL set_iceberg_table_properties('acme_corp.demo.cities', {'write.parquet.compression-codec': 'zstd'}). For the file size, ALTER TABLE … SET (…) stored a property under another name, which the writer ignored. Then DETACH and ATTACH the catalog again before the INSERT. In the same attached session, DuckDB kept the table metadata it had loaded and still wrote SNAPPY. Performance (https://lakehousebox.com/docs/performance/) has the full loading recipe.
+- Settings a table needs before its first row. A table DuckDB created has neither the 128 MiB file size nor ZSTD. DuckDB writes SNAPPY by default: a 5,210-polygon table took 722 MB as SNAPPY and 461 MB as ZSTD (DuckDB 1.5.6, 2026-10-02). Set them with CALL set_iceberg_table_properties('acme_corp.demo.cities', {'write.parquet.compression-codec': 'zstd'}). For the file size, ALTER TABLE … SET (…) stores write.target-file-size-bytes under its own name. An INSERT in the same session then writes ZSTD; no new ATTACH is needed (DuckDB 1.5.6 and 2.0.1, 2026-12-03). Performance (https://lakehousebox.com/docs/performance/) has the full loading recipe.
 
 - CREATE OR REPLACE TABLE is refused. To rebuild a table's rows, BEGIN; DELETE FROM t; INSERT INTO t SELECT …; COMMIT; is one commit: readers see the old rows until it lands, and a run that fails or is killed before COMMIT leaves them (measured on DuckDB 2.0.0 and 1.5.6, 2026-11-15). A change of schema needs DROP TABLE, then CREATE TABLE: two commits, with a few seconds in which readers get "table does not exist". Swapping in a table built aside by name is not atomic either: DuckDB 2.0 refuses DROP and ALTER TABLE … RENAME in one transaction.
 
-- Retry on 409. Another writer, or the platform's maintenance, can commit between your read and your commit. DuckDB then raises CommitFailedException … branch "main" has changed and does not retry. An unattended job should catch it, wait a few seconds and re-run the statement (gotchas (https://lakehousebox.com/docs/engines/)).
+- Retry on 409. Another writer, or the platform's maintenance, can commit between your read and your commit. DuckDB 1.5.6 then raises CommitFailedException … branch "main" has changed and does not retry; in our test 2.0.1 committed a conflicting append without an error (2026-12-03). An unattended job should still catch a 409, wait a few seconds and re-run the statement (gotchas (https://lakehousebox.com/docs/engines/)).
 
 ## Geometry and geography
 
@@ -170,7 +170,7 @@ INSERT INTO acme_corp.demo.places SELECT id, name, ST_Point(lon, lat) FROM read_
 SELECT id, ST_AsText(geom) FROM acme_corp.demo.places LIMIT 3;   -- POINT (…)
 ```
 
-A geometry column needs an Iceberg format-version 3 table. DuckDB's own CREATE TABLE … AS SELECT ST_Point(…) cannot make one: DuckDB creates a version-2 table whatever the catalog's default_format_version. The catalog then answers the CTAS with a 400 that names no cause. This is a known limitation, and the two-step path above is the way:
+A geometry column needs an Iceberg format-version 3 table. DuckDB's own CREATE TABLE … AS SELECT ST_Point(…) cannot make one: DuckDB creates a version-2 table whatever the catalog's default_format_version. DuckDB 1.5.6 sends it and the catalog answers 400 ("geometry … is not supported until v3"); 2.0.1 refuses it itself ("Column 'geom' of type GEOMETRY requires Iceberg format-version 3"). This is a known limitation, and the two-step path above is the way:
 
 - lhbox table create --format-version 3 --column geom:geometry (geometry(EPSG:xxxx) for a CRS);
 
@@ -218,7 +218,7 @@ A table registered over existing GeoParquet files (PyIceberg add_files, geometry
 
 ### Geography: not in DuckDB yet
 
-DuckDB has no GEOGRAPHY type ("Type with name GEOGRAPHY does not exist"), so it cannot write one. It also cannot open a table that has a geography column at all, not even to read that table's geometry column ("Not implemented Error: Geography support"). Measured on 2026-10-03 with DuckDB 1.5.6, a 2.0 nightly and DuckDB-WASM 1.5.6.
+DuckDB has no GEOGRAPHY type ("Type with name GEOGRAPHY does not exist"), so it cannot write one. DuckDB 1.5.6 (and DuckDB-WASM 1.5.6) cannot open a table that has a geography column at all, not even to read that table's geometry column ("Not implemented Error: Geography support", 2026-10-03). DuckDB 2.0.1 opens it and reads its other columns, but not the geography column itself ("Reading geography column … is not supported", 2026-12-03).
 
 Keep a geometry-only copy of such a table for DuckDB. For spherical questions, use Snowflake (https://lakehousebox.com/docs/engines/snowflake/) or Spark with Apache Sedona (Spark (https://lakehousebox.com/docs/engines/spark/)).
 
@@ -228,7 +228,7 @@ What a DuckDB query reads is decided by how the table was written. How tables ar
 
 - Large, sorted files. DuckDB's Iceberg writer honours write.target-file-size-bytes (128 MiB on every table LakehouseBox creates). It keeps an ORDER BY only with preserve_insertion_order on. Across files, it keeps it only in a single-threaded write, because its parallel writers each take a slice of the sorted stream.
 
-- Row groups. DuckDB ignores write.parquet.row-group-limit and writes 122,880-row row groups by default. It will not cut a row group below 2,048 rows, whatever ROW_GROUP_SIZE says (DuckDB 1.5.6, 2026-10-02).
+- Row groups. DuckDB ignores write.parquet.row-group-limit. 1.5.6 writes 122,880-row row groups by default and will not cut one below 2,048 rows, whatever ROW_GROUP_SIZE says (2026-10-02); 2.0.1 wrote 300,000 rows as one row group (2026-12-03).
 
 - Geometry tables that lhbox table import writes are in Hilbert order of the primary geometry. They are written by one thread with 8 MB row groups, so nearby features share files and row groups. On Overture's places (7.26 million points), a box around central Madrid read 1.1–1.8 MB, against 25.8–27.4 MB from the same data as a version-2 WKB table. The price: a whole-table aggregate made 399 requests in 3.5 s instead of 16 in 1.0 s (DuckDB 1.5.6, 2026-10-02).
 
