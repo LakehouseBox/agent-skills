@@ -519,7 +519,7 @@ An update is written once and shown the same way in the email's HTML, in its pla
 | 429 rate_limited | More than 30 versions in an hour from one key. Publish when the content changes, not on a timer. |
 | 429 artifact_publish_limit | A hosted agent's run published its 5 versions. |
 | 409 artifact_several_files | A hosted agent tried to update a page made of several files. Its owner updates it with lhbox artifact publish <folder>. |
-| 403 public_artifacts_not_enabled | Public pages are not turned on for the organisation. |
+| 403 public_artifacts_not_enabled | Public pages were turned off for the organisation (they are on by default). |
 | 400 confirmation_required | Making the page public would make a private catalog public. Send its name in confirm_catalogs; the answer lists what is missing. |
 | 409 artifact_public_private_data | A public page reads public catalogs only. Name public catalogs, or have the owner make the page private first. |
 | 403 artifact_public_blocked | We took the page off the web. It cannot be made public again until that is lifted. |

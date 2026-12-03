@@ -78,9 +78,9 @@ A reader without an account gets the folder's data files:
 
 - files without an extension (_SUCCESS, a Delta log's _last_checkpoint).
 
-Every other file in the folder is listed, but answers 403 to a reader without credentials. That covers photos, PDFs, spreadsheets, archives, and anything that is not data. You still reach all of them with your own credentials. Each file is sent with a content type that follows its extension, whatever type it was uploaded with.
+Photos (.jpg, .jpeg, .png, .webp) are served publicly too, for example to show thumbnails next to the rasters of a STAC catalog.
 
-Photos (.jpg, .jpeg, .png, .webp) are served publicly for organisations that ask for it, for example to show thumbnails next to the rasters of a STAC catalog. Write to hello@lakehousebox.com. Until then, they are listed but not served.
+Every other file in the folder is listed, but answers 403 to a reader without credentials. That covers PDFs, spreadsheets, archives, and anything that is neither data nor a photo. You still reach all of them with your own credentials. Each file is sent with a content type that follows its extension, whatever type it was uploaded with.
 
 ### Published files come from the CDN
 
