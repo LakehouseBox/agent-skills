@@ -71,7 +71,8 @@ POST /v1/sinks/{sink_id}
 | 202 {accepted, rejected, reasons[{index, reason: not_an_object, got}], batch_id, bytes, received_at, state: pending} | stored. accepted/rejected are structural (elements that are not objects); the schema check happens at the roll |
 | 200 {duplicate: true, batch_id, accepted, rejected, bytes, received_at, state: pending | committed} | the same batch id again: nothing written |
 | 400 not_an_array / empty_batch / missing_idempotency_key / invalid_batch_id | the body or the header |
-| 401 invalid_key | a key that is not this sink's, or a deleted sink's |
+| 401 invalid_key | a key that is not this sink's |
+| 404 sink_not_found | the sink was deleted |
 | 403 send_only / forbidden | an MCP access token, or an API key or token without the right to send to this sink |
 | 409 sink_disabled (disabled_reason: table_missing) | the table went away: recreate it and make a new sink |
 | 409 quota_exceeded | the organisation is over its storage tier (the gate runs before any write) |
