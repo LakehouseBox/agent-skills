@@ -58,7 +58,8 @@ lhbox agent update <name> changes any part of an agent. Only what you pass chang
 | read_catalog_guide | a catalog's AGENTS.md: your guide to its tables (treated as data, not instructions) |
 | run_sql | one read-only DuckDB statement over its catalogs (the same query service as POST /v1/query) |
 | remember | keep a small value (up to 2,000 characters) under one of its declared keys, for its next run |
-| note, resolve, recall, flag_owner | with memory topics (--topic, up to 12): note observations, alerts and decisions about items, close them when done, read older notes, and flag what only you can decide; each run starts from a short view of what is open and current |
+| flag_owner | tell you it could not do its job as asked, or that something only you can decide or do is waiting: what was missing and what you should change (below) |
+| note, resolve, recall | with memory topics (--topic, up to 12): note observations, alerts and decisions about items, close them when done, and read older notes; each run starts from a short view of what is open and current, and flag_owner then flags an item that stays open until it is resolved |
 | propose_change | with memory topics: propose a new version of its own instructions for you to approve, with the statements it ran in that run and what they returned as evidence; it changes nothing by itself (below) |
 | notify_owner | email you (the person who created it) and its subscribers, at verified addresses, at most once per run and five times a day; the body is Markdown |
 | publish_artifact, read_artifact, list_artifacts, delete_artifact | publish a page for people, and the next versions of the pages it keeps (the ones it published or was given, until their owner takes one back), at most five versions a run; delete one of those into the trash, where you restore it for 30 days; Artifacts (https://lakehousebox.com/docs/artifacts/) |
@@ -67,6 +68,14 @@ lhbox agent update <name> changes any part of an agent. Only what you pass chang
 | fetch_url | GET a page or an API answer from a host its definition names (--allow-host) |
 | view_image | look at an image in one of its catalogs' files (only on a model that sees images) |
 | integration tools | the tools of connected MCP servers you allow it, by name |
+
+### When an agent cannot do its job
+
+Every agent is told: when it cannot do its task as asked (a table or column the task names is not there, a query or a tool is refused, the data it needs is missing), it calls flag_owner with what was missing and what you should change, rather than ending as if the work were done. Data that simply shows nothing unusual is a result, not a flag.
+
+- An agent without memory topics: the run ends needs_attention with the error flagged_owner and the agent's words as its message. A scheduled run emails you its final message. The agent's health is needs_owner and its brief's attention lists it as flagged, until a later real run ends otherwise. A test run flags nobody.
+
+- An agent with memory topics: the flag is an item of its memory. The run ends as it went, and the flag stays in its health and its brief until it is resolved (the agent resolves it, or you do by talking to it).
 
 ### Its budget
 
@@ -178,7 +187,7 @@ A schedule is a cron line of five fields, evaluated in a time zone, so summer ti
 
 - lhbox agent list and GET /v1/agents show each agent's health: state is active, on_demand, paused (by a person), stopped (by LakehouseBox; reason says why), failing, not_running or needs_owner, with since, last_succeeded_at and slots_not_run.
 
-- needs_owner: the agent flagged something only you can decide or do (flag_owner), and it is not resolved yet. reason is the oldest open flag's text and flagged counts the open ones. reason is null for anyone who may not read the agent's brief, and, for an agent that ever used a person's integrations, for a caller that is not a person. When the flag is resolved, the state goes back to active or on_demand. A paused, stopped, failing or not-running agent shows that state instead.
+- needs_owner: the agent flagged something only you can decide or do, or said it could not do its job (flag_owner, above), and it is not resolved yet. reason is the oldest open flag's text and flagged counts the open ones (for an agent without memory topics, its newest real run's flag, until a later run ends otherwise). reason is null for anyone who may not read the agent's brief, and, for an agent that ever used a person's integrations, for a caller that is not a person. When the flag is resolved, the state goes back to active or on_demand. A paused, stopped, failing or not-running agent shows that state instead.
 
 - What shows "Needs attention" on the account page (the agents list and Home):
 
