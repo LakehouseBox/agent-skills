@@ -34,11 +34,11 @@ The CLI needs Python 3.9 or newer. Where a sandbox refuses curl … | sh, instal
 
 ## Five rules that prevent most failures
 
-- Let lhbox duckdb or lhbox connect write the ATTACH. By hand, DuckDB attaches the bare bucket name from the recipe: ATTACH '<warehouse_name>'. The form ATTACH 's3://…' attaches read-only, and every write fails. PyIceberg and Spark want the opposite: warehouse='s3://<bucket>/'.
+- Let lhbox duckdb or lhbox connect write the ATTACH. By hand, DuckDB attaches the bare bucket name from the recipe: ATTACH '<warehouse_name>'. With DuckDB 1.5.x, the form ATTACH 's3://…' attaches read-only and every write fails (2.0.1 writes through either). PyIceberg and Spark want the opposite: warehouse='s3://<bucket>/'.
 
 - Use DuckDB 2.0.0, or at least 1.5.5 to write. Older versions write metadata the catalog's maintenance cannot read. For spatial filters with &&, use 1.5.6 or newer.
 
-- There is no CREATE OR REPLACE TABLE. To rebuild a table's rows, BEGIN; DELETE FROM t; INSERT INTO t SELECT …; COMMIT; is one commit: readers see the old rows until it lands, and a run that fails or is killed before COMMIT leaves them. Only a change of schema needs DROP TABLE, then CREATE TABLE: two commits, and for a few seconds readers get "table does not exist".
+- There is no CREATE OR REPLACE TABLE, and no views. CREATE VIEW fails ("does not support creating views"): keep a summary as a table, rebuilt as follows or by a scheduled query (Scheduled SQL). To rebuild a table's rows, BEGIN; DELETE FROM t; INSERT INTO t SELECT …; COMMIT; is one commit: readers see the old rows until it lands, and a run that fails or is killed before COMMIT leaves them. Only a change of schema needs DROP TABLE, then CREATE TABLE: two commits, and for a few seconds readers get "table does not exist".
 
 - A 409, or CommitFailedException … branch "main" has changed, is not a permission problem. Another writer committed first, often the catalog's maintenance. Wait a few seconds and run the statement again.
 

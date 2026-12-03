@@ -238,11 +238,13 @@ What a DuckDB query reads is decided by how the table was written. How tables ar
 
 As measured with DuckDB 1.5.6 (2026-10-03) unless dated otherwise:
 
-- No geography: no type to write, and a table with a geography column cannot be opened (above).
+- No geography: no type to write; a table with a geography column cannot be opened on 1.5.6, and on 2.0.1 its geography column cannot be read (above).
 
-- CREATE TABLE … AS makes version-2 tables only, so a geometry CTAS fails with a 400. Create the table first.
+- CREATE TABLE … AS makes version-2 tables only, so a geometry CTAS fails (a 400 on 1.5.6, refused by DuckDB on 2.0.1). Create the table first.
 
 - CREATE OR REPLACE TABLE is refused on an attached catalog.
+
+- No views. CREATE VIEW fails with "This Iceberg REST catalog server does not support creating views" (DuckDB 2.0.1, 2026-12-03). Keep a summary as a table: rebuild it in one commit, or let a scheduled query do it.
 
 - No retry on 409: the caller retries.
 
