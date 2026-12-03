@@ -212,7 +212,7 @@ Three cases reject a whole batch, and the sink goes on:
 
 - batch_too_large: an intake object larger than its writer may send, unread. The limit is 16 MiB for a producer's batch and 256 MiB for a scheduled SQL run's Parquet.
 
-The rejects files are _sink/<sink_id>/rejects/<batch_id>.ndjson. Each holds one JSON object per rejected row, with the original row and the batch id. The catalog's read recipe reads them: read_json in DuckDB, on s3://<blob bucket>/_sink/<sink_id>/rejects/*.ndjson. GET /v1/sinks/{id} shows rejects {rows_total, batches_with_rejects, last_at, prefix}.
+The rejects files are _sink/<sink_id>/rejects/<batch_id>.ndjson. Each holds one JSON object per rejected row, with the original row and the batch id. The catalog's read recipe reads them: read_json in DuckDB, on s3://<blob bucket>/_sink/<sink_id>/rejects/*.ndjson. GET /v1/sinks/{id} shows rejects {rows_total, batches_with_rejects, last_at, prefix}: watch rejects.rows_total for rows the table refused. received.rows_rejected_total counts only what the intake refused as it arrived (an element that is not a JSON object), never a row refused at the roll.
 
 How to send values:
 
@@ -252,7 +252,9 @@ PATCH  /v1/sinks/{id|name}        {device_require?, device_strip?, mapping?, key
 POST   /v1/sinks/{id|name}/dedupe write level; a keyed, active sink; 202 {dedupe{requested_at, last}}
 GET    /v1/sinks[?warehouse=]     read level; ?include_deleted=true
 GET    /v1/sinks/{id|name}        read level: state, roll, lag{batches_waiting, bytes_waiting, oldest_waiting_at, seconds_behind},
-                                  received{…}, last_roll{at, batches, rows, rejected_rows, snapshot_id, seconds}, rejects{…}
+                                  received{…}, last_roll{at, batches, rows, rejected_rows, snapshot_id, seconds}, rejects{…},
+                                  last_batch_at (any route), send_key_last_used_at (the send key's own posts only),
+                                  sql.last_run{run_id, trigger, state, at, error} (a scheduled SQL sink)
 DELETE /v1/sinks/{id|name}        write level; 202 {pending_batches_discarded}; the table is untouched
 POST   /v1/sinks/{id}             the send key only (above)
 GET    /internal/sinks            the roller's view (bootstrap secret; never served publicly)

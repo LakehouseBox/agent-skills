@@ -350,7 +350,7 @@ Fill the gap. The restart that switched the feed on posts every entity at once; 
 lhbox table import lakehouse.ha.states gap.parquet --mode append
 ```
 
-rows_rejected_total above zero means a row did not fit the table (a key the table lacks, a value of the wrong type); lhbox sink get names where the rejected rows are kept, with the reason.
+rejects.rows_total above zero means a row did not fit the table (a key the table lacks, a value of the wrong type): the roll checks each row against the table and keeps the ones it refuses, with the reason, under rejects.prefix. received.rows_rejected_total counts something else: posts refused as they arrived because an element was not a JSON object. It stays 0 when rows are refused at the roll.
 
 ## Know when uploads stop
 
