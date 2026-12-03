@@ -86,7 +86,7 @@ Every email has its own "Stop emails from this agent" link, and your mail provid
 
 lhbox agent update <name> --write garden.journal.entries lets the agent append rows there. The table must exist and be in a catalog the agent reads, and you must be able to write there. A table fed by a sink that reshapes rows (a mapping), or by Scheduled SQL, is refused.
 
-Rows are checked against the table's columns. An unknown column, a missing required one or a wrong type is refused, with the row and column to fix. Rows are stored at once and committed to the table within about a minute, the same way as an ingest sink (https://lakehousebox.com/docs/ingest/). A retried call is never stored twice. A test run checks the rows and writes none. --no-writes takes the tables away.
+Rows are checked against the table's columns. An unknown column, a missing required one or a wrong type is refused, with the row and column to fix. Rows are stored at once and committed to the table within seconds, through the table's ingest sink (https://lakehousebox.com/docs/ingest/); the agent's next run waits for them (up to 30 seconds), so it reads them. Rows into a table your own sink feeds follow that sink's roll settings instead. A retried call is never stored twice. A test run checks the rows and writes none. --no-writes takes the tables away.
 
 To derive a table from tables (a daily summary, a score, a join of two catalogs), the agent sends one statement with insert_select, and the server writes the result:
 
