@@ -3,7 +3,7 @@ This is a copy of https://lakehousebox.com/docs/hosted-agents/index.md taken whe
 
 # Hosted agents: a prompt LakehouseBox runs next to your data
 
-On for every organisation: as many agents as you need and 5 million tokens a month on the models we provide, free, and two integrations to act in the tools you use (the limits below). An organisation an agent made without an account gets them once a person claims it.
+On for every organisation: as many agents as you need and 30 million tokens a month on the models we provide, free, and two integrations to act in the tools you use (the limits below). An organisation an agent made without an account gets them once a person claims it.
 
 A hosted agent is a prompt that LakehouseBox runs for you: on demand, on a schedule, or when a table it watches gets new data. It reads the catalogs you choose with SQL and keeps a few values between runs. It can append rows to tables you name, read web hosts you name, email you and the members who subscribe, and use tools of MCP servers you connect. The model runs in the EU (Scaleway, Paris). Your agent brings no compute and holds no key.
 
@@ -149,7 +149,7 @@ Every model runs in the EU, on Scaleway in Paris. Choose one on the agent's page
 | qwen3.6-35b (Qwen 3.6 35B) | yes | ~×0.8 |
 | qwen3.5-397b (Qwen 3.5 397B) | yes | ~×1.9 |
 
-The allowance counts tokens of the default model. A run on another model is charged its input and output tokens, each weighted by that model's price over the default's. The figures above are for a typical run, about 12 % output. A model that writes long answers uses the allowance faster than that: the Qwen models reason before they answer. A run's record shows both its tokens and what it cost the allowance (allowance_tokens).
+The allowance counts tokens of the default model. A run on another model is charged its input and output tokens, each weighted by that model's price over the default's. The figures above are for a typical run, about 12 % output. A model that writes long answers uses the allowance faster than that: the Qwen models reason before they answer. A run's record shows both its tokens and what it cost the allowance (allowance_tokens). Where the Claude models are offered, a Claude Opus token counts two and a Claude Sonnet token one, input and output alike. A prompt-cache read (the part of a conversation the model already has) counts a tenth of a token.
 
 ### Comparing models on your own data
 
@@ -431,7 +431,7 @@ Do not give your personal API key to an agent: it counts as you.
 |---|---|
 | agents | 500,000 |
 | integrations (MCP servers) | 2 |
-| tokens (input and output, of the default model) per month | 5,000,000 |
+| tokens (input and output, of the default model) per month | 30,000,000 |
 | runs per day (UTC) | 100,000 |
 | test runs per agent per day | 10 |
 | one run | 350,000 tokens, 400 s, 15 model requests, 30 tool calls (up to 100 with --max-tool-calls), 6 images (3 MB) |
