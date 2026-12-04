@@ -102,7 +102,7 @@ All twenty-one need the caller's key or token. All but open_public_catalog are b
 
 - The result cache. A repeat of a query on tables nobody has committed to since is answered without running it. It waits in no queue. The cache keeps an answer for at most 15 minutes, or 60 s when the query uses the clock (now(), current_date). cache.hit says an answer came from it. cache.not_cached says why one was not kept. System views (information_schema) and table functions always run. The API's "cache": false runs a query anyway; the tool always may use the cache.
 
-- engine picks the DuckDB: "2.0" (DuckDB 2.0.0, the default) or "1.5" (DuckDB 1.5.6). The second is a fallback for claimed accounts; an account not yet claimed is refused it.
+- engine picks the DuckDB: "2.0" (DuckDB 2.0.1, the default) or "1.5" (DuckDB 1.5.6). The second is a fallback for claimed accounts; an account not yet claimed is refused it.
 
 - dry_run: true runs nothing. It names each table the query reads, with its rows, data files and bytes from the table's metadata. A figure the writer did not record is null: tables DuckDB writes carry no byte total. It adds them up as an upper bound, reads_at_most; filters on partitions and the files' statistics usually read less. cached says whether the cache would answer.
 
@@ -329,7 +329,7 @@ query does not run on your machine and does not hand your agent a credential.
 
 - There, one fresh, locked DuckDB per query attaches them read-only and returns rows. It refuses files, other addresses and any change of its settings.
 
-The functions a query may call are an allow list. It covers DuckDB 2.0.0 with its iceberg, httpfs, avro and spatial extensions, each function classified. engine: "1.5" runs DuckDB 1.5.6 instead, for claimed accounts, while agents move. An unknown function is function_not_allowed.
+The functions a query may call are an allow list. It covers DuckDB 2.0.1 with its iceberg, httpfs, avro and spatial extensions, each function classified. engine: "1.5" runs DuckDB 1.5.6 instead, for claimed accounts, while agents move. An unknown function is function_not_allowed.
 
 A table is read only from your catalogs. DuckDB's own system views (pg_catalog.*, main.duckdb_*, the system and temp catalogs) are table_not_allowed.
 

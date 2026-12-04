@@ -13,7 +13,7 @@ This is a copy of https://lakehousebox.com/docs/engines/duckdb/index.md taken wh
 |---|---|
 | Geometry, geography | geometry, read and written, pruned with &&; no geography (cannot open such a table) |
 |---|---|
-| Last verified | 2026-10-03 (DuckDB 2.0.0 and 1.5.6 (and DuckDB-WASM 1.5.6 in the browser)) |
+| Last verified | 2026-10-03 (DuckDB 2.0.1, 2.0.0 and 1.5.6 (and DuckDB-WASM 1.5.6 in the browser)) |
 |---|---|
 
 DuckDB attaches a LakehouseBox catalog as a database. Every namespace is a schema, and every Iceberg table is a table you SELECT from, INSERT into, update and delete from. DuckDB talks to the catalog over the Iceberg REST protocol. It reads and writes the Parquet files itself, with storage credentials the catalog vends per table, so LakehouseBox is never in the query path.
@@ -40,7 +40,7 @@ The examples use the catalog acme_corp. Yours has its own name: run lhbox catalo
 
 ## Before you start
 
-- DuckDB 2.0.0 recommended; 1.5.5 or newer works. Filtering by geometry needs 1.5.6 or 2.0.0 (below). 1.5.0 writes manifest lists the catalog's maintenance cannot read (gotchas (https://lakehousebox.com/docs/engines/)).
+- DuckDB 2.0.1 recommended; 1.5.5 or newer works. Filtering by geometry needs 1.5.6 or 2.0 (below). 1.5.0 writes manifest lists the catalog's maintenance cannot read (gotchas (https://lakehousebox.com/docs/engines/)).
 
 - lhbox connect warns when the DuckDB it finds is older, and lhbox duckdb refuses it (duckdb_too_old; --no-version-check goes on anyway). lhbox doctor shows which one that is: the duckdb Python module or the binary.
 

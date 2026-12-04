@@ -82,7 +82,7 @@ Its answer carries sink_create, saying what creating the sink still needs (not_e
 
 ## What the query can do
 
-It is one SELECT: CTEs, joins, UNPIVOT, LATERAL, window functions and QUALIFY are all fine. It reads http(s) URLs, public or with a connection's credential, or the tables of its own catalog (derived sinks, below), not both in one query. The readers are DuckDB 2.0.0's: read_json, read_ndjson, read_csv, read_parquet, read_text, read_blob, or FROM 'https://…', the excel extension's read_xlsx, and the yaml extension's read_yaml, read_yaml_objects and read_yaml_frontmatter.
+It is one SELECT: CTEs, joins, UNPIVOT, LATERAL, window functions and QUALIFY are all fine. It reads http(s) URLs, public or with a connection's credential, or the tables of its own catalog (derived sinks, below), not both in one query. The readers are DuckDB 2.0.1's: read_json, read_ndjson, read_csv, read_parquet, read_text, read_blob, or FROM 'https://…', the excel extension's read_xlsx, and the yaml extension's read_yaml, read_yaml_objects and read_yaml_frontmatter.
 
 One failing URL in a list: ignore_errors. By default read_text([...]), read_blob([...]) and the other readers given a list fail the whole query when one URL fails (a 404, a timeout, a refusal), with a source_error that names the failing URL and its HTTP status first (The source answered HTTP 404 Not Found. HTTP Error: HTTP HEAD error on 'https://…/missing.txt' (HTTP 404 Not Found)). To keep the rest of the batch, add ignore_errors := true to read_text or read_blob:
 
@@ -203,7 +203,7 @@ GROUP BY r.basin_id
 
 - Tables or URLs, not both. The URL readers (read_csv, read_json, http_get, …) do not run in a derived sink, and a URL sink cannot read catalog tables (catalog_tables_not_supported). Load the source into a table with one sink and derive from it with another.
 
-- The functions are those of a server-side query (POST /v1/query (https://lakehousebox.com/docs/api/)): the h3 extension, the spatial extension (ST_Distance_Sphere, ST_X on a geometry column) and the rest of DuckDB 2.0.0's. Engine 2.0 only.
+- The functions are those of a server-side query (POST /v1/query (https://lakehousebox.com/docs/api/)): the h3 extension, the spatial extension (ST_Distance_Sphere, ST_X on a geometry column) and the rest of DuckDB 2.0.1's. Engine 2.0 only.
 
 - A run has at most 60 seconds of compute (or your organisation's sql_run_seconds, if lower) and the memory of a server-side query, and writes at most 1,000,000 rows. Each run is one batch, committed like any other sink's, so --mode replace swaps the whole table at once and --key keeps the latest row per key.
 
@@ -213,7 +213,7 @@ GROUP BY r.basin_id
 
 ## The engine
 
-A sink runs on one DuckDB engine and keeps it: 2.0 (DuckDB 2.0.0, the default) or 1.5 (DuckDB 1.5.6). The engine is stored when the sink is created (--engine, else the default of that day), so a later change of LakehouseBox's default never changes what an existing sink runs. Moving a sink (lhbox sink update <sink> --engine 1.5) previews its query on the new engine against the table first, and is refused if it does not run or fit there. Previews take --engine too. Every run in lhbox sink runs names its engine.
+A sink runs on one DuckDB engine and keeps it: 2.0 (DuckDB 2.0.1, the default) or 1.5 (DuckDB 1.5.6). The engine is stored when the sink is created (--engine, else the default of that day), so a later change of LakehouseBox's default never changes what an existing sink runs. Moving a sink (lhbox sink update <sink> --engine 1.5) previews its query on the new engine against the table first, and is refused if it does not run or fit there. Previews take --engine too. Every run in lhbox sink runs names its engine.
 
 The engines read some sources differently. The one we know of: DuckDB 2.0's read_json reads a GeoJSON FeatureCollection as one row per feature (its properties as columns, plus a GEOMETRY column), where 1.5 reads the file as one row with a features list. A query written for 1.5, unnest(features) over read_json(url, columns = {features: 'JSON[]'}), runs on 2.0 without an error and returns 0 rows. Either write it for 2.0 (the first example above), or add format = 'unstructured' to its read_json, which reads the file as one row on both engines (measured on the USGS feed, 2026-10-24: 238 rows on 1.5.6, and on 2.0.0 with it; 0 on 2.0.0 without).
 
