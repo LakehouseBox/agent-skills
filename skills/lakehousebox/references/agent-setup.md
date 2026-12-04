@@ -38,7 +38,7 @@ The CLI needs Python 3.9 or newer. Where a sandbox refuses curl … | sh, instal
 
 - Use DuckDB 2.0.0, or at least 1.5.5 to write. Older versions write metadata the catalog's maintenance cannot read. For spatial filters with &&, use 1.5.6 or newer.
 
-- There is no CREATE OR REPLACE TABLE, and no views. CREATE VIEW fails ("does not support creating views"): keep a summary as a table, rebuilt as follows or by a scheduled query (Scheduled SQL). To rebuild a table's rows, BEGIN; DELETE FROM t; INSERT INTO t SELECT …; COMMIT; is one commit: readers see the old rows until it lands, and a run that fails or is killed before COMMIT leaves them. Only a change of schema needs DROP TABLE, then CREATE TABLE: two commits, and for a few seconds readers get "table does not exist".
+- There is no CREATE OR REPLACE TABLE, and no views. CREATE VIEW fails ("does not support creating views"): keep a summary as a table, rebuilt as follows or by a scheduled query (Scheduled SQL). To rebuild a table's rows, BEGIN; DELETE FROM t; INSERT INTO t SELECT …; COMMIT; is one commit: readers see the old rows until it lands, and a run that fails or is killed before COMMIT leaves them. A change of columns needs no DROP: ALTER TABLE … ADD COLUMN, RENAME COLUMN and DROP COLUMN change the table in place, and in one BEGIN … COMMIT with an UPDATE they are one commit. A corrected file goes in with MERGE INTO (DuckDB).
 
 - A 409, or CommitFailedException … branch "main" has changed, is not a permission problem. Another writer committed first, often the catalog's maintenance. Wait a few seconds and run the statement again.
 

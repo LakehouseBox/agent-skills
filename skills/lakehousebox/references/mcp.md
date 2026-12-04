@@ -36,6 +36,72 @@ The person: connects it there and approves it on LakehouseBox.
 
 The person: opens Settings → Plugins → Add → Add custom MCP server. They give a name, https://mcp.lakehousebox.com/mcp and authentication OAuth. Then they connect it and approve it on LakehouseBox.
 
+### In Mistral's assistant
+
+Mistral lets only a workspace administrator add a connector. On Free, Pro and Student plans the account owner is that administrator.
+
+The person: opens Intelligence → Connectors, clicks + Add Connector and picks the Custom MCP Connector tab. They give the name lakehousebox and the server URL https://mcp.lakehousebox.com/mcp, click Connect, and approve it on LakehouseBox. Mistral finds the sign-in by itself (OAuth 2.1 with dynamic client registration).
+
+The workspace's members then use it. An administrator can turn single tools on or off for the organisation or for one workspace.
+
+### In Mistral Vibe (the command line)
+
+```
+vibe mcp add lakehousebox --url https://mcp.lakehousebox.com/mcp   # opens the browser to approve
+```
+
+Vibe keeps the sign-in in the system keyring, and its callback listens on localhost:47823: over SSH, forward that port. With no keyring (a CI job, a container), give it an agent key in your user config.toml instead:
+
+```
+[[mcp_servers]]
+name = "lakehousebox"
+transport = "streamable-http"
+url = "https://mcp.lakehousebox.com/mcp"
+[mcp_servers.auth]
+type = "static"
+api_key_env = "LHBOX_API_KEY"          # the key stays in the environment, not in the file
+api_key_header = "Authorization"
+api_key_format = "Bearer {token}"
+```
+
+Vibe runs commands, so it can also install the CLI and build tables with it: follow the agent setup page (https://lakehousebox.com/docs/agent-setup/). An administrator can turn every MCP server off in Vibe with enable_mcp = false.
+
+### In Microsoft Copilot
+
+GitHub Copilot in VS Code. Run MCP: Add Server from the command palette, choose HTTP and give https://mcp.lakehousebox.com/mcp. VS Code opens the browser for the sign-in.
+
+GitHub Copilot CLI.
+
+```
+copilot mcp add --transport http lakehousebox https://mcp.lakehousebox.com/mcp
+```
+
+The CLI runs commands too, so the agent setup page (https://lakehousebox.com/docs/agent-setup/) applies there as well.
+
+On Copilot Business and Copilot Enterprise seats, MCP servers are off until an administrator turns on the policy MCP servers in Copilot. An organisation owner sets it under Settings → Code, planning, and automation → Copilot → Policies → Features. An enterprise owner sets it under AI controls → MCP (Enabled everywhere). Free, Pro and Pro+ seats are not governed by it.
+
+Microsoft 365 Copilot, through Copilot Studio. In the agent, open Tools, then Add a tool → New tool → Model Context Protocol. Give a name, a description and the server URL https://mcp.lakehousebox.com/mcp. Choose OAuth 2.0 and Dynamic discovery, then Create. Under Add tool, choose Create a new connection, sign in and approve it on LakehouseBox, then Add to agent.
+
+Copilot Studio reaches the server through a Power Platform connector, so the tenant's data policies apply to it. If the connector sits in a blocked group, an administrator moves it to the Business group in the Power Platform admin center (Security → Data and privacy → Data policy). Blocking the connector also blocks every tool of its MCP server.
+
+These Mistral and Microsoft steps follow each vendor's own documentation, read on 2026-12-04. A run of them against LakehouseBox is not recorded yet. If one fails, write to hello@lakehousebox.com with what the assistant showed.
+
+### When your organisation blocks connectors
+
+Many organisations allow no MCP connector, or only ones an administrator approved. Then the person's assistant cannot add this server.
+
+What the administrator allows. The server address https://mcp.lakehousebox.com/mcp, reached from the assistant's cloud. The sign-in pages on https://lakehousebox.com, opened in the person's browser. The connection then reads only what the person may read, with the access they approve; Mistral, Copilot Studio and GitHub Copilot each have the setting named above.
+
+What works without the connector:
+
+- Your analyst answers questions about the data you have been given on your account page (https://lakehousebox.com/app/), on WhatsApp or on Telegram. Nothing to install (your analyst (https://lakehousebox.com/docs/your-analyst/)).
+
+- The SQL panel on the account page runs queries in your browser, with your own access.
+
+- The command line, where your assistant or you can run commands. lhbox login signs in through the browser, then lhbox query "<sql>" runs one statement on our side and lhbox duckdb queries with no row cap (agent setup (https://lakehousebox.com/docs/agent-setup/)).
+
+- The API, from any HTTP client with an agent key: POST https://api.lakehousebox.com/v1/query with Authorization: Bearer <key> and the SQL (API (https://lakehousebox.com/docs/api/)).
+
 ### A person at a browser: OAuth
 
 Add https://mcp.lakehousebox.com/mcp as a custom connector in Claude.ai or Claude Desktop. In Claude Code, run claude mcp add --transport http lakehousebox https://mcp.lakehousebox.com/mcp.

@@ -155,9 +155,48 @@ Put the whole file list in one statement: 40 files in one statement took 2.4 s, 
 
 - Settings a table needs before its first row. A table DuckDB created has neither the 128 MiB file size nor ZSTD. DuckDB writes SNAPPY by default: a 5,210-polygon table took 722 MB as SNAPPY and 461 MB as ZSTD (DuckDB 1.5.6, 2026-10-02). Set them with CALL set_iceberg_table_properties('acme_corp.demo.cities', {'write.parquet.compression-codec': 'zstd'}). For the file size, ALTER TABLE … SET (…) stores write.target-file-size-bytes under its own name. An INSERT in the same session then writes ZSTD; no new ATTACH is needed (DuckDB 1.5.6 and 2.0.1, 2026-12-03). Performance (https://lakehousebox.com/docs/performance/) has the full loading recipe.
 
-- CREATE OR REPLACE TABLE is refused. To rebuild a table's rows, BEGIN; DELETE FROM t; INSERT INTO t SELECT …; COMMIT; is one commit: readers see the old rows until it lands, and a run that fails or is killed before COMMIT leaves them (measured on DuckDB 2.0.0 and 1.5.6, 2026-11-15). A change of schema needs DROP TABLE, then CREATE TABLE: two commits, with a few seconds in which readers get "table does not exist". Swapping in a table built aside by name is not atomic either: DuckDB 2.0 refuses DROP and ALTER TABLE … RENAME in one transaction.
+- CREATE OR REPLACE TABLE is refused. To rebuild a table's rows, BEGIN; DELETE FROM t; INSERT INTO t SELECT …; COMMIT; is one commit: readers see the old rows until it lands, and a run that fails or is killed before COMMIT leaves them (measured on DuckDB 2.0.0 and 1.5.6, 2026-11-15). A change of columns needs no DROP: change the table in place (below). Swapping in a table built aside by name is not atomic: DuckDB 2.0 refuses DROP and ALTER TABLE … RENAME in one transaction.
 
 - Retry on 409. Another writer, or the platform's maintenance, can commit between your read and your commit. DuckDB 1.5.6 then raises CommitFailedException … branch "main" has changed and does not retry; in our test 2.0.1 committed a conflicting append without an error (2026-12-03). An unattended job should still catch a 409, wait a few seconds and re-run the statement (gotchas (https://lakehousebox.com/docs/engines/)).
+
+### Changing a table's columns
+
+ALTER TABLE changes an Iceberg table in place. Its rows stay, and readers never see the table missing:
+
+```
+ALTER TABLE acme_corp.demo.people ADD COLUMN note VARCHAR;          -- existing rows read NULL
+ALTER TABLE acme_corp.demo.people RENAME COLUMN score TO points;
+ALTER TABLE acme_corp.demo.people DROP COLUMN note;
+```
+
+To change columns and rewrite values together, put it all in one transaction. It is one commit. Readers see the old columns and values until COMMIT, then the new ones. Splitting name into two columns:
+
+```
+BEGIN;
+ALTER TABLE acme_corp.demo.people ADD COLUMN first_name VARCHAR;
+ALTER TABLE acme_corp.demo.people ADD COLUMN last_name VARCHAR;
+UPDATE acme_corp.demo.people SET first_name = split_part(name, ' ', 1), last_name = split_part(name, ' ', 2);
+ALTER TABLE acme_corp.demo.people DROP COLUMN name;
+COMMIT;
+```
+
+This works on format-version 2 and 3 tables, with DuckDB 1.5.6 and 2.0.1. A query that names a dropped or renamed column fails after the commit, so change the readers' SQL with the table. Changing a column's type in place (ALTER COLUMN … TYPE) has not been run against the service: add a column of the new type and fill it instead.
+
+### Applying a corrected file: MERGE INTO
+
+A corrected file replaces some rows and adds others. MERGE INTO does both in one commit, matched on a key column:
+
+```
+MERGE INTO acme_corp.demo.people AS t
+USING read_csv('people-corrected.csv') AS s
+ON t.id = s.id
+WHEN MATCHED THEN UPDATE SET name = s.name, score = s.score
+WHEN NOT MATCHED THEN INSERT (id, name, score) VALUES (s.id, s.name, s.score);
+```
+
+Readers see the table before or after the merge, never in between. Rows the file does not name stay as they are. Give each key one row in the file.
+
+Measured against the service on 2026-12-04, DuckDB 1.5.6 and 2.0.1, format versions 2 and 3, 100-row tables, three readers querying every 50 ms during each change. The split committed in 0.6 s (2.0.1) and 1.8 s (1.5.6). Readers saw the old columns, then the new ones, with all 100 rows every time and no error. The merge (10 rows replaced, 10 added) committed in 0.8 s and 2.2 s; readers saw 100 rows, then 110, and nothing else.
 
 ## Geometry and geography
 

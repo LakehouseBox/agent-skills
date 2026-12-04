@@ -217,7 +217,7 @@ INSERT INTO analytics.events.clicks SELECT * FROM read_json('day3.jsonl');
 
 - A table DuckDB creates itself is format version 2, whatever the catalog's default. It does not get the 128 MiB file size or the sort order. How tables are laid out (https://lakehousebox.com/docs/performance/) shows the CALL set_iceberg_table_properties and the ordered INSERT to add.
 
-- CREATE OR REPLACE TABLE is not supported on an Iceberg catalog. To reload a table, BEGIN; DELETE FROM t; INSERT INTO t SELECT …; COMMIT; is one commit: readers see the old rows until it lands, and a run that fails or is killed before COMMIT leaves them. Only a change of schema needs DROP TABLE, then CREATE TABLE (two commits; readers get "table does not exist" in between).
+- CREATE OR REPLACE TABLE is not supported on an Iceberg catalog. To reload a table, BEGIN; DELETE FROM t; INSERT INTO t SELECT …; COMMIT; is one commit: readers see the old rows until it lands, and a run that fails or is killed before COMMIT leaves them. A change of columns needs no DROP: see below.
 
 - DuckDB's own CREATE TABLE … AS SELECT cannot make a geometry table. Create a version-3 table first, then insert into it with the spatial extension loaded:
 
@@ -230,6 +230,22 @@ INSERT INTO analytics.geo.places SELECT id, ST_Point(lon, lat) FROM read_csv('pl
 ```
 
 The recipes for PyIceberg, Spark and the other engines are on the Engines (https://lakehousebox.com/docs/engines/) page.
+
+## A corrected file, or new columns
+
+A corrected file replaces some rows and adds others. lhbox table import only creates and appends, so apply it with MERGE INTO in lhbox duckdb. It is one commit, matched on a key column:
+
+```
+MERGE INTO analytics.sales.orders AS t
+USING read_csv('orders-corrected.csv') AS s
+ON t.order_id = s.order_id
+WHEN MATCHED THEN UPDATE SET amount = s.amount, status = s.status
+WHEN NOT MATCHED THEN INSERT (order_id, amount, status) VALUES (s.order_id, s.amount, s.status);
+```
+
+Readers see the table before or after the merge, never half of it. Rows the file does not name stay as they are.
+
+When the file brings new columns, add them to the table first with ALTER TABLE … ADD COLUMN, then append or merge. Adding, renaming and dropping columns change the table in place: no DROP TABLE, and readers never see it missing. To change columns and rewrite their values in one commit, put the statements in one transaction (changing a table's columns (https://lakehousebox.com/docs/engines/duckdb/#changing-a-tables-columns)).
 
 ## When it fails
 
