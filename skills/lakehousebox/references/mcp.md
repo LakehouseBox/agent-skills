@@ -116,6 +116,10 @@ The person: approves the connection and picks its access:
 
 The approval creates a token under Settings › Access keys on the account page. The server needs the scope catalogs:read. The four tools that change things (query_rw, document_table, set_agents_md, keep_account) also need catalogs:write. The connection gets it when the person chooses read & write for all catalogs, or write on a catalog, even if the client asked only to read. A connection approved read-only answers insufficient_scope to query_rw until it is reconnected with write.
 
+Under Also allow the page also offers what the other tools use: seeing the organisation (account:read: list_agents, agent_brief) and, where hosted agents run, managing them (account:manage: talk_to_agent) and asking your analyst (analyst: ask_my_analyst, ask_agent). On the first connection of a client whose identity is checked (Claude, ChatGPT and other clients that publish their details) they start ticked; asking your analyst stays ticked only with All catalogs, because the analyst reads every catalog you can. A client that registered itself ("not verified") or a device's code starts with none ticked. Untick what the client should not do: the connection gets exactly what is left ticked. A reconnect starts from what the connection holds, so an earlier untick stays. A business seat's connection asks the analyst only, and the page offers nothing else.
+
+A connection keeps what it was given until it is reconnected: one approved before these were offered ticked answers insufficient_scope to the tools it lacks. That answer lists every scope the connection is missing (missing), not only the tool's, and its remedy says what to do: disconnect LakehouseBox in the client's connector settings, connect it again, and tick those boxes.
+
 One organisation per connection. The connection is for the organisation the approval page names, under the account signed in on that browser (the page shows it as "signed in as", with Use another account). With two accounts, a personal one and a company one, check that line before you approve: reconnecting in a browser signed in to the other account moves the connection there. Two organisations often have catalogs of the same name, so the answers say where they acted: query_rw, document_table, set_agents_md, publish_artifact and connect_machine carry organisation, and a catalog not found names the organisation it was looked for in and the catalogs you can use there (catalogs_you_can_use).
 
 Opening the approval link in another browser, or another browser profile, to approve as the account signed in there is safe when you started the connection yourself: the approval goes back only to the application that asked, and only that application can use it. Never approve a link someone else sent you: it would connect their application to your account.
@@ -192,7 +196,7 @@ The code says what to change and the remedy how. Act on the remedy rather than r
 | code | what to do |
 |---|---|
 | read_only | query runs reads only: SELECT, WITH … SELECT, DESCRIBE, SUMMARIZE or EXPLAIN |
-| insufficient_scope | a read-only connection: reconnect with write |
+| insufficient_scope | the connection lacks a scope (missing lists every one): reconnect and allow them on the consent page |
 | function_not_allowed | a function outside the allow list: rewrite without it |
 | table_not_allowed | a DuckDB system view: read your catalogs' tables |
 | sql_error | fix the SQL |
