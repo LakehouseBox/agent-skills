@@ -45,7 +45,7 @@ All twenty-one need the caller's key or token. All but open_public_catalog are b
 | list_agents | your hosted agents: what each does, what it reads and writes, its schedule, last run and health | GET /v1/usage, GET /v1/agents |
 | agent_brief | what one of your hosted agents needs from you, what it remembers, its recent runs | GET /v1/agents/{agent}/brief |
 | talk_to_agent | a message to one of your hosted agents, and its answer; your yes applies what it proposed | POST /v1/agents/{agent}/talk |
-| ask_my_analyst | a question to your own analyst, which reads your data as you and answers with the figures; this connection keeps one conversation with it | POST and GET /v1/me/analyst/messages |
+| ask_my_analyst | a question to your own analyst, which reads your data as you and answers with the figures (a chart also as data, charts: title, x labels, unit, series); this connection keeps one conversation with it | POST and GET /v1/me/analyst/messages |
 | ask_agent | a question to one of your organisation's hosted agents that its managers opened to you; it only looks and answers, and changes nothing. Without an agent, the ones you may ask | GET /v1/me/ask, POST and GET /v1/agents/{agent}/ask |
 | list_artifacts | the artifacts this connection can see: pages published for people | GET /v1/artifacts |
 | read_artifact | one artifact's current version: its page files as text | GET /v1/artifacts/{id}/files |
