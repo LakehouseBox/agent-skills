@@ -53,7 +53,7 @@ lhbox agent show garden_morning                        # definition, schedule, m
 - **Supervise it by talking**: `lhbox agent brief <name>` says what needs the owner; `lhbox agent talk <name> "…"`
   gets an answer and maybe a proposed change, which changes nothing until the owner's next message says yes.
 - **Let others ask it** (its creator or an admin): on its page, "Who may ask it", everyone in the organisation or
-  named people (`PUT /v1/agents/<name>/ask-sharing`). They ask on its page or over MCP (`ask_agent`). Ask only looks:
+  named people (`PUT /v1/agents/<name>/ask-sharing`). They ask on its page or over MCP (`talk_to_agent`, which asks when they do not manage it). Ask only looks:
   read tools, no email, rows, memory or proposals; the conversation is the asker's alone and charged to their tokens.
   An asker must read every catalog the agent reads.
 - **Looking after sinks**: name scheduled SQL sinks in its definition (`maintain_sinks`, `catalog.sink_name`, up to
