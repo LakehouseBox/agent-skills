@@ -30,7 +30,7 @@ The person: clicks Allow on the page that opens in their browser (or on the link
 
 The examples use the catalog acme_corp. Yours has its own name: run lhbox catalog list and use what it shows.
 
-The CLI needs Python 3.9 or newer. Where a sandbox refuses curl … | sh, install the same CLI from PyPI instead: pip install lakehousebox (or pipx install lakehousebox) gives the lhbox command; upgrade it with pip install -U lakehousebox. The PyPI package lhbox is a name reservation, not the CLI.
+The CLI needs Python 3.9 or newer. Where a sandbox refuses curl … | sh, install the same CLI from PyPI instead: pip install lakehousebox (or pipx install lakehousebox) gives the lhbox command; upgrade it with pip install -U lakehousebox. pip install lhbox installs the same CLI (a small package that depends on lakehousebox).
 
 ## Five rules that prevent most failures
 
@@ -153,7 +153,7 @@ Where lhbox cannot be installed (a sandbox that refuses curl | sh) but a key is 
 ```
 import json, os, urllib.request, duckdb
 
-q = "warehouse=<catalog>&engine=duckdb"            # add &level=write only when the work writes
+q = "warehouse=<catalog>&engine=duckdb&level=read"   # read-only; leave level out for the level you hold (write, if you have it)
 req = urllib.request.Request("https://api.lakehousebox.com/v1/connection?" + q,
                              headers={"Authorization": "Bearer " + os.environ["LHBOX_API_KEY"]})
 recipe = json.load(urllib.request.urlopen(req))
