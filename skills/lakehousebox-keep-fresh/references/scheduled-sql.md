@@ -351,6 +351,8 @@ lhbox sink create --catalog transit --name gtfs_trips --table gtfs.trips --creat
 
 - An empty run never empties the table. A run that returns fewer rows than min_rows (1 unless you set it) fails with empty_replace_refused, stores nothing, and leaves the table as it is. Set --min-rows near the size you expect, so a source that suddenly returns a fraction of its rows does not replace the table either (at most 1,000,000, the most rows a run writes); change it later with lhbox sink update <sink> --min-rows N.
 
+- A source that may truly be empty (open positions of an account that holds nothing): set --min-rows 0. A run with no rows then empties the table in one snapshot, like any other version, and time travel still reads the one before. Make the query fail on its own (error(...)) when the source answers something that is not a valid report, so an outage is never taken for an empty source.
+
 - A run with a row that does not fit the table is not committed either: the run fails with replace_refused, the table keeps its previous version and the run's rows go to the sink's rejects.
 
 - A table that already holds rows needs --replace-existing ("replace_existing": true): the first run replaces them. Without it the create is refused (409 replace_needs_confirmation) and says how many rows the table holds.
