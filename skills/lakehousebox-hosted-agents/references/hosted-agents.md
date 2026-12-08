@@ -67,6 +67,7 @@ lhbox agent update <name> changes any part of an agent. Only what you pass chang
 | insert_select | write the result of a query into a table its definition names (--write): one INSERT INTO … SELECT …, run on the server, so the rows never pass through the model |
 | fetch_url | GET a page or an API answer from a host its definition names (--allow-host) |
 | view_image | look at an image in one of its catalogs' files (only on a model that sees images) |
+| read_file | read a file in one of its catalogs' files, 8 MB at most: text, CSV, Markdown, JSON, Word, Excel and PowerPoint as text; a PDF on a model that reads PDFs (the Claude models) |
 | integration tools | the tools of connected MCP servers you allow it, by name |
 
 ### When an agent cannot do its job
