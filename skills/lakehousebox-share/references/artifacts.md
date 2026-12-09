@@ -48,10 +48,11 @@ lhbox.panel(document.getElementById('total'), async (el) => {
 | lhbox.setState(text, {push}), lhbox.onState(fn), lhbox.state | The page's own place (a view, a filter, a selection) as one string of at most 2,000 characters, kept in the address of the page around it, so a reload, a copied link and Back return to it. setState replaces the address; {push: true} adds a step to the browser's history. onState(fn) hears the address change (Back, Forward, a link) and returns a function that stops it. lhbox.state is the place the page was opened at, once lhbox.ready() has resolved (below). |
 | lhbox.link | The address that opens this page at its current place, for a "copy link" button: lhbox.copy(lhbox.link). It is the page's one address with its place, https://lakehousebox.com/a/<id>#s=<state>, and for a public page the words of its title after the id, https://lakehousebox.com/a/<id>/<the title's words>#s=<state> (the id decides which page opens; the words follow the title). Without a state, the part from #s= is left out. It follows setState, Back and Forward, and a change of the page's sharing. It never grants access: whoever opens it signs in, or opens the public page, and sees what they may read. |
 | lhbox.ready() | A promise that resolves with lhbox once LakehouseBox has answered the page, with lhbox.state and lhbox.link set. It rejects with code: 'no_viewer' when the page is opened by itself, outside LakehouseBox. |
+| lhbox.maplibre(), lhbox.basemap | The map library and LakehouseBox's basemap style, from the page's own host (Maps). |
 | lhbox.engine | The engine the page runs: duckdb-wasm-2.0.0, or duckdb-wasm-1.5.6 for a version published before 13 November 2026 (below). |
 | lhbox.catalogs, lhbox.unreadable, lhbox.viewer | The catalogs attached, the ones this viewer cannot read with the reason, and the viewer's name. |
 
-- Name tables catalog.namespace.table, as in lhbox query and the MCP query tool. Test each statement there first: the same SQL runs in the page. Another organisation's public catalog <handle>/<catalog> is read as <handle>_<catalog>.namespace.table.
+- Name tables catalog.namespace.table, as in lhbox query and the MCP query tool. Test each statement there first: the same SQL runs in the page, except the geometry functions of the spatial extension, which the page does not have (Maps). Another organisation's public catalog <handle>/<catalog> is read as <handle>_<catalog>.namespace.table.
 
 - Wrap every chart, table and number in lhbox.panel. Never assume the viewer reads what you read.
 
@@ -133,7 +134,7 @@ The page's SQL runs in DuckDB 2.0.0, compiled to WebAssembly, in the viewer's br
 
 ## Time
 
-The page's engine runs in UTC, as the query tools do, so the same statement answers the same in both. now() - INTERVAL 14 DAY, date_trunc('day', ts), ts::DATE and strftime(ts, …) work on a TIMESTAMP WITH TIME ZONE column, and a day is a UTC day for every viewer.
+The page's engine runs in UTC, as the query tools do, so the same statement answers the same in both (the one exception is a statement that needs the spatial extension: Maps). now() - INTERVAL 14 DAY, date_trunc('day', ts), ts::DATE and strftime(ts, …) work on a TIMESTAMP WITH TIME ZONE column, and a day is a UTC day for every viewer.
 
 For the viewer's own time, say so in the page: ts AT TIME ZONE 'Europe/Madrid' in SQL, or format the ISO string in JavaScript with new Date(value).toLocaleString().
 
@@ -149,7 +150,7 @@ The page runs in a sandboxed frame on a host of its own, apart from the account 
 | load its own files and assets, fonts included | send a request to any other host: no fetch, no external images or fonts |
 | load a script or a stylesheet from cdnjs.cloudflare.com, cdn.jsdelivr.net or unpkg.com, with a <script>, a <link> or an import, also one added while the page runs | load a script from anywhere else, or fetch anything from those three hosts: a library that downloads its own parts from there (a worker, WebAssembly, data files) fails |
 | draw with inline SVG, canvas, CSS and its own JavaScript | use cookies, storage, forms or popups, or leave its frame: localStorage throws a SecurityError |
-| show basemap tiles from tiles.lakehousebox.com | see anything of the account page or the viewer's session |
+| draw a map on LakehouseBox's basemap (Maps) | see anything of the account page or the viewer's session |
 
 A font is an asset: put the .woff2 file in assets/ and name it in the page's CSS as @font-face { font-family: 'Source Sans 3'; src: url(../assets/source-sans-3-400.woff2) format('woff2'); }. Fonts from Google Fonts or any other host are blocked.
 
@@ -158,6 +159,39 @@ Ship the libraries the page uses as its own files: <script src="d3.min.js"> besi
 With the browser's developer tools open, a script loaded from one of those hosts can show a connect-src violation in the console: the developer tools fetch the script's source map (the //# sourceMappingURL= line at its end), and that fetch is blocked. The script itself loaded. A copy shipped with the page, its .map beside it or that line removed, keeps the console clean.
 
 Put nothing private in the HTML. Whoever the page is shared with can read its source, so no secret, no copied rows and no personal data belong in the file. Data stays in the tables, and each viewer sees only what they may read.
+
+## Maps
+
+A page draws a map with MapLibre GL JS on the basemap LakehouseBox's own maps use. Both come from the page's own host, so there is nothing to ship and no other host to reach:
+
+```
+<div id="map" style="height: 70vh"></div>
+<script type="module">
+import { lhbox } from '/_lhbox/lhbox.js';
+const maplibregl = await lhbox.maplibre();
+const map = new maplibregl.Map({ container: 'map', style: lhbox.basemap, center: [2.17, 41.39], zoom: 11 });
+map.on('load', () => lhbox.panel(document.getElementById('map'), async () => {
+  const { rows } = await lhbox.query(
+    'SELECT name, ST_AsGeoJSON(geom) AS geometry FROM city.main.districts');
+  map.addSource('districts', { type: 'geojson', data: { type: 'FeatureCollection', features:
+    rows.map((r) => ({ type: 'Feature', properties: { name: r.name }, geometry: JSON.parse(r.geometry) })) } });
+  map.addLayer({ id: 'districts', type: 'fill', source: 'districts',
+    paint: { 'fill-color': '#257de0', 'fill-opacity': 0.25, 'fill-outline-color': '#257de0' } });
+}));
+</script>
+```
+
+- lhbox.maplibre() loads the library and its stylesheet the first time it is called and answers its module (Map, Marker, Popup, NavigationControl, …). Call it when the map is first needed, not at the top of a page whose map is below the fold.
+
+- lhbox.basemap is the basemap, for the map's style: a light street map, with its tiles, labels and icons. Read it after lhbox.maplibre() has answered. Keep the attribution control MapLibre shows (© CARTO, © OpenStreetMap contributors): the basemap's licence asks for it.
+
+- The geometry comes from the table, as GeoJSON written by the query, with ST_AsGeoJSON(geom). In a page, the geometry functions that work are the engine's own: ST_AsGeoJSON, ST_AsText, ST_AsWKB and the && bounding-box operator. Anything else (ST_Simplify, ST_Contains, ST_Intersects, ST_Transform, ST_Point, a spatial join) answers "exists in the spatial extension" in the page, and a page must never LOAD spatial: once it is loaded, the geometry tables the page has not read yet stop answering. Do that work in the catalog first, with a query tool that writes or with scheduled SQL, into a table the page reads: a table of simplified outlines for a map, for example.
+
+- Give the map's element a height. A map that fills the window says <meta name="lhbox-layout" content="fill">.
+
+- No other tile host is reachable. A basemap of your own goes with the page as a .pmtiles asset.
+
+When the basemap's tiles cannot be reached, lhbox.basemap is a plain ground instead and the map draws your data on it, so the page never waits for a basemap that does not come. That is the case on a self-hosted install: the library is served the same way there, and the tiles are on LakehouseBox's tile host, which an install does not reach by default.
 
 ## Making a good page
 
