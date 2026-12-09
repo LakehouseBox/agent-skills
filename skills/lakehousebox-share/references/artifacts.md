@@ -49,7 +49,7 @@ lhbox.panel(document.getElementById('total'), async (el) => {
 | lhbox.link | The address that opens this page at its current place, for a "copy link" button: lhbox.copy(lhbox.link). It is the page's one address with its place, https://lakehousebox.com/a/<id>#s=<state>, and for a public page the words of its title after the id, https://lakehousebox.com/a/<id>/<the title's words>#s=<state> (the id decides which page opens; the words follow the title). Without a state, the part from #s= is left out. It follows setState, Back and Forward, and a change of the page's sharing. It never grants access: whoever opens it signs in, or opens the public page, and sees what they may read. |
 | lhbox.ready() | A promise that resolves with lhbox once LakehouseBox has answered the page, with lhbox.state and lhbox.link set. It rejects with code: 'no_viewer' when the page is opened by itself, outside LakehouseBox. |
 | lhbox.maplibre(), lhbox.basemap | The map library and LakehouseBox's basemap style, from the page's own host (Maps). |
-| lhbox.engine | The engine the page runs: duckdb-wasm-2.0.0, or duckdb-wasm-1.5.6 for a version published before 13 November 2026 (below). |
+| lhbox.engine | The engine the page runs, the one its version was published with: duckdb-wasm-2.0.1, duckdb-wasm-2.0.0 for a version published from 13 November to 9 December 2026, or duckdb-wasm-1.5.6 for an earlier one (below). |
 | lhbox.catalogs, lhbox.unreadable, lhbox.viewer | The catalogs attached, the ones this viewer cannot read with the reason, and the viewer's name. |
 
 - Name tables catalog.namespace.table, as in lhbox query and the MCP query tool. Test each statement there first: the same SQL runs in the page, except the geometry functions of the spatial extension, which the page does not have (Maps). Another organisation's public catalog <handle>/<catalog> is read as <handle>_<catalog>.namespace.table.
@@ -130,7 +130,7 @@ A spec that is refused answers 400 invalid_panel. field names the failing key, s
 
 ## The engine
 
-The page's SQL runs in DuckDB 2.0.0, compiled to WebAssembly, in the viewer's browser. A version keeps the engine it was published with: versions published before 13 November 2026 run DuckDB 1.5.6, and publishing the page again moves it to 2.0.0. Both read the same tables with the same SQL. A query over many files of a partitioned table is the one you will notice: on a page that reads a year-partitioned table of 39 files, that query took about 1 s on 2.0.0 against 3 s on 1.5.6 (Chromium; measured 13 November 2026).
+The page's SQL runs in DuckDB 2.0.1, compiled to WebAssembly, in the viewer's browser: the version the query tools answer on. A version keeps the engine it was published with: versions published before 13 November 2026 run DuckDB 1.5.6, those published from then to 9 December 2026 run 2.0.0, and publishing the page again moves it to 2.0.1 (lhbox artifact check ARTIFACT says so: the warning engine_older). All three read the same tables with the same SQL. A query over many files of a partitioned table is the one you will notice between 1.5.6 and 2.0: on a page that reads a year-partitioned table of 39 files, that query took about 1 s on 2.0.0 against 3 s on 1.5.6 (Chromium; measured 13 November 2026).
 
 ## Time
 
