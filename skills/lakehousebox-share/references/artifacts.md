@@ -314,8 +314,8 @@ Name every catalog the page's SQL reads. You can only name catalogs you read as 
 |---|---|
 | the CLI | lhbox artifact publish PAGE --title TEXT --catalog CATALOG: one HTML file, or a folder |
 | the API | POST /v1/artifacts with {"title", "catalogs", "html"} publishes in one call; panel in place of html publishes a panel |
-| an MCP host | the publish_artifact tool, with read_artifact and list_artifacts |
-| a hosted agent | the same three tools, when its definition has artifacts |
+| an MCP host | the publish_artifact tool, with read_artifact, list_artifacts and edit_artifact |
+| a hosted agent | the same four tools, when its definition has artifacts |
 
 A page of several files is a folder: page/ holds index.html and the other page files, assets/ holds images, fonts and other binary files, and the page refers to an asset as ../assets/<name>. lhbox artifact pull writes that folder and lhbox artifact publish <folder> publishes it back as the next version. A folder published as a new artifact gets an artifact.json too, with the artifact's id and catalogs, so publishing the same folder again makes its next version, not a second artifact.
 
@@ -342,6 +342,45 @@ To change a page, publish its next version: pass artifact_id to the API and the 
 - One page per subject. Keep it current with new versions instead of publishing a second page.
 
 - A key or an MCP connection publishes versions of the artifacts it made. A hosted agent publishes versions of the ones it keeps (below). A person publishes versions of theirs and of the ones their agents made. Anyone else is refused.
+
+### Changing part of a page
+
+To fix or adjust a page, send only what changes: POST /v1/artifacts/{id}/edit, or the edit_artifact tool.
+
+```
+{"base_version": 3,
+ "edits": [{"old_text": "<h1>Readings</h1>", "new_text": "<h1>Readings, last 14 days</h1>"}],
+ "note": "Title says the period"}
+```
+
+- LakehouseBox applies the edits in order to index.html of the version shown, and publishes the result as one new version. path names another page file when the page has several.
+
+- It is a publish. The same people and agents may do it, and the same limits and checks apply. The page goes on naming the same catalogs, and whoever edits must read them as a whole.
+
+- The other files, the assets, the title, the description and the thumbnail stay as they are. So does the engine the page runs its SQL on: a page published whole moves to today's engine, an edited page keeps its own.
+
+- An edit reads the file, so it also counts as one read of the page (reads and edits share an hourly limit per credential), whether it is published or refused. Send every change to a page in one call.
+
+- Each old_text must be in the file exactly once when its turn comes. The text is matched as stored, character for character: white space, quotes and line endings count, and nothing is normalised. Send the smallest fragment that is unique.
+
+- new_text may be empty: the fragment is deleted. A call holds at most 50 edits.
+
+- base_version is the version you read. When someone published since, nothing changes and the answer gives live_version: read the page again.
+
+- All or nothing. A refusal leaves the page as it was.
+
+- A panel is not edited this way: publish its changed spec.
+
+| refusal | meaning |
+|---|---|
+| 409 artifact_version_conflict | base_version is not the version shown; live_version is |
+| 409 artifact_edit_not_found | edit number edit (from 0) matched nothing (matches: 0) |
+| 409 artifact_edit_ambiguous | edit number edit matched matches places; make old_text longer |
+| 404 artifact_file_not_found | the page has no file at path; files lists them |
+| 409 artifact_is_panel | the page is a panel |
+| 409 artifact_file_not_text | the file is not UTF-8 text; publish the page whole |
+
+Any refusal of a publish can come back too, such as 413 artifact_too_large and 403 artifact_needs_catalog_read.
 
 ## Who sees it
 
@@ -495,7 +534,7 @@ The answer to a subscription is always the same, whether the page takes subscrib
 
 ## A hosted agent that keeps a page
 
-A hosted agent (https://lakehousebox.com/docs/hosted-agents/) whose definition has artifacts gets publish_artifact, read_artifact, list_artifacts and post_update. A new agent has it; turn it on for an older one with lhbox agent update <name> --artifacts.
+A hosted agent (https://lakehousebox.com/docs/hosted-agents/) whose definition has artifacts gets publish_artifact, edit_artifact, read_artifact, list_artifacts and post_update. A new agent has it; turn it on for an older one with lhbox agent update <name> --artifacts.
 
 - A page the agent publishes is private and belongs to the person who created the agent.
 

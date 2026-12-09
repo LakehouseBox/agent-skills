@@ -7,7 +7,7 @@ Part of MCP (https://lakehousebox.com/docs/mcp/).
 
 ## The tools
 
-Thirteen tools only read, and are marked so (readOnlyHint, idempotentHint). connect_machine changes no data (readOnlyHint) but gives a machine a new token on each call. Nine change things: query_rw, create_catalog, document_table, set_agents_md, keep_account, talk_to_agent, publish_artifact, delete_artifact and restore_change. The counts include object_history and restore_change, which only a server that turns them on lists (below). query_rw and delete_artifact are marked destructiveHint, so a client that honours it asks before they run.
+Thirteen tools only read, and are marked so (readOnlyHint, idempotentHint). connect_machine changes no data (readOnlyHint) but gives a machine a new token on each call. Ten change things: query_rw, create_catalog, document_table, set_agents_md, keep_account, talk_to_agent, publish_artifact, edit_artifact, delete_artifact and restore_change. The counts include object_history and restore_change, which only a server that turns them on lists (below). query_rw and delete_artifact are marked destructiveHint, so a client that honours it asks before they run.
 
 Questions to the person. A client that can show a form to the person (protocol 2026-07-28 elicitation, form mode: Claude Code does) is asked three things directly, so the agent never answers for the person:
 
@@ -48,6 +48,7 @@ All twenty-one need the caller's key or token. All but open_public_catalog are b
 | list_artifacts | the artifacts this connection can see: pages published for people | GET /v1/artifacts |
 | read_artifact | one artifact's current version: its page files as text | GET /v1/artifacts/{id}/files |
 | publish_artifact | publishes a page for people, or the next version of one: its HTML, or a panel (https://lakehousebox.com/docs/artifacts/#panels)'s spec | POST /v1/artifacts |
+| edit_artifact | changes part of a page without sending it whole: exact fragments replaced, published as its next version | POST /v1/artifacts/{id}/edit |
 | delete_artifact | deletes a page this connection published, into the trash for 30 days | DELETE /v1/artifacts/{id} |
 | object_history | listed only where the server turns it on, not at mcp.lakehousebox.com (below): what changed in a catalog: who changed a sink, a setting, a table or the AGENTS.md, how, why, and the object before and after | GET /v1/changes, GET /v1/changes/{id} |
 | restore_change | listed only where the server turns it on, not at mcp.lakehousebox.com: puts a sink, a catalog's settings or its AGENTS.md back to a version from its history | POST /v1/changes/{id}/restore |
@@ -225,7 +226,7 @@ Reading the list and the brief needs the connection to read the account (account
 
 - The CLI does the same: lhbox agent brief <name>, lhbox agent talk <name> "…".
 
-### publish_artifact, read_artifact, list_artifacts and delete_artifact
+### publish_artifact, edit_artifact, read_artifact, list_artifacts and delete_artifact
 
 An artifact is a page people of your organisation open on LakehouseBox: a dashboard, a report, a map. Its script reads the catalogs live, in the browser of whoever opens it, with that person's permissions. Artifacts (https://lakehousebox.com/docs/artifacts/) says how to write one.
 
@@ -235,9 +236,21 @@ An artifact is a page people of your organisation open on LakehouseBox: a dashbo
 
 - read_artifact returns the current version's page files as text, each cut at 64 KB. Read a page before you change it. A file marked truncated is not the whole file: do not publish a version built from it.
 
+- edit_artifact fixes or adjusts a page without sending it again. It takes the artifact_id, base_version (the version that read_artifact returned) and edits, a list of {old_text, new_text}. LakehouseBox applies them in order to the current version's index.html (or to path, when the page has several files) and publishes the result as one new version, under the rules of publish_artifact. The page's other files, assets, catalogs and title stay.
+
+Each old_text must be in the file exactly once, character for character: white space, quotes and line endings count. Send the smallest fragment that is unique.
+
+- All or nothing. artifact_edit_not_found and artifact_edit_ambiguous name the failing edit (edit, its index from 0, and matches), and nothing is published.
+
+- If someone published since you read the page, artifact_version_conflict gives live_version: read it again.
+
+- A panel (https://lakehousebox.com/docs/artifacts/#panels) is not edited (artifact_is_panel): publish its changed spec.
+
+- Use publish_artifact with html for a new page or a rewrite.
+
 - list_artifacts returns what this connection can see. An agent's key sees the artifacts it published. A person's own API key also sees theirs and those shared with them. A connection approved on the consent page sees the artifacts it published and, marked listed_only, the pages its person may open (their own, the ones shared with them, the ones shared with the organisation), when the connection reads every private catalog the page names. A listed_only page has its id, title, address, sharing, version and catalogs, and nothing about who made it or who it is shared with; the connection neither reads it (read_artifact) nor publishes a version of it.
 
-- A lost answer to publish_artifact is outcome_unknown: call list_artifacts before publishing again.
+- A lost answer to publish_artifact or edit_artifact is outcome_unknown: call list_artifacts (after an edit, read_artifact: its version moved if the edit was published) before sending it again.
 
 - delete_artifact deletes a page this connection published (a page someone else published is refused). It goes to the trash: nobody opens it, and it can be restored for 30 days with the same id and address, on the account page or with lhbox artifact restore <id>. The answer says who lost access; the person behind the connection gets an email.
 

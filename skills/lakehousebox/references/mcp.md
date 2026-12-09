@@ -211,7 +211,7 @@ The code says what to change and the remedy how. Act on the remedy rather than r
 | not_unclaimed | keep_account on an account a person already owns |
 | missing_credential | no key configured (a local developer server) |
 | unreachable | the request never reached the API (or it changes nothing when sent twice): safe to retry |
-| outcome_unknown | a query_rw, talk_to_agent or publish_artifact reached the API and its answer was lost: it may have taken effect. Check as the remedy says (query the table, agent_brief, list_artifacts) before sending it again |
+| outcome_unknown | a query_rw, talk_to_agent, publish_artifact or edit_artifact reached the API and its answer was lost: it may have taken effect. Check as the remedy says (query the table, agent_brief, list_artifacts, read_artifact) before sending it again |
 | route_missing | the API behind the server predates a route |
 | redirected | the API answered with a redirect (an http:// address, a redirecting proxy): set LHBOX_URL to location |
 
@@ -251,6 +251,7 @@ The last five are the server's own envelopes. The full list: Errors and help (ht
 | connect_machine added |  | 2026-11-15 |
 | create_catalog added; list_artifacts lists the person's pages as listed_only; guide("loading") |  | 2026-11-28 |
 | object_history, restore_change added (listed where the server turns them on) |  | 2026-11-17 |
+| edit_artifact added |  | 2026-12-09 |
 
 The server is one file built on the official mcp Python package, pinned.
 
