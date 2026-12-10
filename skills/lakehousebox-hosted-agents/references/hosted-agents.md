@@ -86,6 +86,20 @@ A run that runs out of time ends timeout and keeps the same record: what it reme
 
 A run also has tokens to spend (350,000 per run, in default-model tokens: run limit in lhbox agent show, run_tokens in the API). Every model request sends the whole conversation again, so a long tool answer (a web page, many rows) costs again on every later request. When what is left would not pay for about three more requests like the last one, only the wrap-up tools run; when it would not pay for two, the next request is the final message. The run then ends limit_exceeded with limit: tokens and wrapped_up: true. Every call in a run's record (lhbox agent runs <name> --detail) carries tokens_so_far: the step where it jumps is the one that filled the budget.
 
+### Writing a prompt that fits a run
+
+The budget is spent mostly by reading: every result an agent reads stays in the conversation and is paid for again on each later request. A prompt that fits a run does three things:
+
+- Put the mechanical work in SQL. Give the agent the queries to run, not tables to explore. A classification, a comparison with last week or a join belongs in one INSERT … SELECT the agent runs as given, rather than in rows the agent reads and sorts itself.
+
+- Bring short answers into the conversation. Aggregate and filter in SQL, and add a LIMIT, so the agent reads counts and the few rows it has to judge.
+
+- Keep the model for judgement. What is new, what it means, whether a person needs to know.
+
+Measured on 2026-12-10, a weekly data-quality agent over a public-statistics catalog, on DeepSeek V4 Flash. Its first prompt asked it to look at six quality tables and classify each incident: 20 tool calls, 298,325 input tokens, and the run reached the token limit at the insert_select that would have stored its work, so nothing was written. With the classification in one INSERT … SELECT, one short query for what was new and the decision left to the model, the same job took 9 tool calls and 122,607 input tokens, and all 71 rows were written.
+
+With a small budget, count the wrap-up calls: under 15 tool calls, the last 2 only remember, note, flag or email. An agent with --max-tool-calls 6 has 4 calls for its work; if it spends them looking up tables, it has none left to write. Name the tables and columns in the prompt, or raise the budget.
+
 In a test run (--dry-run), remember, note, resolve, flag_owner and propose_change answer that what they were given is shown in the run's record and not stored, as append_rows answers that its rows were checked and not written.
 
 ### Emails
