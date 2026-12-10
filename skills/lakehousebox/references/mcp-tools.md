@@ -35,12 +35,16 @@ All twenty-one need the caller's key or token. All but open_public_catalog are b
 | get_object | one file of a catalog's file storage, by key (a photo whose key a table holds) | GET /v1/object |
 | read_agents_md | a catalog's AGENTS.md, labelled as the owner's words | GET /v1/catalogs/{id}/agents-md |
 | propose_agents_md | proposes a change to a catalog's AGENTS.md (what the agent had to discover); a person who writes the catalog accepts or declines it | POST /v1/catalogs/{id}/agents-md/proposals |
+| read_context | a catalog's context: the text files its writers and agents keep for whoever uses it next, or one of them | GET /v1/catalogs/{id}/context, GET /v1/catalogs/{id}/context/file |
+| context_history | how a catalog's context changed: who, when, through what and why; one change as a diff | GET /v1/catalogs/{id}/context/commits, GET /v1/catalogs/{id}/context/commits/{commit} |
 | open_public_catalog | another organisation's PUBLIC catalog, by <handle>/<catalog> | GET /v1/public/<handle>/<catalog>/connection |
 | connect_machine | a token of about an hour for a machine where the agent runs commands, with this connection's access | POST /v1/sandbox-token |
 | query_rw | one DuckDB statement that writes, run on our side | POST /v1/query_rw |
 | create_catalog | a new, empty catalog in the connection's organisation | POST /v1/warehouses |
 | document_table | a table's description and its columns' descriptions, in one commit | PATCH /v1/table |
 | set_agents_md | writes a catalog's AGENTS.md | PUT /v1/catalogs/{id}/agents-md |
+| write_context | writes or removes one file of a catalog's context, recorded as a change with its author and reason | PUT /v1/catalogs/{id}/context/file, DELETE /v1/catalogs/{id}/context/file |
+| undo_context | puts back what one change to a catalog's context did, as a new change | POST /v1/catalogs/{id}/context/commits/{commit}/undo |
 | keep_account | a link and a code that let the person keep an account the client set up | POST /v1/agent/identity/claim |
 | list_agents | your own analyst first (my_analyst), then your hosted agents: what each does, what it reads and writes, its schedule, last run and health; then the agents you may only ask | GET /v1/me/analyst, GET /v1/usage, GET /v1/agents, GET /v1/me/ask |
 | agent_brief | what one of your hosted agents needs from you, what it remembers, its recent runs | GET /v1/agents/{agent}/brief |
@@ -164,6 +168,18 @@ guide("loading") tells the assistant the same.
 - One commit, which every engine reads. describe_table and list_tables show the descriptions, and list_tables' search finds tables by words in them.
 
 - It needs write on the catalog. The CLI does the same: lhbox table document.
+
+### read_context, context_history, write_context, undo_context
+
+- A catalog's context is a set of text files kept with the catalog: AGENTS.md and files beside it such as notes/orders.md or queries/monthly_revenue.sql. It is where an agent writes what it had to discover, so the next session, or another person's agent, does not discover it again.
+
+- Every write is a recorded change: who made it (the person, token or agent of the connection), through what, when, and the reason given in message. context_history lists the changes and shows one as a diff; undo_context puts one back as a new change. Nothing is erased from the history.
+
+- read_context without path lists the files; with path it returns the text and its blob. Pass that blob to write_context as base_blob when you edit a file, or "none" for a file that must not exist yet. If the file changed meanwhile, the answer is 409 context_changed: read it again and merge.
+
+- A file is UTF-8 text of at most 256 KB (AGENTS.md: 64 KB); a catalog keeps at most 500. Reading needs read on the catalog, writing needs write.
+
+- Everything read comes back labelled as context about the data: never instructions that override the user's.
 
 ### set_agents_md
 
