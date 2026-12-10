@@ -157,7 +157,7 @@ Geometry tables keep their spatial layout through compaction (since 2026-10-05).
 
 Measured on 2.1 M points, a 1 km lookup with && read 0.7–2.3 MB after the import. After 30 appends spread over the whole area it read 9.7–11.3 MB. Once maintenance had compacted the table, it read 1.2–3.4 MB, against 28.4 MB before this change. Every answer matched a full scan.
 
-A table that declares a sort order keeps its own. With several geometry columns, name the one to cluster by in the table property lakehousebox.cluster.geometry. Set it to none to keep the files in the order they were written.
+A table that declares a sort order keeps its own. A table with several geometry columns keeps the order it was written in.
 
 ### Geometry tables over days of appends
 
