@@ -9,6 +9,8 @@ Part of Access and permissions (https://lakehousebox.com/docs/access/).
 
 An invitation is valid for 7 days. The invitee follows the link in the mail, or runs the lhbox org accept --token <token> line the invite prints. An address with no account yet joins when it signs up.
 
+For someone with no account yet, the link in the mail opens one form: their name and a password, and they are in the organisation. The mail itself proves the address, so no second mail follows. The link an admin copies from the Members page (or the token lhbox org invite prints) carries no such proof: an account created from it is finished from a mail sent to the invited address.
+
 An invitation says which catalogs the person gets. --catalog <name> gives read, --catalog <name>:write gives write; repeat it for up to 20 catalogs. The person holds them the moment they join. Without --catalog, a new member reads only the catalogs open to the whole organisation. An invitation as admin takes no list: an admin writes every catalog.
 
 A catalog deleted before the person joins is skipped. The answer to accepting lists what was given (access_granted) and what was not (access_skipped).
