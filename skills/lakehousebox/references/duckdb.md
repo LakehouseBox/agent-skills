@@ -13,12 +13,12 @@ This is a copy of https://lakehousebox.com/docs/engines/duckdb/index.md taken wh
 |---|---|
 | Geometry, geography | geometry, read and written, pruned with &&; no geography (cannot open such a table) |
 |---|---|
-| Last verified | 2026-10-03 (DuckDB 2.0.1, 2.0.0 and 1.5.6 (and DuckDB-WASM 1.5.6 in the browser)) |
+| Last verified | 2026-10-03 (DuckDB 2.0.1, 2.0.0 and 1.5.6 (and DuckDB-WASM 2.0.1 in the browser)) |
 |---|---|
 
 DuckDB attaches a LakehouseBox catalog as a database. Every namespace is a schema, and every Iceberg table is a table you SELECT from, INSERT into, update and delete from. DuckDB talks to the catalog over the Iceberg REST protocol. It reads and writes the Parquet files itself, with storage credentials the catalog vends per table, so LakehouseBox is never in the query path.
 
-DuckDB is also the engine lhbox itself uses. lhbox duckdb opens a shell with your catalog attached, and lhbox table import runs DuckDB on your machine to turn files into a table. The account page's SQL explorer and Import dialog run the same engine compiled to WebAssembly (DuckDB-WASM 1.5.6) in your browser tab.
+DuckDB is also the engine lhbox itself uses. lhbox duckdb opens a shell with your catalog attached, and lhbox table import runs DuckDB on your machine to turn files into a table. The account page's SQL explorer and Import dialog run the same engine compiled to WebAssembly (DuckDB-WASM 2.0.1) in your browser tab.
 
 ## The short path
 
