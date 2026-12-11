@@ -257,6 +257,7 @@ When the file brings new columns, add them to the table first with ALTER TABLE â
 | mixed_formats | CSV and Parquet in one list | one run per format, --mode append for the second |
 | unknown_format | an extension the import does not know | pass --format csv or --format parquet |
 | import_outcome_unknown (exit 5) | the commit's outcome is unclear | run the lhbox table get it names before any re-run |
+| import_report_unavailable (exit 1, committed: true) | the rows are in, but the table could not be read back for the report | do not import again; lhbox table get shows the table |
 | geometry_crs_without_authority | a version-3 import of a CRS with no code | --format-version 2, or re-tag the CRS first |
 | schema_mismatch | add-files: the files do not share one schema, or do not fit the table | fix the files; nothing was copied |
 | files_have_field_ids | add-files: the files were written by an Iceberg engine | add them with that engine |
