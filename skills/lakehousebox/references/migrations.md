@@ -138,7 +138,7 @@ resource "lakehousebox_sql_sink" "saih_ebro" {
 }
 ```
 
-- Resources: lakehousebox_catalog, lakehousebox_sql_sink, lakehousebox_sql_connection, lakehousebox_sql_post_prefix, lakehousebox_catalog_agents_md, lakehousebox_table_description; data source lakehousebox_catalog. Each one's page on the registry lists its arguments.
+- Resources: lakehousebox_catalog, lakehousebox_sql_sink, lakehousebox_sql_connection, lakehousebox_sql_post_prefix, lakehousebox_catalog_agents_md, lakehousebox_table_description, lakehousebox_connection, lakehousebox_source, lakehousebox_org_agent_settings, lakehousebox_agent (a hosted agent, whole: prompt, grants, schedule or table triggers, memory, limits), lakehousebox_context_file (a catalog's or the organisation's context: metrics.yaml, notes, conventions) and lakehousebox_blob_index; data source lakehousebox_catalog. Each one's page on the registry lists its arguments.
 
 - No table resource, as with lakehousebox.yaml: tables come from the migrations (lhbox migrate), so a bad apply never drops one. Destroying a lakehousebox_table_description removes the descriptions only.
 
