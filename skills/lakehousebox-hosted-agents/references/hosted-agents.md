@@ -32,7 +32,7 @@ Use something else for:
 
 - replaying years of history to test an agent: run it outside, on your own compute;
 
-- alerts within minutes: an agent runs at most hourly;
+- alerts within seconds: a schedule runs at most hourly, and new data in a table starts a run within a few minutes (Runs on new data);
 
 - acting in another tool: connect it as an integration; an agent cannot POST to the web.
 
@@ -229,7 +229,7 @@ In the API this is on_commit: ["catalog.namespace.table", ...] on POST /v1/agent
 
 - The snapshot a table has when you save the agent starts nothing. The next one that changes rows does.
 
-- LakehouseBox looks at the watched tables about once a minute. After a run that new data started, the agent waits your organisation's shortest schedule interval (an hour by default) before the next one. Everything that lands meanwhile starts one run after that wait. These runs count against the runs per day and the month's tokens like any other.
+- LakehouseBox looks at the watched tables about once a minute. After a run that new data started, the agent waits two minutes before the next one (your organisation's agent_commit_min_interval_seconds, 120 by default; a schedule's hour does not apply here). Everything that lands meanwhile starts one run after that wait. These runs count against the runs per day and the month's tokens like any other.
 
 - Compaction and other maintenance rewrite files without changing rows, so they start no run.
 
@@ -458,7 +458,8 @@ Do not give your personal API key to an agent: it counts as you.
 | web hosts per agent | 10 |
 | subscribers per agent | 20 |
 | shortest schedule | hourly |
-| tables that start runs on new data, per agent | 5 (at most one such run per shortest schedule interval) |
+| tables that start runs on new data, per agent | 5 |
+| shortest wait between two runs that new data starts | 2 minutes |
 
 GET /v1/agents shows what is used (lhbox agent list). lhbox agent models lists the models and their price per million tokens. Every route is in the API reference (https://lakehousebox.com/docs/api/) under "Hosted agents".
 

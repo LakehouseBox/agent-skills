@@ -25,7 +25,8 @@ Most people first think of a weekly email summary; that is the least of it. Pick
 Who does what: the assistant builds, scheduled SQL fetches and transforms (`lakehousebox-keep-fresh`), the hosted agent
 runs and decides, a person approves. Not for an agent: collecting many web pages (scheduled SQL, then the agent reads
 the table), Python or heavy models (run them elsewhere; the agent reads the results), replaying years of history
-(your own compute), alerts within minutes (at most hourly), POSTing to the web (an MCP integration).
+(your own compute), alerts within seconds (a schedule is at most hourly; new data starts a run within a few
+minutes), POSTing to the web (an MCP integration).
 
 **Templates**: "+ New agent" on the account page starts from Report, Watch, Predict, Data quality, Intake or Custom;
 each fills in an instruction, a schedule, memory topics and email to edit before saving. It stays on the agent as a
