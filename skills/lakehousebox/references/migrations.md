@@ -64,56 +64,9 @@ lhbox migrate --catalog embalses --repair             # re-record them; runs not
 
 Writing a migration needs write on the catalog; anyone who reads it can list what ran.
 
-## The whole setup: lhbox plan and lhbox apply
+## The whole setup in OpenTofu or Terraform
 
-A lakehousebox.yaml beside the migrations declares the rest of what a catalog needs, so a fork of the repository gets a working copy from one command:
-
-```
-version: 1
-catalogs:
-  embalses:
-    public: true
-    agents_md: docs/AGENTS.md            # the catalog's AGENTS.md
-    table_docs: docs/table_docs.json     # {"ns.table": {"doc": "...", "columns": {"col": "..."}}}
-    migrations: sql/migrations/
-    post_prefixes:                       # where its scheduled SQL may POST
-      - https://saihweb.chsegura.es/apps/iVisor/
-    connections:
-      aemet: { integration: aemet }      # an organisation web key
-      partner: { url_prefix: https://api.partner.example/, kind: bearer, value_env: PARTNER_TOKEN }
-    sinks:
-      saih_ebro: { table: obs.reservoir_readings, sql: sql/ingest/ebro.sql, every: 15m, offset: 4m }
-      now_rain_grid: { table: now.rain_grid, sql: sql/now/rain_grid.sql, every: 1h, offset: 28m, mode: replace, min_rows: 1000 }
-```
-
-```
-lhbox plan                      # what apply would change, with each sink query's diff; changes nothing
-lhbox apply                     # migrations first, then the rest
-```
-
-- apply creates and updates: a missing sink, connection or POST prefix is created, a sink whose SQL file, schedule, min_rows, engine, key or paused changed is updated (its query previewed first, as lhbox sink update does), AGENTS.md and descriptions are written where they differ. Tables come from the migrations only.
-
-- What the catalog has and the file does not name is listed as not in the file and kept. apply --prune deletes those sinks, connections and POST prefixes (never a table or a row) after you confirm (--yes when not at a terminal).
-
-- A catalog's public changes only with apply --publish, confirmed the same way.
-
-- plan says what apply cannot do instead of failing halfway: a sink past the organisation's scheduled-SQL limit, a sink whose query would use an organisation web key whose owner is someone else (the key goes only into its owner's queries: the owner runs apply), a sink whose table or mode changed (delete it and apply again), a catalog in another project than the file says, and a hosted agent whose table does not exist yet.
-
-- A connection's value never goes in the file: value_env names the environment variable apply reads it from.
-
-- Hosted agents (agents:): prompt (a file), model, schedule (five cron fields) and tz, reads (catalogs), writes (catalog.namespace.table), notify_owner, run_seconds, state_keys. apply creates and updates them (a changed prompt shows its diff); it never deletes one, --prune included: an agent is the organisation's. The tables an agent writes come from the migrations; an agent that uses a person's integrations is changed by that person only.
-
-- Descriptions can come from two places: the COMMENT ON statements of the migrations and table_docs. apply runs the migrations first and table_docs last, so where both describe a table, table_docs wins on every apply. Keep one source per table: comments in a migration for what a table is when it is made, table_docs for the text you keep editing. A migration whose comments you later align with table_docs is re-recorded with lhbox migrate --repair.
-
-- plan and apply read lakehousebox.yaml in the current folder, or the file -f names. A repository that still has the file's earlier name, lakehouse.yaml, and no lakehousebox.yaml, is read too, with a note to rename it.
-
-- The file holds no secret: a connection's value comes from the environment (value_env) and a web key is named by its integration, so the file can live in a public repository.
-
-- The file is a plain subset of YAML: mappings, lists, {…} and […], quoted or plain values, # comments; no anchors, tags or multi-line strings.
-
-## The same setup in OpenTofu or Terraform
-
-An organisation that keeps its infrastructure in OpenTofu or Terraform declares catalogs, scheduled SQL and their descriptions with the LakehouseBox provider, published on the Terraform registry (source code: LakehouseBox/terraform-provider-lakehousebox). Each release's checksums are signed by the key E9E697A1BC3E16F8610981022482DD07987BFD49.
+The rest of what a catalog needs is declared with the LakehouseBox provider for OpenTofu and Terraform, so a fork of the repository gets a working copy from two commands: lhbox migrate (the tables), then tofu apply (everything else: AGENTS.md, descriptions, scheduled SQL, connections, hosted agents, context files such as metrics.yaml, index rules). The provider is published on the Terraform registry (source code: LakehouseBox/terraform-provider-lakehousebox). Each release's checksums are signed by the key E9E697A1BC3E16F8610981022482DD07987BFD49.
 
 ```
 terraform {
@@ -140,15 +93,17 @@ resource "lakehousebox_sql_sink" "saih_ebro" {
 
 - Resources: lakehousebox_catalog, lakehousebox_sql_sink, lakehousebox_sql_connection, lakehousebox_sql_post_prefix, lakehousebox_catalog_agents_md, lakehousebox_table_description, lakehousebox_connection, lakehousebox_source, lakehousebox_org_agent_settings, lakehousebox_agent (a hosted agent, whole: prompt, grants, schedule or table triggers, memory, limits), lakehousebox_context_file (a catalog's or the organisation's context: metrics.yaml, notes, conventions) and lakehousebox_blob_index; data source lakehousebox_catalog. Each one's page on the registry lists its arguments.
 
-- No table resource, as with lakehousebox.yaml: tables come from the migrations (lhbox migrate), so a bad apply never drops one. Destroying a lakehousebox_table_description removes the descriptions only.
+- No table resource: tables come from the migrations (lhbox migrate, run before tofu apply), so a bad apply never drops one. Destroying a lakehousebox_table_description removes the descriptions only.
 
 - A catalog has deletion_protection = true unless you set it false and apply first; even then a destroy starts its 7-day grace period, restorable.
 
 - Write the full source address registry.terraform.io/lakehousebox/lakehousebox: it works with tofu and terraform.
 
-- Bringing an existing setup under OpenTofu (made with lhbox apply or by hand): tofu import every resource, nothing recreated. Catalogs import by name, sinks by sink id (lhbox sink list), AGENTS.md by catalog name, connections as '<catalog>|<name>', POST prefixes as '<catalog>|<url_prefix>', table descriptions as '<catalog>|<namespace>.<table>'. The first plan after an import may show in-place updates only: a schedule read back in seconds (3600s against your 1h), a connection's value (never readable, so the first apply sends yours), a table's descriptions (written as declared, none removed).
+- Bringing an existing setup under OpenTofu (made by hand, or with the retired lhbox apply): tofu import every resource, nothing recreated. Catalogs import by name, sinks by sink id (lhbox sink list), AGENTS.md by catalog name, connections as '<catalog>|<name>', POST prefixes as '<catalog>|<url_prefix>', table descriptions as '<catalog>|<namespace>.<table>'. The first plan after an import may show in-place updates only: a schedule read back in seconds (3600s against your 1h), a connection's value (never readable, so the first apply sends yours), a table's descriptions (written as declared, none removed).
 
-- Keep one tool per catalog: lhbox apply and OpenTofu both write what they declare, and each would undo the other's changes.
+- A connection's value never goes in a file: pass it from a variable marked sensitive, or use an organisation web key.
+
+- lhbox plan, lhbox apply and lakehousebox.yaml are retired (2026-12-10): both commands answer lakefile_retired and change nothing. A lakehousebox.yaml translates one to one: agents_md, table_docs, post_prefixes, connections, sinks and agents become the resources above, migrations stays lhbox migrate.
 
 ---
 HTML version: https://lakehousebox.com/docs/migrations/ · every page: https://lakehousebox.com/llms.txt · everything in one file: https://lakehousebox.com/llms-full.txt
