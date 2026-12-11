@@ -327,7 +327,7 @@ FROM read_json('https://example.org/vehicles.json')
 
 ## The schedule
 
-every is at least 1 minute by default (5 minutes until 2026-10-23); an operator can set another floor per organisation. A run that takes longer than every makes the next slot skipped. offset places the runs inside the interval: every 20m offset 2m runs at :02, :22 and :42 UTC.
+every is at least your organisation's floor, the plan limit sql_min_every_seconds. It is 60 s (1 minute) by default, on every plan; an operator can set another floor for one organisation. lhbox usage lists yours under limits. An every below it is refused with 400 invalid_value naming sql_min_every_seconds. A run that takes longer than every makes the next slot skipped. offset places the runs inside the interval: every 20m offset 2m runs at :02, :22 and :42 UTC.
 
 - Each slot runs once and becomes one batch, committed whole by the next roll, seconds later.
 
