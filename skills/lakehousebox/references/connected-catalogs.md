@@ -105,7 +105,7 @@ WHERE bbox.xmin < -3.69 AND bbox.xmax > -3.71 AND bbox.ymin < 40.42 AND bbox.yma
 GROUP BY 1 ORDER BY 2 DESC;
 ```
 
-A query over the largest themes (buildings.building, 512 files) needs more than the 20 seconds a server-side query has (60 on a paid plan; a background query runs longer): read those with DuckDB on your own machine, straight from the public bucket, or point the connection at a narrower folder.
+A query over the largest themes (buildings.building, 512 files) needs more than the 60 seconds a server-side query has (a background query runs longer): read those with DuckDB on your own machine, straight from the public bucket, or point the connection at a narrower folder.
 
 A new release is a new folder: make another connection for it, or keep the one you have.
 
@@ -229,7 +229,7 @@ Iceberg tables are read at their current snapshot on every query: new commits ne
 
 ## Limits
 
-| a query | 20 seconds of compute (60 on a paid plan), as any query, or longer as a background query; filter and aggregate in SQL |
+| a query | 60 seconds of compute, as any query, or longer as a background query; filter and aggregate in SQL |
 | reading per query | a key of its own, for 15 minutes at most, a bounded number of reads and bytes |
 | looking at the files | the first 5,000 files under the prefix; 200 tables per connected catalog |
 | a Portolan collection | 2,000 files at most; a larger one is left out, not cut |

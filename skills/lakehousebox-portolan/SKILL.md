@@ -64,7 +64,7 @@ unless the owner's organisation is approved to serve them.
 `open_public_catalog("<handle>/<catalog>")` returns the tables (without their columns: pass `table` for one table's),
 the alias and the AGENTS.md. The MCP `query` tool then runs SQL on LakehouseBox's side by that alias, for example
 `SELECT count(*) FROM portolan_madrid.v3.barrios`, with the same spatial patterns as above (the spatial extension loads
-when the SQL uses an `ST_` function); each query has 20 seconds of compute and returns at most 2,000 rows.
+when the SQL uses an `ST_` function); each query has 60 seconds of compute and returns at most 2,000 rows.
 
 ## Host: the path
 
