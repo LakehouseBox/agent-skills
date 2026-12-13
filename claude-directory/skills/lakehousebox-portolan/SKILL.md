@@ -14,7 +14,7 @@ general rules; this one adds what is specific to Portolan.
 
 - **Read a catalog someone hosts**: no account needed. The path is below; the query templates, each run against a
   live catalog, are in [reading](references/reading.md).
-- **Host the person's catalog on LakehouseBox**: [hosting](https://lakehousebox.com/docs/guides/portolan/reference/index.md), a guide recorded end to end
+- **Host the person's catalog on LakehouseBox**: [hosting](references/hosting.md), a guide recorded end to end
   against the service.
 
 ## Read: the default path
@@ -68,7 +68,7 @@ when the SQL uses an `ST_` function); each query has 60 seconds of compute and r
 
 ## Host: the path
 
-From [hosting](https://lakehousebox.com/docs/guides/portolan/reference/index.md), recorded on 2026-10-04:
+From [hosting](references/hosting.md), recorded on 2026-10-04:
 
 1. `lhbox catalog create <name>`: the catalog with its table bucket and its file bucket.
 2. Build the catalog with portolan-cli as usual, in a virtual environment of its own (it pins an older DuckDB).

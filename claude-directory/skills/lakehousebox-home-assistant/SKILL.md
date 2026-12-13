@@ -6,7 +6,7 @@ description: Move a Home Assistant's history into LakehouseBox and keep it flowi
 # Home Assistant history on LakehouseBox
 
 The person wants their Home Assistant history kept for years and answers about it. The whole recipe, every command
-and its recorded output, is in [the instructions](https://lakehousebox.com/docs/guides/home-assistant/reference/index.md); this page is the order and the
+and its recorded output, is in [the instructions](references/instructions.md); this page is the order and the
 decisions.
 
 ## Before you start

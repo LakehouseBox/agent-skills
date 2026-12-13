@@ -73,10 +73,10 @@ It reads its catalogs' tables and AGENTS.md, runs read-only SQL, keeps small val
 tables its definition names (`--write`), fetches from hosts it names (`--allow-host`), emails the owner and its
 subscribers (once per run, five times a day) and uses the tools of connected MCP servers it is allowed. The defaults
 per organisation: 30,000,000 tokens a month, the shortest schedule hourly; one run at most 400 s and 30
-tool calls ([hosted-agents](https://lakehousebox.com/docs/hosted-agents/index.md), "Limits").
+tool calls ([hosted-agents](references/hosted-agents.md), "Limits").
 
 ## References
 
-- [hosted-agents](https://lakehousebox.com/docs/hosted-agents/index.md): creating one, what a run may do, models, schedules, test runs, run
+- [hosted-agents](references/hosted-agents.md): creating one, what a run may do, models, schedules, test runs, run
   records, talking to it and proposals, letting others ask, sinks it looks after, oversight, integrations (MCP
   servers), limits.

@@ -13,10 +13,10 @@ with no account (data writes work before a person claims it).
 
 | the person has | do | read next |
 |---|---|---|
-| CSV, Parquet or GeoParquet files on this machine or at an https URL | `lhbox table import <catalog>.<ns>.<table> <file>` | [import](https://lakehousebox.com/docs/import/index.md) |
-| anything else DuckDB reads (JSON, a database attached next to the catalog) | one `CREATE TABLE … AS SELECT` in `lhbox duckdb` | [import](https://lakehousebox.com/docs/import/index.md), last section |
-| files that are not tables: photos, PDFs, rasters, PMTiles, archives | `lhbox file cp <path> lhbox://<catalog>/<prefix>/` (the file bucket, aws s3 style) | [files](https://lakehousebox.com/docs/files/index.md) |
-| a device, relay or partner that only drops files | an upload-only key for one folder | [uploaders](https://lakehousebox.com/docs/uploaders/index.md) |
+| CSV, Parquet or GeoParquet files on this machine or at an https URL | `lhbox table import <catalog>.<ns>.<table> <file>` | [import](references/import.md) |
+| anything else DuckDB reads (JSON, a database attached next to the catalog) | one `CREATE TABLE … AS SELECT` in `lhbox duckdb` | [import](references/import.md), last section |
+| files that are not tables: photos, PDFs, rasters, PMTiles, archives | `lhbox file cp <path> lhbox://<catalog>/<prefix>/` (the file bucket, aws s3 style) | [files](references/files.md) |
+| a device, relay or partner that only drops files | an upload-only key for one folder | [uploaders](references/uploaders.md) |
 | rows that keep arriving (a feed, a webhook, a sensor) | the `lakehousebox-keep-fresh` skill | |
 
 ## Import files: the default path
@@ -62,14 +62,14 @@ lhbox catalog agents-md analytics --set AGENTS.md          # write it, or update
 ## A load went wrong
 
 Every commit is a snapshot: `lhbox table get` lists them, and an older one can be read or made current again
-([time-travel](https://lakehousebox.com/docs/time-travel/index.md); the rollback is a PyIceberg or Spark call today). Snapshots are kept for a
+([time-travel](references/time-travel.md); the rollback is a PyIceberg or Spark call today). Snapshots are kept for a
 limited time, so roll back soon. To redo a table's rows, `BEGIN; DELETE FROM t; INSERT INTO t SELECT …; COMMIT;` (one commit, readers never see it
 empty; no `CREATE OR REPLACE`); only a schema change needs `DROP TABLE`, then the import again.
 
 ## Files that are not tables
 
 The file bucket `<handle>--<catalog>--blobs` takes data files, photos, documents and archives; any other type is
-refused with `415 UnsupportedFileType` ([files](https://lakehousebox.com/docs/files/index.md)). Upload, list, download and delete with the CLI,
+refused with `415 UnsupportedFileType` ([files](references/files.md)). Upload, list, download and delete with the CLI,
 written as `aws s3` would be with the catalog side as `lhbox://<catalog>/<key or prefix>` (no aws CLI or boto3; a
 large file goes up in parallel parts; JSON on stdout when piped; `s3://` URLs are refused):
 
@@ -96,8 +96,8 @@ lhbox catalog uploader revoke garden --uploader camera-north
 
 ## References
 
-- [import](https://lakehousebox.com/docs/import/index.md): importing in detail: formats, create or append, format version, sort
+- [import](references/import.md): importing in detail: formats, create or append, format version, sort
   order and file size, GeoParquet, the account page's Import dialog, your own SQL.
-- [files](https://lakehousebox.com/docs/files/index.md): what the file bucket takes, the error for the rest, what a public folder serves.
-- [uploaders](https://lakehousebox.com/docs/uploaders/index.md): upload-only keys, folder design, expiring files, the FTP/SFTP drop box.
-- [time-travel](https://lakehousebox.com/docs/time-travel/index.md): snapshots, how long they are kept, reading an older version, rolling back.
+- [files](references/files.md): what the file bucket takes, the error for the rest, what a public folder serves.
+- [uploaders](references/uploaders.md): upload-only keys, folder design, expiring files, the FTP/SFTP drop box.
+- [time-travel](references/time-travel.md): snapshots, how long they are kept, reading an older version, rolling back.

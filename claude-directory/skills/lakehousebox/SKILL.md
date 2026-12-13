@@ -14,12 +14,12 @@ maintains the tables. Everything is in open formats the person can take elsewher
 
 | situation | use | read next |
 |---|---|---|
-| a shell that reaches `https://s3.lakehousebox.com/` (check with `curl -sI`), and the person has an account or will create one | the `lhbox` CLI, then DuckDB on this machine | [agent-setup](https://lakehousebox.com/docs/agent-setup/index.md) |
-| a shell, no account yet (or nobody to approve right now) | `lhbox new`, then `lhbox claim` when the person is there | the section below, then [agent-setup](https://lakehousebox.com/docs/agent-setup/index.md), "Without an account" |
-| a chat with no shell, or a sandbox whose network refuses `s3.lakehousebox.com` | the MCP server, `https://mcp.lakehousebox.com/mcp` | [mcp](https://lakehousebox.com/docs/mcp/index.md); a person's questions, pages and hosted agents: the skills the server serves (below) |
-| a public catalog, no account | DuckDB with unsigned requests | the section below, then [public-catalogs](https://lakehousebox.com/docs/public-catalogs/index.md) |
-| another organisation's public catalog, with an account | `lhbox duckdb --catalog <handle>/<catalog>`, or the MCP tool `open_public_catalog` | [public-catalogs](https://lakehousebox.com/docs/public-catalogs/index.md) |
-| data that lives elsewhere (a bucket, an Azure container, another Iceberg catalog, open data), read without copying it | a connection, attached as a connected catalog, then read with the MCP `query` tool or `lhbox query "<sql>"` | [connected-catalogs](https://lakehousebox.com/docs/connected-catalogs/index.md) |
+| a shell that reaches `https://s3.lakehousebox.com/` (check with `curl -sI`), and the person has an account or will create one | the `lhbox` CLI, then DuckDB on this machine | [agent-setup](references/agent-setup.md) |
+| a shell, no account yet (or nobody to approve right now) | `lhbox new`, then `lhbox claim` when the person is there | the section below, then [agent-setup](references/agent-setup.md), "Without an account" |
+| a chat with no shell, or a sandbox whose network refuses `s3.lakehousebox.com` | the MCP server, `https://mcp.lakehousebox.com/mcp` | [mcp](references/mcp.md); a person's questions, pages and hosted agents: the skills the server serves (below) |
+| a public catalog, no account | DuckDB with unsigned requests | the section below, then [public-catalogs](references/public-catalogs.md) |
+| another organisation's public catalog, with an account | `lhbox duckdb --catalog <handle>/<catalog>`, or the MCP tool `open_public_catalog` | [public-catalogs](references/public-catalogs.md) |
+| data that lives elsewhere (a bucket, an Azure container, another Iceberg catalog, open data), read without copying it | a connection, attached as a connected catalog, then read with the MCP `query` tool or `lhbox query "<sql>"` | [connected-catalogs](references/connected-catalogs.md) |
 
 The MCP `query` tool runs SQL on LakehouseBox's side over the caller's catalogs and over any organisation's public
 catalog, named by its alias `<handle>_<catalog>` (`open_public_catalog` gives it, with the tables and the AGENTS.md):
@@ -116,7 +116,7 @@ Work that creates or fills tables is not finished until they are described: do i
 - `lhbox catalog agents-md <catalog>` reads the catalog's AGENTS.md (`read_agents_md` over MCP). A catalog you built
   or changed gets one, or an update: `lhbox catalog agents-md <catalog> --set AGENTS.md` (at most 64 KB;
   `set_agents_md` over MCP). Over MCP, `list_tables` shows `agents_md.present: false` on a catalog you may write that
-  has none. The template is in [agent-setup](https://lakehousebox.com/docs/agent-setup/index.md), "Finish: leave notes for the next reader".
+  has none. The template is in [agent-setup](references/agent-setup.md), "Finish: leave notes for the next reader".
 
 ## Keep the setup in the repository
 
@@ -125,7 +125,7 @@ setup (AGENTS.md, descriptions, POST prefixes, connections, scheduled SQL, hoste
 `metrics.yaml`, index rules) as `.tf` files for the LakehouseBox provider for OpenTofu or Terraform
 (`registry.terraform.io/lakehousebox/lakehousebox`). Run `tofu plan` and show the person what it would change before
 `tofu apply`; `tofu import` what already exists (nothing is recreated). `lhbox plan`/`apply` and `lakehousebox.yaml` are
-retired. Both steps are in [migrations](https://lakehousebox.com/docs/migrations/index.md).
+retired. Both steps are in [migrations](references/migrations.md).
 
 ## The other skills
 
@@ -151,13 +151,13 @@ https://lakehousebox.com/llms.txt lists them all.
 
 Open only the one the task needs. Each is a copy of a docs page; its first lines name the live URL.
 
-- [agent-setup](https://lakehousebox.com/docs/agent-setup/index.md): the CLI from install to the first table, flags and environment, gotchas
+- [agent-setup](references/agent-setup.md): the CLI from install to the first table, flags and environment, gotchas
   by engine (DuckDB, PyIceberg, Spark, Trino, Polars, ClickHouse, Snowflake), slow operations.
-- [mcp](https://lakehousebox.com/docs/mcp/index.md): connecting the MCP server (OAuth or an agent key), errors, the security model.
-- [mcp-tools](https://lakehousebox.com/docs/mcp/tools/index.md): each tool, public catalogs, AGENTS.md, how queries run, where to compute, the limits.
-- [public-catalogs](https://lakehousebox.com/docs/public-catalogs/index.md): what publishing makes readable, reading with no account,
+- [mcp](references/mcp.md): connecting the MCP server (OAuth or an agent key), errors, the security model.
+- [mcp-tools](references/mcp-tools.md): each tool, public catalogs, AGENTS.md, how queries run, where to compute, the limits.
+- [public-catalogs](references/public-catalogs.md): what publishing makes readable, reading with no account,
   attaching by name, allowances and risks.
-- [connected-catalogs](https://lakehousebox.com/docs/connected-catalogs/index.md): attaching S3-compatible, Cloud Storage, public and Azure
+- [connected-catalogs](references/connected-catalogs.md): attaching S3-compatible, Cloud Storage, public and Azure
   buckets, Iceberg REST and Portolan catalogs, read where they live; limits, access, errors.
-- [duckdb](https://lakehousebox.com/docs/engines/duckdb/index.md): connecting, reading, writing, geometry and performance in DuckDB.
-- [performance](https://lakehousebox.com/docs/performance/index.md): how tables are laid out and what a query can skip.
+- [duckdb](references/duckdb.md): connecting, reading, writing, geometry and performance in DuckDB.
+- [performance](references/performance.md): how tables are laid out and what a query can skip.

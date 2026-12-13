@@ -1,42 +1,15 @@
-# LakehouseBox for agents
+# LakehouseBox for Claude
 
-The [LakehouseBox](https://lakehousebox.com) MCP connector and [Agent Skills](https://agentskills.io) in one plugin.
-LakehouseBox is data infrastructure for AI agents: managed Apache Iceberg tables, hosted agents that run on a schedule, and the compute to query them, operated in Germany. Your own agent can also bring its compute.
+The LakehouseBox connector (`https://mcp.lakehousebox.com/mcp`) and the skills that teach the service. LakehouseBox keeps analytical data as Apache Iceberg tables, operated in Germany; https://lakehousebox.com/docs/skills/ has the rest.
 
-- **The connector** (`https://mcp.lakehousebox.com/mcp`): find the tables you can read and how fresh they are, run
-  read-only SQL on LakehouseBox's side, read files such as photos and, when you approved write, change tables with SQL. It needs a LakehouseBox account (free); you
-  approve it once in the browser.
-- **The skills** teach the agent the service. A skill is a folder with a `SKILL.md` the agent loads when the task
-  matches, plus references it opens only when needed.
+## Skills
 
-| skill | layer | use it for |
-|---|---|---|
-| `lakehousebox` | base | connecting through the `lhbox` CLI, the connector or plain DuckDB; the rules that save a retry; reading anyone's public catalog with no account |
-| `lakehousebox-load-data` | workflow | files into tables (CSV, Parquet, GeoParquet) in one commit, the file bucket, upload-only keys for devices |
-| `lakehousebox-keep-fresh` | workflow | a table that fills itself: scheduled SQL from a URL, or an ingest sink a producer posts rows to |
-| `lakehousebox-share` | workflow | access for colleagues and agents, publishing a catalog, AGENTS.md and table descriptions |
-| `lakehousebox-hosted-agents` | workflow | a prompt LakehouseBox runs on a schedule next to the data |
-| `lakehousebox-portolan` | use-case | reading a Portolan geospatial catalog hosted on LakehouseBox (no account needed), or hosting one |
-| `lakehousebox-home-assistant` | use-case | a Home Assistant's history into tables, then every state change posted as it happens |
-
-**Layers.** The base skill is what every LakehouseBox task needs. Workflow skills cover one capability of the
-service; use-case skills cover an end-to-end job and build on the layers below. `catalog.json` has the graph.
-
-Reading a public catalog needs neither an account nor the connector: the skills show the agent how to read it with
-DuckDB. Everything else needs a LakehouseBox account, which an agent with a shell can start without: `lhbox new`
-gives it a catalog to write at once, and the person keeps it later with `lhbox claim` (https://lakehousebox.com/new).
-
-## Install
-
-| agent | install |
-|---|---|
-| Claude Code | `/plugin marketplace add lakehousebox/agent-skills`, then `/plugin install lakehousebox@lakehousebox` |
-| Claude (claude.ai, Desktop) and Cowork | upload `lakehousebox.zip` and `lakehousebox-portolan.zip` from the [`dist` branch](https://github.com/lakehousebox/agent-skills/tree/dist) as custom skills; add `https://mcp.lakehousebox.com/mcp` as a custom connector |
-| Codex | `codex plugin marketplace add lakehousebox/agent-skills`, then `codex plugin add lakehousebox@lakehousebox` |
-| Gemini CLI | `gemini extensions install https://github.com/lakehousebox/agent-skills` |
-| any agent that reads skills from a folder | copy `skills/<name>/` into that agent's skills directory |
-
-Not yet listed in the Claude or OpenAI (ChatGPT, Codex) plugin directories.
+- `lakehousebox`: Work with LakehouseBox (lakehousebox.com), the managed Apache Iceberg service operated in Europe. Connect an agent through the lhbox CLI, the MCP server or plain DuckDB (or start with no account: lhbox new), read and write its catalogs, and read anyone's public catalog with no account. Load it for any LakehouseBox task; the use-case skills, such as lakehousebox-portolan, build on it.
+- `lakehousebox-load-data`: Load data into LakehouseBox tables - CSV, Parquet, GeoParquet or anything DuckDB reads - as one commit per load, append the next batch of files, describe what was loaded, and keep files that are not tables (photos, rasters, archives) in the catalog's file bucket, including from devices that only drop files. Builds on the lakehousebox skill.
+- `lakehousebox-keep-fresh`: Keep a LakehouseBox table filling itself - a scheduled SQL sink that reads a URL (an API, a feed, open data) on a schedule and commits the rows, a derived scheduled SQL sink that keeps a table built from the catalog's own tables (a clean layer, a summary, the latest state), or an ingest sink that takes JSON rows posted by a device, webhook or job with a send-only key - with upserts by key, rejects and lag to watch. Builds on the lakehousebox skill.
+- `lakehousebox-hosted-agents`: Create a LakehouseBox hosted agent - a prompt LakehouseBox runs next to the person's data, on demand, on a schedule or when a table gets new data, that reads their catalogs with SQL, writes its results to tables, keeps notes between runs and flags what only the owner can decide - to predict and score itself, watch and decide, keep data healthy or report; test it before it sends anything, read what each run did, talk to it to approve the changes it proposes, let others in the organisation ask it questions, have it propose fixes to scheduled SQL sinks, or give it oversight of the organisation. On for every organisation. Builds on the lakehousebox skill.
+- `lakehousebox-portolan`: Read or host Portolan geospatial catalogs (STAC, GeoParquet, Cloud-Optimized GeoTIFF) on LakehouseBox. Reading needs no account - from the catalog's AGENTS.md or catalog.json to SQL over each vector collection's Iceberg table in DuckDB, with the spatial patterns that keep it fast. Hosting covers portolan push, publishing the folder, rashid checks and the Iceberg tables. Builds on the lakehousebox skill.
+- `lakehousebox-home-assistant`: Move a Home Assistant's history into LakehouseBox and keep it flowing in - the recorder's last 10 days of states and its hourly long-term statistics into Iceberg tables (no account needed to start, lhbox new), then the person claims the catalog and every state change is posted once a minute by rest_command and one automation. Use when someone wants to keep, move, back up or query Home Assistant history, energy or sensor data for longer than the recorder keeps it. Builds on the lakehousebox and lakehousebox-keep-fresh skills.
 
 ## Where it connects
 
@@ -49,29 +22,8 @@ The connector, and the commands and DuckDB statements the skills give the agent,
 | `https://catalog.lakehousebox.com` | the Iceberg catalog that DuckDB and other engines read and write tables through |
 | `https://s3.lakehousebox.com` | the tables' and files' storage, read (and written, with an account) by DuckDB and the CLI |
 | `https://public-catalog.lakehousebox.com`, `https://public-s3.lakehousebox.com` | a public catalog attached by name with no account, and its files, through a CDN |
-| `https://lakehousebox.com/install.sh` | the CLI installer, downloaded once when the person installs it |
 | `https://extensions.duckdb.org` | DuckDB's own extensions (iceberg, httpfs, spatial), downloaded the first time each is used |
 
-The first four are LakehouseBox's services, run in Germany; the installer comes from LakehouseBox's website. Beyond these, a skill reaches only a source the person
+The first four are LakehouseBox's services, run in Germany. Beyond these, a skill reaches only a source the person
 names, such as the URL of a file to import. What LakehouseBox keeps, and for how long, is in its
 [privacy policy](https://lakehousebox.com/legal/privacy/).
-
-## Use
-
-Ask for the task; the agent loads the skill when it matches. For example:
-
-> What is in the public catalog portolan/madrid on LakehouseBox, and how many trees are within 100 m of Puerta del
-> Sol?
-
-> Load these CSV files into LakehouseBox and tell me how to add next month's.
-
-## How the skills are kept true
-
-The references under `skills/*/references/` are copies of the Markdown version of LakehouseBox's docs pages (each
-names its live URL in its first lines), regenerated whenever a page changes. Everything else was written from
-recorded runs against the live service: `runs/` holds them, with the script that repeats them. This repository is
-published from LakehouseBox's own; issues are welcome here.
-
-## License
-
-[MIT](LICENSE).

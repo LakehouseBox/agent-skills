@@ -12,10 +12,10 @@ turns what arrives into Iceberg commits on a rolling policy, so nothing of the p
 
 | the data | use | read next |
 |---|---|---|
-| sits at an http(s) URL LakehouseBox can fetch (an API, a JSON or CSV feed, open data) | a **scheduled SQL** sink: one DuckDB SELECT run on a schedule | [scheduled-sql](https://lakehousebox.com/docs/scheduled-sql/index.md) |
-| is sent by something: a device, a webhook, a job | an **ingest** sink: one HTTPS intake, JSON arrays, a send-only key | [ingest](https://lakehousebox.com/docs/ingest/index.md) |
+| sits at an http(s) URL LakehouseBox can fetch (an API, a JSON or CSV feed, open data) | a **scheduled SQL** sink: one DuckDB SELECT run on a schedule | [scheduled-sql](references/scheduled-sql.md) |
+| is sent by something: a device, a webhook, a job | an **ingest** sink: one HTTPS intake, JSON arrays, a send-only key | [ingest](references/ingest.md) |
 | arrives as files a device drops | an upload-only key, then imports: the `lakehousebox-load-data` skill | |
-| is already in tables of this catalog, and needs cleaning, joining or summarising | a **derived** scheduled SQL sink: one DuckDB SELECT over the catalog's own tables, run on a schedule | [scheduled-sql](https://lakehousebox.com/docs/scheduled-sql/index.md), "Reading the catalog's own tables: derived sinks" |
+| is already in tables of this catalog, and needs cleaning, joining or summarising | a **derived** scheduled SQL sink: one DuckDB SELECT over the catalog's own tables, run on a schedule | [scheduled-sql](references/scheduled-sql.md), "Reading the catalog's own tables: derived sinks" |
 
 ## A derived sink: transform inside the catalog
 
@@ -46,7 +46,7 @@ lhbox sink resume docs_quakes                                              # the
 - The query is **one DuckDB SELECT over http(s) sources**, run on LakehouseBox's executor; preview it first, create it
   `--paused`, run it once, then resume.
 - **Sources that need an API key** take a *connection*, so the key never sits in the SQL
-  ([scheduled-sql](https://lakehousebox.com/docs/scheduled-sql/index.md), "connections").
+  ([scheduled-sql](references/scheduled-sql.md), "connections").
 - One minute is the shortest schedule.
 
 ## Ingest sink: something sends
@@ -85,9 +85,9 @@ skill's agent-setup reference, "Finish: leave notes for the next reader". Over M
 
 ## References
 
-- [scheduled-sql](https://lakehousebox.com/docs/scheduled-sql/index.md): the query, connections for API keys, the table, the schedule, every
+- [scheduled-sql](references/scheduled-sql.md): the query, connections for API keys, the table, the schedule, every
   command, the errors, the account page.
-- [ingest](https://lakehousebox.com/docs/ingest/index.md): the send key and route, the roll, keys and upserts, rejects, costs.
-- [ingest-geometry](https://lakehousebox.com/docs/ingest/geometry/index.md): points and shapes into a geometry column.
-- [ingest-index-rules](https://lakehousebox.com/docs/ingest/index-rules/index.md): files in the file bucket that become rows of a table.
-- [ingest-devices](https://lakehousebox.com/docs/ingest/devices/index.md): devices that cannot set headers, the device route, the mapping and presets.
+- [ingest](references/ingest.md): the send key and route, the roll, keys and upserts, rejects, costs.
+- [ingest-geometry](references/ingest-geometry.md): points and shapes into a geometry column.
+- [ingest-index-rules](references/ingest-index-rules.md): files in the file bucket that become rows of a table.
+- [ingest-devices](references/ingest-devices.md): devices that cannot set headers, the device route, the mapping and presets.
