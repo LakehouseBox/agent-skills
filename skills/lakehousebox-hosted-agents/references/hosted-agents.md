@@ -412,6 +412,31 @@ An agent can keep watch over scheduled SQL sinks and propose fixes to them: a ne
 
 - Not yet: proposals on rows (cleaning personal data, fixing values) and on sinks that receive data you send.
 
+It runs when a sink fails, and a fix can be applied for you
+Two switches on the definition, both off unless you set them (lhbox agent update <agent> --on-sink-failure --apply-sink-fixes, or the two boxes under "Sinks it may propose changes to"):
+
+- on_sink_failure (needs maintain_sinks, else 400 needs_maintain_sinks). A scheduled run of a maintained sink that ends failed starts one run of the agent for that sink: ten sinks failing are ten runs, one sink each, one after another. The run is told which sink and which run failed, and with what error code; its trigger is sink_failure and trigger_sink on the run names the sink. What starts none: a run a person started, a failure that says nothing of the query (busy, budget_reached, free_compute_used), the first failure of a kind another attempt may fix (a source that timed out: the second scheduled failure in a row starts the run), a second failure of the same query within 24 hours, and a sink on which a proposal of that agent already waits. These runs count within the organisation's runs per day and never overlap the agent's other runs: one that cannot start yet waits, for a day at most, and is dropped when the sink runs fine again or its query is changed meanwhile.
+
+- apply_sink_fixes (needs on_sink_failure, else 400 needs_on_sink_failure). Only a person signed in as themself who may change every sink the agent maintains turns it on (403 person_required for a token, an agent key or an MCP connection; 403 forbidden otherwise). With it, a proposal is applied by the platform at once, with no one pressing Apply, when all of this holds; anything else waits for a person exactly as before, and its box says which check held it:
+
+| held | what the platform checks |
+|---|---|
+| not_this_failure | the run was started by a failure of this very sink |
+| changed_since_failure | the sink's query is still the one that failed (nobody changed it meanwhile) |
+| switched_off | the agent's definition, as it is now, still has apply_sink_fixes and names the sink |
+| not_a_query_fix | the proposal changes the query and nothing else (no schedule, engine, pause, restore) |
+| paused | the sink is not paused, or only by its own failures (the fix resumes it) |
+| query_still_runs, not_proven_broken | the sink's current query failed in the run's preview, and not for a reason another attempt may fix (a timeout at the source, a busy service) nor by running out of the preview's 20 seconds |
+| does_not_fit, columns_differ | the new rows fit the table and their columns are exactly the table's |
+| too_few_rows, no_good_run, row_count_far | the new query returned rows, at least the sink's min_rows, and between half and double the rows of the sink's last good run |
+| new_host | the new query reads no host the current one does not |
+| not_the_authors, author_cannot_change, query_key_revoked | the sink's query was last set by the person the agent acts for, who may still change it, with an API key not revoked since |
+| personal_key | neither query uses its author's own web key (an agent's preview runs without it, so it proves nothing) |
+| fixes_used | fewer than 2 fixes were applied to this sink in the last 7 days |
+| last_fix_failed | the sink has had a good run since the last fix applied to it |
+
+The change goes through the sink's own route, against the version the proposal was made on (a change made since holds it), with the query previewed once more. The sink's history names the agent as the one who made it, with its version, its run and its reason (actor_kind agent, external_ref autofix:<id>); the audit log's sink.update carries applied_by: platform and the agent. The person the agent acts for gets one email per applied fix: the sink, the failed run's error code, the rows the new query returned against the last good run, and a link to the sink. To undo one, restore the earlier version from the sink's history (lhbox history); nothing is put back automatically, because the earlier query is the one that was failing, and rows a wrong fix wrote stay in the table. The checks compare shape and size, not meaning: a fix that returns the right columns and a plausible number of wrong rows passes them, which is why each one is mailed and capped.
+
 ## Integrations (MCP servers)
 
 Connect an MCP server once for the organisation (two per organisation), then let each agent use the tools you pick:
