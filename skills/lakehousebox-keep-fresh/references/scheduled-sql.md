@@ -425,7 +425,7 @@ POST  /v1/sql/preview          {warehouse, sql, table?, engine?, format_version?
                                rows_shown, truncated, truncated_by, max_rows_applied, max_chars_applied,
                                values_truncated[{row, column, length}], columns{name, duckdb_type, type}, problems, create_table_schema, create_table_format_version,
                                format_version_source, fits_table / table_error, egress{requests, bytes_down, hosts (reached), refused?[{host, reason}]},
-                               engine, engine_version
+                               engine, engine_version   (a builder's: 403 business_user)
 POST  /v1/sinks                {name, warehouse, table, sql, every, offset?, paused?, create_table?, format_version?,
                                partition?, key?, engine?, mode?: append|replace, min_rows?, replace_existing?}   write level
 PATCH /v1/sinks/{id}           {sql?, every?, offset?, paused?, key?, engine?, min_rows?, allow_empty?}   a new query or
