@@ -7,7 +7,7 @@ Part of MCP (https://lakehousebox.com/docs/mcp/).
 
 ## The tools
 
-Thirteen tools only read, and are marked so (readOnlyHint, idempotentHint). connect_machine changes no data (readOnlyHint) but gives a machine a new token on each call. Ten change things: query_rw, create_catalog, document_table, set_agents_md, keep_account, talk_to_agent, publish_artifact, edit_artifact, delete_artifact and restore_change. The counts include object_history and restore_change, which only a server that turns them on lists (below). query_rw and delete_artifact are marked destructiveHint, so a client that honours it asks before they run.
+Fifteen tools only read, and are marked so (readOnlyHint, idempotentHint). connect_machine changes no data (readOnlyHint) but gives a machine a new token on each call. Twelve change things: query_rw, create_catalog, document_table, set_agents_md, keep_account, talk_to_agent, publish_artifact, edit_artifact, delete_artifact, save_named_query, delete_named_query and restore_change. The counts include object_history and restore_change, which only a server that turns them on lists (below). query_rw, delete_artifact and delete_named_query are marked destructiveHint, so a client that honours it asks before they run.
 
 Questions to the person. A client that can show a form to the person (protocol 2026-07-28 elicitation, form mode: Claude Code does) is asked three things directly, so the agent never answers for the person:
 
@@ -23,7 +23,7 @@ Long queries in the background. query with background: true runs a query longer 
 
 A client that cannot show a form gets the answers described below, unchanged. The API enforces every rule either way. The answer the client sends back is bound to the call: the same tool and arguments, the same caller, within 10 minutes. An altered one, one sent for another page or by another caller, or a stale one is refused (invalid_request_state) and nothing is done.
 
-All twenty-one need the caller's key or token. All but open_public_catalog are bounded by the caller's grants. Name tables the way DuckDB does: catalog.namespace.table. A table in a catalog you cannot read answers 404, like one that does not exist.
+All of them need the caller's key or token. All but open_public_catalog are bounded by the caller's grants. Name tables the way DuckDB does: catalog.namespace.table. A table in a catalog you cannot read answers 404, like one that does not exist.
 
 | tool | what it does | API |
 |---|---|---|
@@ -54,6 +54,10 @@ All twenty-one need the caller's key or token. All but open_public_catalog are b
 | publish_artifact | publishes a page for people, or the next version of one: its HTML, or a panel (https://lakehousebox.com/docs/artifacts/#panels)'s spec | POST /v1/artifacts |
 | edit_artifact | changes part of a page without sending it whole: exact fragments replaced, published as its next version | POST /v1/artifacts/{id}/edit |
 | delete_artifact | deletes a page this connection published, into the trash for 30 days | DELETE /v1/artifacts/{id} |
+| list_named_queries | a page's named queries, the questions its own MCP server (https://lakehousebox.com/docs/artifacts/#an-mcp-server-for-the-page) offers other people's agents, with the server's state and address | GET /v1/artifacts/{id}/tools |
+| save_named_query | saves a named query of a page from its SQL file; it is run once first, and one that fails is not saved | PUT /v1/artifacts/{id}/tools/{name} |
+| run_named_query | runs a named query with arguments: what a caller of the page's MCP server gets | POST /v1/artifacts/{id}/tools/{name}/test |
+| delete_named_query | deletes a named query of a page | DELETE /v1/artifacts/{id}/tools/{name} |
 | object_history | listed only where the server turns it on, not at mcp.lakehousebox.com (below): what changed in a catalog: who changed a sink, a setting, a table or the AGENTS.md, how, why, and the object before and after | GET /v1/changes, GET /v1/changes/{id} |
 | restore_change | listed only where the server turns it on, not at mcp.lakehousebox.com: puts a sink, a catalog's settings or its AGENTS.md back to a version from its history | POST /v1/changes/{id}/restore |
 
@@ -271,6 +275,8 @@ Each old_text must be in the file exactly once, character for character: white s
 - A lost answer to publish_artifact or edit_artifact is outcome_unknown: call list_artifacts (after an edit, read_artifact: its version moved if the edit was published) before sending it again.
 
 - delete_artifact deletes a page this connection published (a page someone else published is refused). It goes to the trash: nobody opens it, and it can be restored for 30 days with the same id and address, on the account page or with lhbox artifact restore <id>. The answer says who lost access; the person behind the connection gets an email.
+
+- list_named_queries, save_named_query, run_named_query and delete_named_query manage the questions a public page's own MCP server (https://lakehousebox.com/docs/artifacts/#an-mcp-server-for-the-page) offers other people's agents. They work on a page this connection published, as edit_artifact does; another page answers artifact_not_yours. A query is run once when it is saved, and one that fails is not saved. There is no draft: where the page's server is on (mcp_on), anyone can call a saved query at once. No tool turns the server on: a person does, on the page's Share panel on the account page.
 
 ### object_history and restore_change
 

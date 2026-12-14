@@ -252,6 +252,7 @@ The last five are the server's own envelopes. The full list: Errors and help (ht
 | create_catalog added; list_artifacts lists the person's pages as listed_only; guide("loading") |  | 2026-11-28 |
 | object_history, restore_change added (listed where the server turns them on) |  | 2026-11-17 |
 | edit_artifact added |  | 2026-12-09 |
+| list_named_queries, save_named_query, run_named_query, delete_named_query added |  | 2026-12-14 |
 
 The server is one file built on the official mcp Python package, pinned.
 

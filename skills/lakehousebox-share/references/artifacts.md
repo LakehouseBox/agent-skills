@@ -532,6 +532,83 @@ The answer to a subscription is always the same, whether the page takes subscrib
 | POST /v1/a/{id}/open | follow: {"agent": "<name>"} when visitors may subscribe, else null |
 | POST /v1/a/{id}/subscribe with {"email": "<address>"} | no account needed; always 202 |
 
+## An MCP server for the page
+
+A public page can have its own MCP server: an address other people's agents (Claude, ChatGPT, any MCP client) connect to, with no account and no key, to ask the questions you prepared over the data the page shows. Each question is a named query: one SELECT with typed parameters. A caller chooses a query and its arguments, never the SQL.
+
+```
+https://api.lakehousebox.com/v1/a/<artifact id>/mcp
+```
+
+The server answers while all of this holds: the page is public, its MCP server is turned on, and it has at least one named query. Otherwise the address answers 404.
+
+### Writing a named query
+
+A named query is a SQL file: a header, then one SELECT that names its parameters as $name.
+
+```
+-- tool: resorts_near_airport
+-- description: Ski resorts within reach of an airport, by its IATA code or part of its city, with the distance and the snow forecast. For choosing where to fly for a ski trip.
+-- param airport text: IATA code (three letters) or part of the airport's city
+-- param max_km integer = 200: only resorts within this distance of the airport
+SELECT a.iata_code, s.resort_name, a.distance_km, s.snow_next_3d_top_cm
+FROM snow.now.airport_resorts a JOIN snow.now.resort_status s USING (resort_id)
+WHERE (upper(a.iata_code) = upper($airport) OR a.airport_city ILIKE '%' || $airport || '%')
+  AND a.distance_km <= $max_km
+ORDER BY a.distance_km
+LIMIT 100
+```
+
+| line |  |
+|---|---|
+| -- tool: <name> | the query's name: lowercase letters, digits and _, starting with a letter, at most 63 characters |
+| -- description: <text> | what it answers, in 10 to 1,000 characters. The calling agent chooses a query by this text, so say what it returns and when to use it |
+| -- param <name> <type>[ = default]: <text> | one line per parameter, at most 12. Types: text, integer, number, boolean, date. With no default the parameter is required; = null makes it optional (write $x IS NULL OR … in the statement) |
+
+- The statement reads your organisation's public catalogs only, named as catalog.namespace.table. A private catalog is not reachable from a named query, whoever saves it.
+
+- Each argument is checked against its parameter's type before the query runs (a text is at most 500 characters, a date is YYYY-MM-DD), and an argument the query does not declare is refused.
+
+- A call runs for at most 10 seconds and answers at most 200 rows, so aggregate and LIMIT in the statement.
+
+- A page has at most 20 named queries; a file is at most 24,000 characters.
+
+### Saving and trying one
+
+Whoever may publish a version of a page manages its named queries: the person the page belongs to, the key or MCP connection that published it, and an admin of the organisation. A hosted agent does not manage its page's named queries yet. Anyone else is answered as for publishing a version: 403 artifact_not_yours, or 404. A query is run once when it is saved (with its defaults, and --arg for a parameter that has none): one that fails is not saved.
+
+```
+lhbox artifact query put Ab12Cd34 resorts_near_airport.sql --arg airport=GVA   # save it; its test run is shown
+lhbox artifact query run Ab12Cd34 resorts_near_airport --arg airport=TLS --arg max_km=120   # what a caller gets
+lhbox artifact query ls Ab12Cd34                                               # the page's queries, and the address
+lhbox artifact query rm Ab12Cd34 resorts_near_airport
+```
+
+There is no draft: a saved query is the page's from that moment. If the page's MCP server is on, anyone can call it at once, so try a new query on a page whose server is off, or read its test run before you tell anyone.
+
+| with |  |
+|---|---|
+| the CLI | lhbox artifact query ls|put|run|rm, lhbox artifact mcp ARTIFACT [off] |
+| an MCP host | list_named_queries, save_named_query, run_named_query, delete_named_query |
+| the API | GET /v1/artifacts/{id}/tools, PUT and DELETE /v1/artifacts/{id}/tools/{name}, POST /v1/artifacts/{id}/tools/{name}/test |
+| the account page | the page's Share panel, under MCP: the switch, the address and the queries it offers (read only) |
+
+### Turning the server on
+
+A person turns it on, signed in on the account page: the page's Share panel, under MCP. Turning it on opens the queries to anyone on the internet, which is what making the page public does, so it is for the same people: the person the page belongs to, where the organisation lets their role make pages public, or an admin. A key, an agent and an MCP connection cannot (a key is answered 403 session_required). Whoever manages the queries can turn it off, at once: the panel's switch, lhbox artifact mcp <id> off, or PUT /v1/artifacts/{id}/mcp with {"enabled": false}. An MCP connection cannot move the switch either way.
+
+lhbox artifact mcp <id> shows whether it is on, its address and the queries it offers. Making the page private, deleting it or a takedown stops the server. The switch and the queries are kept, and come back with the page; a deleted page's queries are removed with its files, 30 days after.
+
+### What a caller gets
+
+The server speaks MCP over Streamable HTTP (POST, JSON-RPC; protocol versions 2025-03-26 to 2025-11-25), with no session and no credential. It lists every named query of the page as a tool, with its description and its parameters as a JSON schema, and its instructions name your organisation as the source and say how to read the same public catalogs with any SQL from DuckDB. In Claude: Settings › Connectors › Add custom connector, and paste the address.
+
+- The server shows the page's title, its address and LakehouseBox's icon. An organisation with a brand shows its own name and logo instead.
+
+- One address makes at most 600 calls an hour (429 rate_limited), and an organisation's public pages answer at most 20,000 anonymous queries a day. Calls are not billed to the caller; their compute counts in your organisation's use.
+
+- An error comes back as the tool's result, with a code and a message the calling agent can act on: invalid_value or missing_field names the argument, unknown_tool lists the tools.
+
 ## A hosted agent that keeps a page
 
 A hosted agent (https://lakehousebox.com/docs/hosted-agents/) whose definition has artifacts gets publish_artifact, edit_artifact, read_artifact, list_artifacts and post_update. A new agent has it; turn it on for an older one with lhbox agent update <name> --artifacts.
