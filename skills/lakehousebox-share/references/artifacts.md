@@ -575,7 +575,7 @@ LIMIT 100
 
 ### Saving and trying one
 
-Whoever may publish a version of a page manages its named queries: the person the page belongs to, the key or MCP connection that published it, and an admin of the organisation. A hosted agent does not manage its page's named queries yet. Anyone else is answered as for publishing a version: 403 artifact_not_yours, or 404. A query is run once when it is saved (with its defaults, and --arg for a parameter that has none): one that fails is not saved.
+Whoever may publish a version of a page manages its named queries: the person the page belongs to, the key or MCP connection that published it, the hosted agent that keeps it, and an admin of the organisation. Anyone else is answered as for publishing a version: 403 artifact_not_yours, or 404. A query is run once when it is saved (with its defaults, and --arg for a parameter that has none): one that fails is not saved.
 
 ```
 lhbox artifact query put Ab12Cd34 resorts_near_airport.sql --arg airport=GVA   # save it; its test run is shown
@@ -590,6 +590,7 @@ There is no draft: a saved query is the page's from that moment. If the page's M
 |---|---|
 | the CLI | lhbox artifact query ls|put|run|rm, lhbox artifact mcp ARTIFACT [off] |
 | an MCP host | list_named_queries, save_named_query, run_named_query, delete_named_query |
+| a hosted agent that keeps the page | list_named_queries, save_named_query, delete_named_query; a test run saves and deletes nothing |
 | the API | GET /v1/artifacts/{id}/tools, PUT and DELETE /v1/artifacts/{id}/tools/{name}, POST /v1/artifacts/{id}/tools/{name}/test |
 | the account page | the page's Share panel, under MCP: the switch, the address and the queries it offers (read only) |
 
@@ -614,6 +615,8 @@ The server speaks MCP over Streamable HTTP (POST, JSON-RPC; protocol versions 20
 A hosted agent (https://lakehousebox.com/docs/hosted-agents/) whose definition has artifacts gets publish_artifact, edit_artifact, read_artifact, list_artifacts and post_update. A new agent has it; turn it on for an older one with lhbox agent update <name> --artifacts.
 
 - A page the agent publishes is private and belongs to the person who created the agent.
+
+- The agent also writes the named queries of the pages it keeps, the questions a public page's MCP server answers other people's agents. It never turns that server on: a person does.
 
 - The agent reads and updates the pages it keeps: the ones it published and the ones it was given. It lists those and no others.
 
