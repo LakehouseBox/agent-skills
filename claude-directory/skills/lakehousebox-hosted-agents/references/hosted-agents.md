@@ -189,7 +189,7 @@ Below it, Your agents shows every agent of the organisation to its admins (GET /
 
 ## Schedules
 
-A schedule is a cron line of five fields, evaluated in a time zone, so summer time is handled. It may not run more often than hourly. It may not run more times a day than your organisation's runs per day.
+A schedule is a cron line of five fields, evaluated in a time zone, so summer time is handled. It may not run more often than hourly, as its own clock reads it: on the spring change, a run in the skipped hour runs when that hour ends (02:30 runs at 03:00), so once a year it can come less than an hour before the next. It may not run more times a day than your organisation's runs per day.
 
 - A run that comes due while the previous one is still going is skipped.
 
