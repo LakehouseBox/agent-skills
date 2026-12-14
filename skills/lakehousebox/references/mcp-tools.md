@@ -276,7 +276,7 @@ Each old_text must be in the file exactly once, character for character: white s
 
 - delete_artifact deletes a page this connection published (a page someone else published is refused). It goes to the trash: nobody opens it, and it can be restored for 30 days with the same id and address, on the account page or with lhbox artifact restore <id>. The answer says who lost access; the person behind the connection gets an email.
 
-- list_named_queries, save_named_query, run_named_query and delete_named_query manage the questions a public page's own MCP server (https://lakehousebox.com/docs/artifacts/#an-mcp-server-for-the-page) offers other people's agents. They work on a page this connection published, as edit_artifact does; another page answers artifact_not_yours. A query is run once when it is saved, and one that fails is not saved. There is no draft: where the page's server is on (mcp_on), anyone can call a saved query at once. No tool turns the server on: a person does, on the page's Share panel on the account page.
+- list_named_queries, save_named_query, run_named_query and delete_named_query manage the questions a public page's own MCP server (https://lakehousebox.com/docs/artifacts/#an-mcp-server-for-the-page) offers other people's agents. They work on a page this connection published, as edit_artifact does; another page answers artifact_not_yours. A query is run once when it is saved, and one that fails is not saved. There is no draft: where the page's server is on (mcp_on), anyone can call a saved query at once. No tool turns the server on: a person does, with lhbox artifact mcp <id> on or on the page's Share panel on the account page.
 
 ### object_history and restore_change
 
