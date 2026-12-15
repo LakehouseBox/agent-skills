@@ -402,7 +402,7 @@ lhbox sink create --catalog procurement --name docs --files --sql @docs.sql --ta
 | stored | the file is in the catalog's files at key |
 | too_large | larger than the sink's --max-file-size |
 | refused_type | a type the catalog's files do not take, or the source answered a web page in the file's place (a login page, a bot check) |
-| refused_key, refused_url | key is not a path a file can be stored at (the platform's own places, the catalog's published folder, a web page or program), or url is not an http(s) link |
+| refused_key, refused_url | key is not a path a file can be stored at (the platform's own places, the catalog's published folder, a web page or program), or url is not an http(s) link a URL parser takes (a host with a character such as ／ or ＠ is not) |
 | blocked | the source answered 401 or 403, or the address is not a public one; it is recorded, never worked around |
 | http_<code> | the source's own answer (http_404, http_500, …) |
 | error | the source could not be read (error says why) |
