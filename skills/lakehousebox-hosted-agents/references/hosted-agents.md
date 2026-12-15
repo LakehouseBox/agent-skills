@@ -69,6 +69,9 @@ lhbox agent update <name> changes any part of an agent. Only what you pass chang
 | fetch_url | GET a page or an API answer from a host its definition names (--allow-host) |
 | view_image | look at an image in one of its catalogs' files (only on a model that sees images) |
 | read_file | read a file in one of its catalogs' files, 8 MB at most: text, CSV, Markdown, JSON, Word, Excel and PowerPoint as text; a PDF on a model that reads PDFs (the Claude models) |
+| write_file | write a text file into a folder of a catalog's files its definition names (--write-files): Markdown, CSV, JSON, plain text, YAML, XML or SQL |
+| fetch_to_file | keep a file from a host its definition names (--allow-host) in a folder of a catalog's files it may write (--write-files): a PDF, a spreadsheet, a data file |
+| write_context | keep a note in a catalog's context, under a folder its definition names (--write-context) |
 | integration tools | the tools of connected MCP servers you allow it, by name |
 
 ### When an agent cannot do its job
@@ -124,6 +127,30 @@ SELECT date_trunc('day', ts) AS day, avg(moisture) AS moisture FROM garden.senso
 
 Only rows the query returns are written, exactly as it returns them, and the model never sees or copies them. The statement must be one INSERT into a table of --write (anything else is 400 not_an_insert or 403 write_not_granted; a plain read is not_a_write: send it to query), and it must read a table: rows the agent has itself go through append_rows (400 not_an_insert_select). It reads only the catalogs the agent reads, and you must still be able to write the table. It is committed as one snapshot of the table. The answer says how many rows were written and the table's snapshot just after. A retried call never runs twice, and the same statement sent twice in one run runs once. A statement runs for at most 25 seconds, the catalog's storage limit applies, and one run sends at most 20. A test run checks the statement and writes nothing.
 
+### Writing files
+
+lhbox agent update <name> --write-files sales:drafts/ lets the agent leave text files under drafts/ in the files of the catalog sales: a draft, a brief, a report a person opens, downloads and edits. Name up to five folders (catalog:folder/), each in a catalog the agent reads and on which you hold write. --no-write-files takes it away.
+
+- The agent writes only under those folders (403 write_not_granted anywhere else), with your right: the day you no longer hold write on the catalog, its files are refused (403 write_not_allowed).
+
+- Text only: .md, .txt, .csv, .tsv, .json, .ndjson, .jsonl, .geojson, .yaml, .yml, .xml, .sql (415 unsupported_type otherwise). 1 MB a file; 20 files and 5 MB a run (429 file_limit). The catalog's storage limit applies.
+
+- It replaces only files that carry its own mark (409 not_agents_file otherwise): a file you uploaded, or edited and uploaded again, is yours. A copy of one of its files keeps the mark. A file it wrote in an earlier run is replaced only when it asks to (409 file_exists otherwise), so a draft per run usually carries the date in its name.
+
+- Each file records the agent and the run that wrote it, each write is in the organisation's audit log (agent.file_write), and the run's record shows the call. A test run checks the file and stores nothing.
+
+### Keeping a file from the web
+
+An agent that has both --write-files and --allow-host can keep the documents it works from: fetch_to_file gets a file from one of its hosts and stores it under one of its folders, so the next run, and the person who reviews its work, read the same source. The file does not pass through the model: the agent gets its place, size and type, and reads it with read_file.
+
+- Only https links on the hosts the definition names (403 host_not_allowed). A redirect to any other host, or down to http, is not followed (502 fetch_failed). No key you stored for a host is sent: public files.
+
+- The file is named for what it is, a type the catalog's files take (.pdf, .csv, .json, .xlsx, .zip, .png and the others; 415 unsupported_type). A web page in the file's place (a login, a bot check) and a PDF, image or archive that is not what its name says are refused (415 not_the_file).
+
+- 25 MB a file; 10 fetches a run, kept or not, and 50 MB kept (413 file_too_large, 429 fetch_limit). The catalog's storage limit applies.
+
+- The same folders, the same right and the same rule on replacing a file as write_file. Each one is in the audit log (agent.file_fetch) with the host. A test run fetches and keeps nothing.
+
 ### Reading the web
 
 lhbox agent update <name> --allow-host api.open-meteo.com lets the agent GET https URLs on that host:
@@ -155,7 +182,7 @@ The image is downscaled to 1,024 pixels on its long edge, or up to 1,536 if the 
 
 ### Not yet
 
-Agents cannot POST to the web or run Python. To bring outside data in on a schedule without a model, use Scheduled SQL (https://lakehousebox.com/docs/scheduled-sql/).
+Agents cannot POST to the web, run Python, or write PDF or Word files. To bring outside data in on a schedule without a model, use Scheduled SQL (https://lakehousebox.com/docs/scheduled-sql/).
 
 ## Models
 

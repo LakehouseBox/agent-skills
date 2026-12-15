@@ -35,7 +35,7 @@ All of them need the caller's key or token. All but open_public_catalog are boun
 | get_object | one file of a catalog's file storage, by key (a photo whose key a table holds) | GET /v1/object |
 | read_agents_md | a catalog's AGENTS.md, labelled as the owner's words | GET /v1/catalogs/{id}/agents-md |
 | propose_agents_md | proposes a change to a catalog's AGENTS.md (what the agent had to discover); a person who writes the catalog accepts or declines it | POST /v1/catalogs/{id}/agents-md/proposals |
-| read_context | a catalog's context: the text files its writers and agents keep for whoever uses it next, or one of them | GET /v1/catalogs/{id}/context, GET /v1/catalogs/{id}/context/file |
+| read_context | a catalog's context: the text files its writers and agents keep for whoever uses it next, one of them, or the lines that contain a text (search) | GET /v1/catalogs/{id}/context, GET /v1/catalogs/{id}/context/file, GET /v1/catalogs/{id}/context/search |
 | context_history | how a catalog's context changed: who, when, through what and why; one change as a diff | GET /v1/catalogs/{id}/context/commits, GET /v1/catalogs/{id}/context/commits/{commit} |
 | open_public_catalog | another organisation's PUBLIC catalog, by <handle>/<catalog> | GET /v1/public/<handle>/<catalog>/connection |
 | connect_machine | a token of about an hour for a machine where the agent runs commands, with this connection's access | POST /v1/sandbox-token |
@@ -43,7 +43,7 @@ All of them need the caller's key or token. All but open_public_catalog are boun
 | create_catalog | a new, empty catalog in the connection's organisation | POST /v1/warehouses |
 | document_table | a table's description and its columns' descriptions, in one commit | PATCH /v1/table |
 | set_agents_md | writes a catalog's AGENTS.md | PUT /v1/catalogs/{id}/agents-md |
-| write_context | writes or removes one file of a catalog's context, recorded as a change with its author and reason | PUT /v1/catalogs/{id}/context/file, DELETE /v1/catalogs/{id}/context/file |
+| write_context | writes or removes one file of a catalog's context, recorded as a change with its author and reason | PUT /v1/catalogs/{id}/context/file, DELETE /v1/catalogs/{id}/context/file, POST /v1/catalogs/{id}/context/commit, POST /v1/catalogs/{id}/context/proposals |
 | undo_context | puts back what one change to a catalog's context did, as a new change | POST /v1/catalogs/{id}/context/commits/{commit}/undo |
 | keep_account | a link and a code that let the person keep an account the client set up | POST /v1/agent/identity/claim |
 | list_agents | your own analyst first (my_analyst), then your hosted agents: what each does, what it reads and writes, its schedule, last run and health; then the agents you may only ask | GET /v1/me/analyst, GET /v1/usage, GET /v1/agents, GET /v1/me/ask |
@@ -181,7 +181,13 @@ guide("loading") tells the assistant the same.
 
 - read_context without path lists the files; with path it returns the text and its blob. Pass that blob to write_context as base_blob when you edit a file, or "none" for a file that must not exist yet. If the file changed meanwhile, the answer is 409 context_changed: read it again and merge.
 
-- A file is UTF-8 text of at most 256 KB (AGENTS.md: 64 KB); a catalog keeps at most 500. Reading needs read on the catalog, writing needs write.
+- read_context with search answers the lines of the catalog's files that contain that text (any letter case), each with its path and line; path then names a folder to search in. At most 20 lines a file; more: true says there were more than the answer holds. Use it to find which file to read; it searches one catalog.
+
+- Several files that belong to one change (a note and the query it cites, a file moved to another path) go in write_context's changes instead of path and text: [{"path", "text"} | {"path", "delete": true}], each with its own base_blob. It is one recorded change that lands whole or not at all; when a file changed meanwhile the 409 names every such file in paths. For a catalog's context, up to 200 files, not AGENTS.md.
+
+- A catalog's context may give paths to named people in a file CODEOWNERS at its root. A write to such a path by anyone else answers 403 path_owned: send the same write_context call with propose: true. The change is kept as a proposal that an owner of the path reads as a diff and applies or discards; nothing changes until then, so tell the user it is waiting.
+
+- A file is UTF-8 text of at most 1 MB (AGENTS.md: 64 KB); a catalog keeps at most 10,000, 100 MB together (the plan's context_files and context_mb). A binary or larger file goes in the catalog's files; a context file names it by its path. Reading needs read on the catalog, writing needs write.
 
 - Two more levels are read and written the same way, with a word in place of the catalog: "@me" is the user's own context (how they work, what they asked to be remembered: only they and their analyst read it) and "@organisation" is the organisation's (definitions and conventions across its catalogs: every member reads it, an admin writes it). What you learn about the data goes to the catalog; what you learn about the person goes to "@me".
 

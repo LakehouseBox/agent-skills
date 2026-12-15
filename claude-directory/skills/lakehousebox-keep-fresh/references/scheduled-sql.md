@@ -375,6 +375,48 @@ SELECT count(*) FROM transit.gtfs.trips AT (TIMESTAMP => TIMESTAMP '2026-10-20 0
 
 How many versions survive is the catalog's snapshot window (time travel (https://lakehousebox.com/docs/time-travel/)): by default at most 20 snapshots and none older than 7 days, so a daily sink keeps about a week of versions; lhbox catalog update transit --snapshot-retention-days 30 keeps a month. Every kept version keeps its data files, and they count against your storage.
 
+## File sinks: a sink whose rows are files to fetch
+
+When a table holds links to documents (the PDF behind each entry of a feed, an annex, a data file), a file sink keeps those documents in the catalog's files (https://lakehousebox.com/docs/files/), on a schedule and without a model: the query returns links, the platform downloads them, and the sink's table is the record of what was fetched.
+
+```
+-- docs.sql: one row per file to keep
+SELECT d.url,
+       'tenders/' || c.tender_id || '/' || d.name AS key,   -- the path in the catalog's files
+       c.tender_id                                           -- any other column is copied to the manifest
+FROM procurement.now.candidates c, unnest(c.documents) AS t(d)
+WHERE c.stage = 'open'
+```
+
+```
+lhbox sink create --catalog procurement --name docs --files --sql @docs.sql --table ref.files --create-table \
+      --format-version 2 --every 6h --max-file-size 20MB --paused
+```
+
+- The query returns url and key, both text (400 file_columns_missing), from the catalog's own tables: a file sink is a derived sink, so load the feed into a table with one sink and list its links with this one (400 file_sink_needs_tables for a query that reads URLs itself). Any other column is copied to the manifest; it must be text, a number, a boolean or a date.
+
+- The table is the manifest, one row per file fetched or refused: key, url, status, sha256, size_bytes, content_type, etag, last_modified, fetched_at, error, then your columns. --create-table makes it; an existing table must hold those columns with those types. It appends (400 mode_conflict for --mode replace); --key key keeps one row per file instead of one per fetch.
+
+| status | what happened |
+|---|---|
+| stored | the file is in the catalog's files at key |
+| too_large | larger than the sink's --max-file-size |
+| refused_type | a type the catalog's files do not take, or the source answered a web page in the file's place (a login page, a bot check) |
+| refused_key, refused_url | key is not a path a file can be stored at (the platform's own places, the catalog's published folder, a web page or program), or url is not an http(s) link |
+| blocked | the source answered 401 or 403, or the address is not a public one; it is recorded, never worked around |
+| http_<code> | the source's own answer (http_404, http_500, …) |
+| error | the source could not be read (error says why) |
+
+- A file already stored is not fetched again. Each run reads the list, skips the keys the catalog holds, and fetches the rest. With --recheck, a stored file whose source gave an ETag or a Last-Modified is asked for again with them, and stored again only if it changed (the files keep one version of a key; the manifest's rows say what each version was). A file whose source gives neither is never fetched twice.
+
+- A run that fetched nothing records nothing: it ends empty and commits no snapshot, so an agent that runs on the manifest's commits (--on-commit procurement.ref.files) runs only when there are new files to read. A URL that failed is recorded and tried again at the next run, after the files never tried (the fewest failures first), so links that keep failing never hold new files back; leave it out of the query to stop (the query can read the manifest itself: WHERE NOT EXISTS (SELECT 1 FROM procurement.ref.files f WHERE f.url = d.url AND f.status = 'http_404')). A host that answers 429 or 503 is not asked again in that run: its other files wait for the next one.
+
+- Limits. A file is at most --max-file-size (50 MB unless set, 60 MB at most). A run downloads at most --max-run-bytes (your organisation's download budget per run, 1 GiB by default, unless set lower), a file that does not fit what is left of it waits for the next run, fetches at most 200 files and looks at the first 5,000 rows of the list, new files first, by key, then the ones that failed before, then the ones already stored (which is where --recheck asks again, a different part of them at each run); what is left waits for the next run. A file whose key ends in .gz or .tgz is stored as the source sends it; any other body a server sends gzip-encoded is stored decoded. Only the file types the catalog's files take (https://lakehousebox.com/docs/files/) are stored, the organisation's storage limit applies, and nothing is stored under the catalog's published folder.
+
+- Politeness. Files are fetched one at a time, through the same proxy and per-host rate as every scheduled query, from public addresses only, redirects included, with the same User-Agent. Connections are not used: a file sink fetches what anyone can.
+
+- It is a sink like the others: lhbox sink get, runs, run --wait, pause, resume, update --sql, and a hosted agent can look after it (maintain_sinks, on_sink_failure). A fix an agent proposes for a file sink always waits for a person: it is never applied by the platform.
+
 ## The commands
 
 ```
@@ -388,6 +430,7 @@ lhbox sink update madrid_air --sql @v2.sql                             # a new q
 lhbox sink update madrid_air --engine 1.5                              # another DuckDB engine, previewed first
 lhbox sink create ... --mode replace --min-rows 1000                   # each run replaces the table (above)
 lhbox sink update gtfs_trips --min-rows 50000                          # a replace sink's guard
+lhbox sink create ... --files --max-file-size 20MB                     # its rows are files to fetch (above)
 ```
 
 ## When it fails
@@ -408,6 +451,7 @@ Every error names what to change and carries a remedy.
 | query_memory | the memory that stopped the run (memory_limit for the query; process_limit when the result did not fit while it was written); not retried. Read fewer columns or rows, or smaller files; read_text and read_blob hold each file whole as one value, so read a CSV with read_csv and select its columns |
 | engine_unavailable | the sink's engine could not run this time; retried like any transient failure |
 | empty_replace_refused | a replace sink's run returned fewer rows than min_rows; the table was not changed |
+| 400 file_sink_needs_tables, file_columns_missing, file_column_reserved | a file sink's query: it reads the catalog's tables and returns url and key, and none of its other columns takes a manifest column's name |
 | 409 preview_empty | a new query or engine previewed 0 rows where the sink's recent runs had rows (recent_rows); nothing was changed; allow_empty: true accepts it |
 | replace_refused | a replace sink's rows were stored but not committed (a row rejected); the table was not changed |
 | replace_unsupported, replace_needs_confirmation, mode_conflict, mode_fixed | why a replace sink was refused, in its remedy |
