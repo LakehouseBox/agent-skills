@@ -495,9 +495,9 @@ A catalog's Sinks tab lists its SQL sinks next to the other sinks: the engine (D
 
 A person who can write to the catalog can also make and change a SQL sink there:
 
-- New SQL sink: the name, the table (an existing one, or Create the table from the query, with an optional time partition such as day(ts)), the query, Every, Offset, the engine, and Start paused. Preview runs the query once and writes nothing: the rows, each column with its Iceberg type, whether the rows fit the table, and what was fetched. Create makes the sink.
+- New SQL sink: the name, the table (an existing one, or Create the table from the query, with an optional time partition such as day(ts) and a Format version, 2 or 3, else the catalog's default), Each run (Appends its rows or Replaces the table; a replace takes Fewest rows, its min_rows, and for an existing table that holds rows The table already holds rows, its replace_existing), the query, Every, Offset, the engine, and Start paused. Preview runs the query once and writes nothing: the rows, each column with its Iceberg type, whether the rows fit the table, and what was fetched. Create makes the sink.
 
-- Edit query and schedule on a sink: the query in an editor, Every, Offset and the engine. Preview runs the edited query against the sink's table; Save changes the sink, and a new query gets the next version.
+- Edit query and schedule on a sink: the query in an editor, Every, Offset, the engine and, on a sink that replaces its table, Fewest rows. Preview runs the edited query against the sink's table; Save changes the sink, and a new query gets the next version. The mode itself is chosen at creation (409 mode_fixed): to change it, delete the sink and create it again; the table and its rows stay.
 
 Every refusal is shown with its remedy, for example an every below your organisation's floor. A person who can only read the catalog sees the sinks and their queries without these controls.
 
