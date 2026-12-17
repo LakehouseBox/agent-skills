@@ -133,6 +133,8 @@ lhbox agent update <name> --write-files sales:drafts/ lets the agent leave text 
 
 - The agent writes only under those folders (403 write_not_granted anywhere else), with your right: the day you no longer hold write on the catalog, its files are refused (403 write_not_allowed).
 
+- Two folders take no agent's file, even when named: the catalog's published folder and the platform's own area (a first folder name starting with _); a write there is 400 invalid_key.
+
 - Text only: .md, .txt, .csv, .tsv, .json, .ndjson, .jsonl, .geojson, .yaml, .yml, .xml, .sql (415 unsupported_type otherwise). 1 MB a file; 20 files and 5 MB a run (429 file_limit). The catalog's storage limit applies.
 
 - It replaces only files that carry its own mark (409 not_agents_file otherwise): a file you uploaded, or edited and uploaded again, is yours. A copy of one of its files keeps the mark. A file it wrote in an earlier run is replaced only when it asks to (409 file_exists otherwise), so a draft per run usually carries the date in its name.
