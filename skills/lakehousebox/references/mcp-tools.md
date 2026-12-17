@@ -7,7 +7,7 @@ Part of MCP (https://lakehousebox.com/docs/mcp/).
 
 ## The tools
 
-Fifteen tools only read, and are marked so (readOnlyHint, idempotentHint). connect_machine changes no data (readOnlyHint) but gives a machine a new token on each call. Twelve change things: query_rw, create_catalog, document_table, set_agents_md, keep_account, talk_to_agent, publish_artifact, edit_artifact, delete_artifact, save_named_query, delete_named_query and restore_change. The counts include object_history and restore_change, which only a server that turns them on lists (below). query_rw, delete_artifact and delete_named_query are marked destructiveHint, so a client that honours it asks before they run.
+Sixteen tools only read, and are marked so (readOnlyHint, idempotentHint). connect_machine changes no data (readOnlyHint) but gives a machine a new token on each call. Fourteen change things: query_rw, create_catalog, document_table, set_agents_md, keep_account, talk_to_agent, publish_artifact, edit_artifact, delete_artifact, save_named_query, delete_named_query, save_page_assistant, test_page_assistant and restore_change. The counts include object_history and restore_change, which only a server that turns them on lists (below). query_rw, delete_artifact and delete_named_query are marked destructiveHint, so a client that honours it asks before they run.
 
 Questions to the person. A client that can show a form to the person (protocol 2026-07-28 elicitation, form mode: Claude Code does) is asked three things directly, so the agent never answers for the person:
 
@@ -58,6 +58,9 @@ All of them need the caller's key or token. All but open_public_catalog are boun
 | save_named_query | saves a named query of a page from its SQL file; it is run once first, and one that fails is not saved | PUT /v1/artifacts/{id}/tools/{name} |
 | run_named_query | runs a named query with arguments: what a caller of the page's MCP server gets | POST /v1/artifacts/{id}/tools/{name}/test |
 | delete_named_query | deletes a named query of a page | DELETE /v1/artifacts/{id}/tools/{name} |
+| read_page_assistant | a page's assistant: its definition file, whether it is on, its last test run | GET /v1/artifacts/{id}/assistant |
+| save_page_assistant | saves the assistant's definition file of a page | PUT /v1/artifacts/{id}/assistant |
+| test_page_assistant | runs the test questions of the assistant's definition | POST /v1/artifacts/{id}/assistant/test |
 | object_history | listed only where the server turns it on, not at mcp.lakehousebox.com (below): what changed in a catalog: who changed a sink, a setting, a table or the AGENTS.md, how, why, and the object before and after | GET /v1/changes, GET /v1/changes/{id} |
 | restore_change | listed only where the server turns it on, not at mcp.lakehousebox.com: puts a sink, a catalog's settings or its AGENTS.md back to a version from its history | POST /v1/changes/{id}/restore |
 
@@ -283,6 +286,8 @@ Each old_text must be in the file exactly once, character for character: white s
 - delete_artifact deletes a page this connection published (a page someone else published is refused). It goes to the trash: nobody opens it, and it can be restored for 30 days with the same id and address, on the account page or with lhbox artifact restore <id>. The answer says who lost access; the person behind the connection gets an email.
 
 - list_named_queries, save_named_query, run_named_query and delete_named_query manage the questions a public page's own MCP server (https://lakehousebox.com/docs/artifacts/#an-mcp-server-for-the-page) offers other people's agents. They work on a page this connection published, as edit_artifact does; another page answers artifact_not_yours. A query is run once when it is saved, and one that fails is not saved. There is no draft: where the page's server is on (mcp_on), anyone can call a saved query at once. No tool turns the server on: a person does, with lhbox artifact mcp <id> on or on the page's Share panel on the account page.
+
+- read_page_assistant, save_page_assistant and test_page_assistant manage the assistant that answers the visitors of a public page, for a page this connection published. Its definition is one file, Markdown with a YAML header (model, tools, sql_fallback, greeting, suggested, per_day, tests) and the publisher's instructions under it. There is no draft: where the assistant is on, visitors get a saved file at once. Each test question is a real model call counted on the organisation's day. No tool turns the assistant on: a person does, with lhbox artifact assistant on <id>.
 
 ### object_history and restore_change
 

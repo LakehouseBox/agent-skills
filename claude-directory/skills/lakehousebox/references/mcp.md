@@ -253,6 +253,7 @@ The last five are the server's own envelopes. The full list: Errors and help (ht
 | object_history, restore_change added (listed where the server turns them on) |  | 2026-11-17 |
 | edit_artifact added |  | 2026-12-09 |
 | list_named_queries, save_named_query, run_named_query, delete_named_query added |  | 2026-12-14 |
+| read_page_assistant, save_page_assistant, test_page_assistant added |  | 2026-12-17 |
 
 The server is one file built on the official mcp Python package, pinned.
 
