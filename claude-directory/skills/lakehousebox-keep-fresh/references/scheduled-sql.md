@@ -197,7 +197,7 @@ FROM embalses."now".reservoir_status s JOIN embalses.ref.reservoirs r USING (res
 GROUP BY r.basin_id
 ```
 
-- It runs where your other server-side queries run, with the sink's catalog attached read-only, as the person who created the sink (or last set its query): the runs stop, and the sink pauses (owner_lost_write), when that person no longer holds write on the catalog. Someone who writes the catalog takes a query over by setting it, the same text included (lhbox sink update <sink> --sql …), and resuming the sink. A preview (lhbox sink preview) runs it the same way, with the 20 seconds of a server-side query, and writes nothing; it needs scheduled SQL enabled for the organisation.
+- It runs where your other server-side queries run, with the sink's catalog attached read-only, as the person who created the sink (or last set its query): the runs stop, and the sink pauses (owner_lost_write), when that person no longer holds write on the catalog. Someone who writes the catalog takes a query over by setting it, the same text included (lhbox sink update <sink> --sql …), and resuming the sink. A preview (lhbox sink preview) runs it the same way, with the 20 seconds of a server-side query, and writes nothing; it needs scheduled SQL enabled for the organisation. Creating the sink and changing its query check it with a run's time instead, so a query that takes longer than 20 seconds but fits a run can become a sink. That check counts toward the organisation's compute like a run, and is refused once the month's compute is used.
 
 - Its own catalog only. A query naming another catalog's table is refused at preview, create and change with 400 catalog_not_this_sinks, even when you can read that catalog. To combine two catalogs, copy what you need into this one first.
 
@@ -333,7 +333,7 @@ every is at least your organisation's floor, the plan limit sql_min_every_second
 
 - A slot that comes while the previous run is still going is skipped. Slots missed while LakehouseBox was down are counted, not run late.
 
-- A failure the next attempt may fix is retried within the slot after 30 s, 2 min and 8 min. That covers the source or the executor being unavailable, and a timeout. A run that needed more memory than a run has (query_memory) is not retried: it fails at once, and the next run (a manual one too) can start straight away.
+- A failure the next attempt may fix is retried within the slot after 30 s, 2 min and 8 min. That covers the source or the executor being unavailable. A run that reads URLs and timed out (query_timeout) on its first attempt is tried once more, 8 minutes later (a slow source is often fast again soon); a second timeout is final, and so is a derived sink's, whose time is its query's. Every attempt counts toward the organisation's compute. A run that needed more memory than a run has (query_memory) is not retried: it fails at once, and the next run (a manual one too) can start straight away.
 
 - A sink whose runs all failed for 24 hours pauses itself (paused_reason: failing). So does one whose table is gone (table_missing) or changed into one it cannot feed (table_unsupported), whose organisation lost the feature (not_enabled), or whose creator, or the person who last set its query or engine (sql_author), no longer holds write on the catalog (owner_lost_write).
 
@@ -447,7 +447,8 @@ Every error names what to change and carries a remedy.
 | auth_failed | the connection the source refused with 401: replace its value |
 | auth_required | a 401 where no connection applies |
 | connection_conflict | a header connection used with a connection on another host or port |
-| budget_exceeded, rate_limited, unknown_column, query_timeout, output_too_large | what to change, in its remedy |
+| query_timeout | which time ran out (budget: preview, an interactive preview's 20 s, or run, a scheduled run's, which creating the sink and changing its query also use), limit_seconds and run_limit_seconds; what to change, in its remedy |
+| budget_exceeded, rate_limited, unknown_column, output_too_large | what to change, in its remedy |
 | query_memory | the memory that stopped the run (memory_limit for the query; process_limit when the result did not fit while it was written); not retried. Read fewer columns or rows, or smaller files; read_text and read_blob hold each file whole as one value, so read a CSV with read_csv and select its columns |
 | engine_unavailable | the sink's engine could not run this time; retried like any transient failure |
 | empty_replace_refused | a replace sink's run returned fewer rows than min_rows; the table was not changed |
