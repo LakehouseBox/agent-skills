@@ -176,6 +176,8 @@ A key that follows arrival time (a feed republishing today's rows) rewrites noth
 
 - A key the roller cannot apply disables the sink with an upsert_* reason and leaves the batches waiting. Changing the key makes the sink active again: PATCH {key}, or null to append again (lhbox sink update <sink> --no-key).
 
+- Correct a keyed table's rows through its sink, not with UPDATE, DELETE or MERGE. Those leave delete files in the table, and a keyed roll cannot rewrite a file that has them without bringing the deleted rows back: it stops with upsert_table_has_deletes (the sink's disabled_remedy says how to recover). POST /v1/query_rw refuses such a statement on a table a keyed sink writes (409 table_has_keyed_feed, naming the sinks); another engine's is not stopped. Adding a column is fine.
+
 - Rows stored before the key was set keep their duplicates, except where a later roll carries the same key again.
 
 To clean those up, lhbox sink dedupe <sink> (POST /v1/sinks/{id}/dedupe) asks the roller to keep only the latest row per key in the whole table, once.
