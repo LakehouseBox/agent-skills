@@ -622,6 +622,44 @@ The server speaks MCP over Streamable HTTP (POST, JSON-RPC; protocol versions 20
 
 - An error comes back as the tool's result, with a code and a message the calling agent can act on: invalid_value or missing_field names the argument, unknown_tool lists the tools.
 
+## An assistant for the page's visitors
+
+A public page can also have an assistant: an Ask button on the page that answers visitors' questions in plain words from the public data it shows, with no account. It calls the page's named queries and, unless the file says otherwise, writes SQL over the page's public catalogs when none fits. It declines anything outside that data, and every answer says it was written by AI.
+
+### Its definition
+
+One file: a short YAML header, then your instructions (what the page is about, how to speak).
+
+```
+---
+model: careful                  # standard, or careful (declines when no query fits)
+tools: [find_resorts, resort_forecast]   # the named queries it may call; left out: all of them
+sql_fallback: false             # true, the default: it may write SQL when no query fits
+greeting: Ask about the snow at 900 resorts.
+suggested:
+  - Where is the most snow this week?
+per_day: 500                    # questions a day on this page
+tests:
+  - ask: Who won the football league?
+    expect: decline             # decline, or words the answer must contain
+---
+Answer in the visitor's language. Say which resort and date a figure is for.
+```
+
+Save it on the page's Share › Assistant tab, with lhbox artifact assistant put <ARTIFACT> <FILE>, or from a connected agent (save_page_assistant). There is no draft: while the assistant is on, visitors get the file saved last. lhbox artifact assistant test <ARTIFACT> runs its test questions. A person turns it on and off, on the Assistant tab or with lhbox artifact assistant on|off <ARTIFACT>; an agent never does.
+
+### What it costs, and the limits you set
+
+- Each question is charged on your organisation's AI tokens, as your agents' runs are: it counts against the month's free tokens and, on the paid plan, the monthly budget. Its models cost less than the agents' default, so a question counts for fewer tokens than it reads and writes.
+
+- Your organisation's limit: the most tokens all your pages' assistants may use in a month, together. An admin sets it in Settings › Agents › Assistants on public pages, with lhbox org agent-settings --page-assistant-tokens <N>, or page_assistant_tokens_per_month in PATCH /v1/orgs/{org_id}/agent-settings. It is 3,000,000 tokens unless you change it; 0 turns every page's assistant off. The same panel shows this month's questions, tokens and cost, and how many questions were refused at a limit.
+
+- Each page's limit: per_day in its file.
+
+- Past a limit, or once your organisation's tokens for the month are used, the assistant tells visitors it cannot answer for now (429 assistant_limit_reached) before any model runs. What your agents and analysts use is never taken by it past its limit.
+
+- One visitor's address asks at most 30 questions an hour, and an organisation's pages answer at most 2,000 a day.
+
 ## A hosted agent that keeps a page
 
 A hosted agent (https://lakehousebox.com/docs/hosted-agents/) whose definition has artifacts gets publish_artifact, edit_artifact, read_artifact, list_artifacts and post_update. A new agent has it; turn it on for an older one with lhbox agent update <name> --artifacts.
@@ -683,6 +721,7 @@ An update is written once and shown the same way in the email's HTML, in its pla
 | 415 artifact_type_refused | The file type is not one an artifact holds. See the limits below. |
 | 429 rate_limited | More than 30 versions in an hour from one key. Publish when the content changes, not on a timer. |
 | 429 artifact_publish_limit | A hosted agent's run published its 5 versions. |
+| 429 assistant_limit_reached | A visitor's question to a page's assistant past your organisation's monthly limit for page assistants, the page's per_day, or your organisation's tokens for the month. An admin raises the limit in Settings › Agents. |
 | 409 artifact_several_files | A hosted agent tried to update a page made of several files. Its owner updates it with lhbox artifact publish <folder>. |
 | 403 public_artifacts_not_enabled | Public pages were turned off for the organisation (they are on by default). |
 | 400 confirmation_required | Making the page public would make a private catalog public. Send its name in confirm_catalogs; the answer lists what is missing. |
