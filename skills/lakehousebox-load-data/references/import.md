@@ -262,7 +262,24 @@ When the file brings new columns, add them to the table first with ALTER TABLE â
 | schema_mismatch | add-files: the files do not share one schema, or do not fit the table | fix the files; nothing was copied |
 | files_have_field_ids | add-files: the files were written by an Iceberg engine | add them with that engine |
 | geometry_crs_mismatch | add-files: a file's CRS is not the table column's, case included | rewrite the file's crs, or use a table with that CRS (geometry(OGC:CRS84) for lon/lat) |
-| iceberg_core_not_found | add-files into a version-3 table: the package is missing | run the pip install it prints |
+| iceberg_core_not_found | add-files into a version-3 table: the package is missing (it is not on PyPI) | run the pip install it prints; where GitHub is not reachable, lhbox table import the files instead, or drop the still-empty table and add the files with --mode create (version 2) |
+| duckdb_extension_unavailable | DuckDB could not download its extensions; host names where it tried | nothing was created; allow that host (below), or install the extensions where it is reachable and copy ~/.duckdb/extensions/ |
+
+A --mode create import checks that DuckDB can load its extensions before it creates the table. If it fails after the table was created, the error says table_created: true: run it again with --mode append, or drop the empty table with lhbox table delete.
+
+### Behind a proxy or an allowlist
+
+The CLI follows HTTPS_PROXY and NO_PROXY; table add-files reads the staged files with the CA bundle that AWS_CA_BUNDLE, REQUESTS_CA_BUNDLE, SSL_CERT_FILE or CURL_CA_BUNDLE names. DuckDB, which table import runs, takes a proxy only as host:port, without a user and password. These are the hosts a load reaches:
+
+| host | used by |
+|---|---|
+| lakehousebox.com | installing and updating lhbox |
+| api.lakehousebox.com | every command |
+| catalog.lakehousebox.com | table import, table add-files, duckdb |
+| s3.lakehousebox.com | file put, table add-files, reading and writing table data |
+| extensions.duckdb.org | table import and duckdb, the first time DuckDB needs an extension on a machine |
+
+Where extensions.duckdb.org cannot be allowed, stage the files with lhbox file put and add them with lhbox table add-files, which does not use DuckDB.
 
 ## Numbers and dates
 
