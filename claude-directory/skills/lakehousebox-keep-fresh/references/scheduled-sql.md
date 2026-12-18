@@ -327,13 +327,28 @@ FROM read_json('https://example.org/vehicles.json')
 
 ## The schedule
 
+A sink runs on an interval (every, with an offset) or on a calendar (schedule: a cron expression in a time zone, as hosted agents (https://lakehousebox.com/docs/hosted-agents/) have). Use the calendar for a source that publishes monthly, quarterly or on a given weekday; an interval of 30 days drifts against the calendar, and every is at most 7 days.
+
+```
+lhbox sink update riqueza_hogares --schedule "0 6 1 * *" --tz Europe/Madrid       # 06:00 Madrid time, the 1st of each month
+lhbox sink update riqueza_hogares --schedule "0 6 15 3,6,9,12 *" --tz Europe/Madrid   # quarterly, on the 15th
+lhbox sink update bde_daily --schedule "15 5 * * sat"                               # Saturdays at 05:15 UTC
+lhbox sink update bde_daily --every 1d --offset 5h15m                               # back to an interval
+```
+
+In the API it is "schedule": {"cron": "0 6 1 * *", "tz": "Europe/Madrid"} on POST /v1/sinks or PATCH /v1/sinks/{id}, instead of every and offset (sending both is 400 invalid_value); sending every to a sink on a calendar moves it back to an interval. The cron has five fields, minute, hour, day of month, month, day of week (0 or 7 is Sunday; names such as mon and jan work; when both day fields are set, a day matching either runs, as in cron). tz is an IANA zone (default UTC), and the times follow its summer time: 0 6 1 * * in Europe/Madrid runs at 05:00 UTC in winter and 04:00 UTC in summer. A cron that does not parse, a zone that does not exist and a cron that never fires (0 0 31 2 *) are refused with 400 invalid_value naming schedule.cron or schedule.tz; so is one whose two runs come closer than your organisation's floor (min_interval_seconds names it).
+
+lhbox sink get and lhbox sink list say when a sink runs in words, under schedule.when: The 1st of each month · 06:00 (Europe/Madrid), Saturdays · 05:15 UTC. An interval's slots count from midnight UTC on Thursday 1 January 1970, so --every 7d --offset 2d5h15m is Saturdays at 05:15 UTC, and when says so.
+
+A calendar sink runs its fires from when its schedule was set: one set, changed, resumed, or enabled again after its table came back does not run a fire that came before, late. Runs are kept 7 days, but a sink's newest three scheduled runs always stay, so a monthly sink still shows its last run (sql.last_run), and three failed fires in a row pause it.
+
 every is at least your organisation's floor, the plan limit sql_min_every_seconds. It is 60 s (1 minute) by default, on every plan; an operator can set another floor for one organisation. lhbox usage lists yours under limits. An every below it is refused with 400 invalid_value naming sql_min_every_seconds. A run that takes longer than every makes the next slot skipped. offset places the runs inside the interval: every 20m offset 2m runs at :02, :22 and :42 UTC.
 
 - Each slot runs once and becomes one batch, committed whole by the next roll, seconds later.
 
 - A slot that comes while the previous run is still going is skipped. Slots missed while LakehouseBox was down are counted, not run late.
 
-- A failure the next attempt may fix is retried within the slot after 30 s, 2 min and 8 min. That covers the source or the executor being unavailable. A run that reads URLs and timed out (query_timeout) on its first attempt is tried once more, 8 minutes later (a slow source is often fast again soon); a second timeout is final, and so is a derived sink's, whose time is its query's. Every attempt counts toward the organisation's compute. A run that needed more memory than a run has (query_memory) is not retried: it fails at once, and the next run (a manual one too) can start straight away.
+- A failure the next attempt may fix is retried within the slot after 30 s, 2 min and 8 min. That covers the source or the executor being unavailable. A run that reads URLs and timed out (query_timeout) on its first attempt is tried once more, 8 minutes later (a slow source is often fast again soon); a second timeout is final, and so is a derived sink's, whose time is its query's. No retry runs past the sink's next run (with a cron schedule, its next fire): one that would is final instead. Every attempt counts toward the organisation's compute. A run that needed more memory than a run has (query_memory) is not retried: it fails at once, and the next run (a manual one too) can start straight away.
 
 - A sink whose runs all failed for 24 hours pauses itself (paused_reason: failing). So does one whose table is gone (table_missing) or changed into one it cannot feed (table_unsupported), whose organisation lost the feature (not_enabled), or whose creator, or the person who last set its query or engine (sql_author), no longer holds write on the catalog (owner_lost_write).
 
@@ -471,9 +486,9 @@ POST  /v1/sql/preview          {warehouse, sql, table?, engine?, format_version?
                                values_truncated[{row, column, length}], columns{name, duckdb_type, type}, problems, create_table_schema, create_table_format_version,
                                format_version_source, fits_table / table_error, egress{requests, bytes_down, hosts (reached), refused?[{host, reason}]},
                                engine, engine_version   (a builder's: 403 business_user)
-POST  /v1/sinks                {name, warehouse, table, sql, every, offset?, paused?, create_table?, format_version?,
+POST  /v1/sinks                {name, warehouse, table, sql, every + offset? or schedule {cron, tz?}, paused?, create_table?, format_version?,
                                partition?, key?, engine?, mode?: append|replace, min_rows?, replace_existing?}   write level
-PATCH /v1/sinks/{id}           {sql?, every?, offset?, paused?, key?, engine?, min_rows?, allow_empty?}   a new query or
+PATCH /v1/sinks/{id}           {sql?, every?, offset?, schedule?, paused?, key?, engine?, min_rows?, allow_empty?}   a new query or
                                engine is previewed against the table first; 0 rows there after runs with rows: 409
                                preview_empty unless allow_empty
 POST  /v1/sinks/{id}/run       one run now (a paused sink too: a builder's, 403 business_user); 409 run_already_queued
@@ -498,7 +513,7 @@ A person who can write to the catalog can also make and change a SQL sink there:
 
 - New SQL sink: the name, the table (an existing one, or Create the table from the query, with an optional time partition such as day(ts) and a Format version, 2 or 3, else the catalog's default), Each run (Appends its rows or Replaces the table; a replace takes Fewest rows, its min_rows, and for an existing table that holds rows The table already holds rows, its replace_existing), the query, Every, Offset, the engine, and Start paused. Preview runs the query once and writes nothing: the rows, each column with its Iceberg type, whether the rows fit the table, and what was fetched. Create makes the sink.
 
-- Edit query and schedule on a sink: the query in an editor, Every, Offset, the engine and, on a sink that replaces its table, Fewest rows. Preview runs the edited query against the sink's table; Save changes the sink, and a new query gets the next version. The mode itself is chosen at creation (409 mode_fixed): to change it, delete the sink and create it again; the table and its rows stay.
+- Edit query and schedule on a sink: the query in an editor, Every, Offset, the engine and, on a sink that replaces its table, Fewest rows. A sink on a calendar shows its schedule in Every and keeps it while that box stays empty; an interval typed there replaces it (a calendar is set with lhbox sink update --schedule). Preview runs the edited query against the sink's table; Save changes the sink, and a new query gets the next version. The mode itself is chosen at creation (409 mode_fixed): to change it, delete the sink and create it again; the table and its rows stay.
 
 Every refusal is shown with its remedy, for example an every below your organisation's floor. A person who can only read the catalog sees the sinks and their queries without these controls.
 
