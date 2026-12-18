@@ -394,6 +394,18 @@ Any refusal of a publish can come back too, such as 413 artifact_too_large and 4
 
 - A page is opened by a person signed in on the account page. An API key cannot open one.
 
+## Asking about a page
+
+Ask on a page you can open, on the account page, opens your own analyst in that page's conversation. It is the conversation where your analyst made the page, or the one your first question from the page began; the next time you ask from the page, you are back in it.
+
+- Your analyst reads the page and answers from its data with your own access: what you cannot read, it cannot read.
+
+- It changes the page only if you may publish it (it is yours, or you are an admin). Each change is a new version, and the page's history keeps the earlier ones. If you may not, it says so: make your own copy (the page's ⋯ menu, Make a copy) and ask about the copy.
+
+- The conversation is yours alone, and its tokens count against your own monthly share, as any conversation with your analyst does.
+
+- Visitors of a public page do not have an analyst here: they can ask the page's assistant where its owner turned it on.
+
 ## Deleting a page
 
 A deleted page goes to the trash. Nobody opens it from then: its address answers as if it never existed. It can be restored for 30 days, with the same id and address, and then its files are removed.
