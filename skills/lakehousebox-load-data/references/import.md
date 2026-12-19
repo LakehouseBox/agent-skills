@@ -150,6 +150,10 @@ lhbox table add-files analytics.dem.spain staging/spain/ --sorted-by block
 
 - It needs PyIceberg 0.12 or newer with pyarrow, in the interpreter running lhbox (or --python PATH). It needs no DuckDB.
 
+- On a machine signed in from a chat (the connector's connect_machine with level: "write"), LakehouseBox runs this step on its side: nothing is needed on the machine but lhbox. The checks, the report and the exit codes are the same. It adds to a new table (--mode create) or to a format version 2 table; a format version 3 table is refused (format_version_unsupported): use lhbox table import, or sign in as yourself.
+
+- Which command: small files or CSV, lhbox table import. Parquet you already prepared and partitioned, lhbox file put and then lhbox table add-files.
+
 - --mode create makes a format version 2 table. --full adds each file's footer summary to the JSON.
 
 ### Into a format version 3 table (geometry)

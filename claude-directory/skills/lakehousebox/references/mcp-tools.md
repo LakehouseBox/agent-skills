@@ -162,7 +162,13 @@ All of them need the caller's key or token. All but open_public_catalog are boun
 
 query_rw writes what SQL can state; it reads no file and no URL (function_not_allowed or table_function_not_allowed, whose remedy says the same as here). A file is loaded from a machine that has it:
 
-- From a chat with a sandbox: connect_machine with level: "write", then lhbox table import <catalog>.<namespace>.<table> <file> (CSV or Parquet; the table first, then the files), or lhbox duckdb for anything else DuckDB reads.
+- From a chat with a sandbox: connect_machine with level: "write", then the command that fits the files:
+
+Small files, or CSV: lhbox table import <catalog>.<namespace>.<table> <file> (CSV or Parquet; the table first, then the files). It reads the rows and writes new files.
+
+- Parquet you already prepared and partitioned (large files, many of them, laid out the way they should stay): lhbox file put <folder>/ staging/<name>/ --catalog <catalog>, then lhbox table add-files <catalog>.<namespace>.<table> staging/<name>/. The files are copied inside LakehouseBox as they are and added in one commit. From a machine signed in this way, LakehouseBox runs that step on its side, with the same checks and the same report; it adds to a new table (--mode create, the default) or to a format version 2 table.
+
+- lhbox duckdb for anything else DuckDB reads.
 
 - From a chat without one (or whose sandbox cannot reach LakehouseBox): Import on the catalog's page of the account page, or the same command on your own machine after lhbox login.
 
