@@ -654,11 +654,13 @@ Save it on the page's Share › Assistant tab, with lhbox artifact assistant put
 
 - Your organisation's limit: the most tokens all your pages' assistants may use in a month, together. An admin sets it in Settings › Agents › Assistants on public pages, with lhbox org agent-settings --page-assistant-tokens <N>, or page_assistant_tokens_per_month in PATCH /v1/orgs/{org_id}/agent-settings. It is 3,000,000 tokens unless you change it; 0 turns every page's assistant off. The same panel shows this month's questions, tokens and cost, and how many questions were refused at a limit.
 
-- Each page's limit: per_day in its file.
+- Your organisation's questions a day: the most questions all your pages' assistants answer in a day, together. On the free plan it is 2,000 unless you change it; on the paid plan there is no daily limit unless you set one, and your monthly budget is what bounds what they spend. An admin sets it in the same panel, with lhbox org agent-settings --page-assistant-questions <N> (default puts the default back), or page_assistant_questions_per_day in PATCH /v1/orgs/{org_id}/agent-settings; 0 turns every page's assistant off. Past it, visitors are told the publisher's questions for today are used up (429 rate_limited) until midnight UTC. The panel shows today's questions.
 
-- Past a limit, or once your organisation's tokens for the month are used, the assistant tells visitors it cannot answer for now (429 assistant_limit_reached) before any model runs. What your agents and analysts use is never taken by it past its limit.
+- Each page's limit: per_day in its file. It can only lower what your organisation allows.
 
-- One visitor's address asks at most 30 questions an hour, and an organisation's pages answer at most 2,000 a day.
+- Past the monthly limit, or once your organisation's tokens for the month are used (on the paid plan: its budget is spent), the assistant tells visitors it cannot answer for now (429 assistant_limit_reached) before any model runs, and says nothing of your bill. What your agents and analysts use is never taken by it past its limit.
+
+- One visitor's address asks at most 30 questions an hour.
 
 ## A hosted agent that keeps a page
 
