@@ -652,9 +652,11 @@ Save it on the page's Share › Assistant tab, with lhbox artifact assistant put
 
 - Each question is charged on your organisation's AI tokens, as your agents' runs are: it counts against the month's free tokens and, on the paid plan, the monthly budget. Its models cost less than the agents' default, so a question counts for fewer tokens than it reads and writes.
 
-- Your organisation's limit: the most tokens all your pages' assistants may use in a month, together. An admin sets it in Settings › Agents › Assistants on public pages, with lhbox org agent-settings --page-assistant-tokens <N>, or page_assistant_tokens_per_month in PATCH /v1/orgs/{org_id}/agent-settings. It is 3,000,000 tokens unless you change it; 0 turns every page's assistant off. The same panel shows this month's questions, tokens and cost, and how many questions were refused at a limit.
+- Your organisation's limit: the most tokens all your pages' assistants may use in a month, together. An admin sets it in Settings › Agents › Assistants on public pages, with lhbox org agent-settings --page-assistant-tokens <N>, or page_assistant_tokens_per_month in PATCH /v1/orgs/{org_id}/agent-settings. On the free plan it is 3,000,000 tokens unless you change it; on the paid plan there is none unless you set one, and your monthly budget is the limit; 0 turns every page's assistant off. The same panel shows this month's questions, tokens and cost, and how many questions were refused at a limit.
 
 - Your organisation's questions a day: the most questions all your pages' assistants answer in a day, together. On the free plan it is 2,000 unless you change it; on the paid plan there is no daily limit unless you set one, and your monthly budget is what bounds what they spend. An admin sets it in the same panel, with lhbox org agent-settings --page-assistant-questions <N> (default puts the default back), or page_assistant_questions_per_day in PATCH /v1/orgs/{org_id}/agent-settings; 0 turns every page's assistant off. Past it, visitors are told the publisher's questions for today are used up (429 rate_limited) until midnight UTC. The panel shows today's questions.
+
+- "The paid plan" here means a plan with a monthly budget that is active or past due. While a payment is overdue and the plan is suspended, or on a paid plan with no budget, the free plan's figures apply.
 
 - Each page's limit: per_day in its file. It can only lower what your organisation allows.
 
