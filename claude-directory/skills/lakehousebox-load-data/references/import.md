@@ -148,17 +148,17 @@ lhbox table add-files analytics.dem.spain staging/spain/ --sorted-by block
 
 - Files written by an Iceberg engine carry field ids and are refused (files_have_field_ids). Add them with that engine.
 
-- It needs PyIceberg 0.12 or newer with pyarrow, in the interpreter running lhbox (or --python PATH). It needs no DuckDB.
+- It needs PyIceberg 0.12 or newer with pyarrow, in the interpreter running lhbox (or --python PATH), and for a format version 3 table the lakehousebox-iceberg-core package too (below). It needs no DuckDB.
 
-- On a machine signed in from a chat (the connector's connect_machine with level: "write"), LakehouseBox runs this step on its side: nothing is needed on the machine but lhbox. The checks, the report and the exit codes are the same. It adds to a new table (--mode create) or to a format version 2 table; a format version 3 table is refused (format_version_unsupported): use lhbox table import, or sign in as yourself.
+- On a machine signed in from a chat (the connector's connect_machine with level: "write"), LakehouseBox runs this step on its side: nothing is needed on the machine but lhbox. The checks, the report and the exit codes are the same. It adds to a new table (--mode create, which there makes a format version 2 table) or to a format version 2 table; a format version 3 table, or --format-version 3, is refused (format_version_unsupported): use lhbox table import, or sign in as yourself.
 
 - Which command: small files or CSV, lhbox table import. Parquet you already prepared and partitioned, lhbox file put and then lhbox table add-files.
 
-- --mode create makes a format version 2 table. --full adds each file's footer summary to the JSON.
+- --mode create makes the table in the catalog's default format version (3 unless changed with lhbox catalog update --default-format-version), as lhbox table create does; --format-version 2 or 3 chooses. The table and its files appear in one commit: if anything fails before it, there is no table. --full adds each file's footer summary to the JSON.
 
 ### Into a format version 3 table (geometry)
 
---mode append also adds files to a format version 3 table, for example one with a geometry column. Create the table first (lhbox table create … --format-version 3, or lhbox table import), then add the files:
+--mode create makes a format version 3 table from the files when that is the catalog's default. Its columns are the files' own types, so a GeoParquet geometry column (WKB) becomes a binary column. For a geometry column, create the table first (lhbox table create … --format-version 3, or lhbox table import), then add the files with --mode append:
 
 ```
 lhbox table create analytics.geo.parcels --format-version 3 \
@@ -266,7 +266,7 @@ When the file brings new columns, add them to the table first with ALTER TABLE �
 | schema_mismatch | add-files: the files do not share one schema, or do not fit the table | fix the files; nothing was copied |
 | files_have_field_ids | add-files: the files were written by an Iceberg engine | add them with that engine |
 | geometry_crs_mismatch | add-files: a file's CRS is not the table column's, case included | rewrite the file's crs, or use a table with that CRS (geometry(OGC:CRS84) for lon/lat) |
-| iceberg_core_not_found | add-files into a version-3 table: the package is missing (it is not on PyPI) | run the the install step it prints; where GitHub is not reachable, lhbox table import the files instead, or drop the still-empty table and add the files with --mode create (version 2) | (see https://lakehousebox.com/docs/agent-setup/)
+| iceberg_core_not_found | add-files into, or creating, a version-3 table: the package is missing (it is not on PyPI) | run the the install step it prints; where GitHub is not reachable, lhbox table import the files instead, or add them to a version-2 table (--mode create --format-version 2) | (see https://lakehousebox.com/docs/agent-setup/)
 | duckdb_extension_unavailable | DuckDB could not download its extensions; host names where it tried | nothing was created; allow that host (below), or install the extensions where it is reachable and copy ~/.duckdb/extensions/ |
 
 A --mode create import checks that DuckDB can load its extensions before it creates the table. If it fails after the table was created, the error says table_created: true: run it again with --mode append, or drop the empty table with lhbox table delete.
