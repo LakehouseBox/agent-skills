@@ -454,6 +454,7 @@ Two switches on the definition, both off unless you set them (lhbox agent update
 | not_this_failure | the run was started by a failure of this very sink |
 | changed_since_failure | the sink's query is still the one that failed (nobody changed it meanwhile) |
 | switched_off | the agent's definition, as it is now, still has apply_sink_fixes and names the sink |
+| agent_scoped | the agent reads the whole catalog of the sink, not only some of its namespaces or tables (its preview read only those, the sink's runs read the whole catalog) |
 | not_a_query_fix | the proposal changes the query and nothing else (no schedule, engine, pause, restore) |
 | paused | the sink is not paused, or only by its own failures (the fix resumes it) |
 | query_still_runs, not_proven_broken | the sink's current query failed in the run's preview, and not for a reason another attempt may fix (a timeout at the source, a busy service) nor by running out of the preview's 20 seconds |
