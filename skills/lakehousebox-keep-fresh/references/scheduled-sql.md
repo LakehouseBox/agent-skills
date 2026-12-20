@@ -281,7 +281,7 @@ A header connection keeps the query on its own origin (its https host and port),
 
 - A query that uses only bearer or basic connections has no such limit.
 
-A connection belongs to the catalog, not to the one who stored it. Every member and agent that can write to the catalog can run a scheduled query that sends it to its host. None can read the value back. Give the key the narrowest rights the source offers. A key that only some writers should use goes in a catalog of its own.
+A connection belongs to the catalog, not to the one who stored it. Every member and agent that can write to the catalog can run a scheduled query that sends it to its host. Errors and run records never show the value. In what http_get and http_post answer, a value of 8 characters or more is replaced by <redacted>, and so is a part of one that a source may echo alone, from 8 characters: a basic connection's base64 and password, a header value's token after its scheme. A request carrying a connection's credential may not set Range or If-Range. DuckDB's own readers (read_text, read_blob, read_json) are not masked: a page on the connection's host that echoes the request's headers hands the value to whoever reads it that way. Give the key the narrowest rights the source offers, on a host with no such page. A key that only some writers should use goes in a catalog of its own.
 
 Who stores it is up to you. An agent with the CLI uses --value-env VAR, --value @FILE or @-. A person at a terminal with neither is asked for it, hidden. Or a person stores it on the account page: the catalog's Sinks tab, Connections, paste the key. The agent then only ever needs the connection's name. Never put the value on the command line itself.
 
