@@ -80,7 +80,7 @@ Every agent is told: when it cannot do its task as asked (a table or column the 
 
 - An agent without memory topics: the run ends needs_attention with the error flagged_owner and the agent's words as its message. A scheduled run emails you its final message. The agent's health is needs_owner and its brief's attention lists it as flagged, until a later real run ends otherwise. A test run flags nobody.
 
-- An agent with memory topics: the flag is an item of its memory. The run ends as it went, and the flag stays in its health and its brief until it is resolved (the agent resolves it, or you do by talking to it).
+- An agent with memory topics: the flag is an item of its memory. The run ends as it went, and the flag stays in its health and its brief until it is resolved (the agent resolves it, or you answer it: below).
 
 ### Its budget
 
@@ -351,7 +351,11 @@ A governance or security agent has to read what it reviews: who did what (lhbox.
 
 ## Talking to an agent and approving what it proposes
 
-Between runs, a person supervises the agent from its brief and by talking to it. Its creator and the organisation's admins may do both: on the agent's page, from the CLI signed in as themselves, or from an assistant connected through MCP (agent_brief, talk_to_agent, the MCP page (https://lakehousebox.com/docs/mcp/)).
+Between runs, a person supervises the agent from its brief and by talking about it. Its creator and the organisation's admins may do both.
+
+On the account page you talk to your analyst, and it refers to the agent. There is one conversation, with your analyst; nobody chooses whom to ask. Name an agent with @ (typing @ in the message box offers the agents you may ask), or press Ask about it on the agent's page, which opens a conversation with the agent already named. Your analyst then reads that agent's record (what it does, what its last runs reported, what it flagged, why it is paused) and answers from it and from the data. What it would change is prepared as a card that you apply: a change to the agent's instructions or schedule, a pause, a run, or an answer to something the agent flagged, which closes that item with your decision so the agent reads it at its next run. A change the agent itself proposes waits on its page, on the Overview, with Apply and Discard.
+
+From the CLI signed in as yourself, or from an assistant connected through MCP, you talk to the agent itself (agent_brief, talk_to_agent, the MCP page (https://lakehousebox.com/docs/mcp/)): there your own assistant is the one referring to it.
 
 ```
 lhbox agent brief garden_morning                                  # what needs you first, then its memory and runs; no model
@@ -369,13 +373,20 @@ lhbox agent talk garden_morning "yes"                             # your next me
 
 - Each message uses the organisation's monthly tokens.
 
-An agent that has used a person's own integrations or web keys is talked to on its page only, by people signed in as themselves.
+An agent that has used a person's own integrations or web keys is talked to from the CLI only, by a person signed in as themself; an analyst is not handed its record.
 
 A client that cannot show a proposed change whole (a voice, a watch) sends "decide": false with its message: that message never applies or drops the waiting proposal, which stays for the agent's page.
 
+Closing one flagged or open item yourself, without a conversation:
+
+```
+curl -X POST -H "Authorization: Bearer $KEY" https://api.lakehousebox.com/v1/agents/garden_morning/memory/resolve \
+  -d '{"topic": "lawn", "item": "battery-soil-ch6", "outcome": "replaced this morning"}'
+```
+
 ### Letting other people ask it
 
-Its creator and the admins can let other people of the organisation ask the agent questions, without letting them change it: on its page, under Who else can ask it (on the Overview), choose everyone in the organisation or name the people. A person let in sees an Ask box on the agent's page, and the agent in the Ask picker of Conversations' message box (where a person who only talks to their analyst asks it), or asks from an assistant connected through MCP (talk_to_agent). Even a business user's connection, which may only ask, can do this. A person you name gets one email saying who let them in and linking to the agent's page; choosing everyone in the organisation emails nobody.
+Its creator and the admins can let other people of the organisation ask the agent questions, without letting them change it: on its page, under Who else can ask it (on the Overview), choose everyone in the organisation or name the people. On the account page a person let in names it to their own analyst (@garden_morning), which reads the agent's record and answers from it; with the CLI, or from an assistant connected through MCP (talk_to_agent), they ask the agent itself. Even a business user's connection, which may only ask, can do this. A person you name gets one email saying who let them in and linking to the agent's page; choosing everyone in the organisation emails nobody.
 
 - It only looks. A question starts a run of the agent with its read tools: it may query what the agent reads, and it is told the items the agent flagged and its latest results. It sends no email, writes no rows, notes nothing in its memory, proposes nothing, and nothing of the conversation reaches its next runs.
 
@@ -404,7 +415,7 @@ curl -X POST -H "Authorization: Bearer $ANA" https://api.lakehousebox.com/v1/age
 
 An agent with memory topics can also propose a change from a run, when the run itself shows that its instructions should change: a better method it tested, a rule that proved wrong. It calls propose_change with the new instructions, its reason, and the run_sql statements of that run that support it.
 
-- It is the same proposal. It appears in the brief (attention, and whole in open_proposal, with the run_id that made it) and in the conversation of everyone who manages the agent, and you decide it the same way: Apply or Discard on the agent's page, or by talking. Applying it makes a new version of the agent, which can be restored.
+- It is the same proposal. It appears in the brief (attention, and whole in open_proposal, with the run_id that made it) and in the conversation of everyone who manages the agent, and you decide it the same way: Apply or Discard on the agent's page (its Overview), or by talking from the CLI or your own assistant. Applying it makes a new version of the agent, which can be restored.
 
 - A yes counts once you have been shown it. Nobody asked for a run's proposal, so your first message after it never applies it: the answer says so (acted.not_applied, code not_shown) and ends with a note that a run's proposal is waiting. Your yes after that applies it; a no drops it at any time.
 
