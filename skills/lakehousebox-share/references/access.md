@@ -149,6 +149,22 @@ lhbox catalog revoke sales --principal <id>
 
 A catalog cannot be shared with another organisation. To let someone outside read it, send them the read-only recipe (lhbox connect --readonly --show-secrets). Or have an admin make it public (lhbox catalog publish).
 
+### One namespace or one table
+
+With Enterprise (https://lakehousebox.com/enterprise), an admin can open a part of a catalog instead of all of it. In the catalog's Access, click Grant access and choose the Scope. From a terminal:
+
+```
+lhbox catalog grant sales --principal <id> --level read --namespace people          # one namespace
+lhbox catalog grant sales --principal <id> --level read --table people.payroll      # one table
+lhbox catalog revoke sales --principal <id> --table people.payroll
+```
+
+The storage itself refuses the rest of the catalog, so this holds in the person's own engine too. lhbox duckdb and PyIceberg work as usual, with one difference: name each table in full, because the catalog's listing shows this person nothing.
+
+A person holds a whole catalog, or parts of it, not both. If they already hold the catalog, revoke that first (409 catalog_grant_held). Granting the whole catalog later replaces the parts. The namespace or table has to exist before you grant it.
+
+To give access by the groups of your directory, see Provisioning and groups (https://lakehousebox.com/docs/provisioning/).
+
 ## General access
 
 Every catalog has one setting for the members of its organisation:
@@ -314,6 +330,8 @@ Grants, tokens, invitations, role changes, credential vending, rotations and del
 lhbox audit --since 7d
 lhbox audit --org <org> --action 'token.*' --limit 200
 ```
+
+With Enterprise (https://lakehousebox.com/enterprise) you also get it as a table, to query with SQL: Audit log (https://lakehousebox.com/docs/audit-log/).
 
 ## When it fails
 
