@@ -71,11 +71,11 @@ WHERE ts >= current_date AND geometry && ST_MakeEnvelope(-3.71, 40.41, -3.69, 40
 
 && is the operator that prunes; ST_Intersects alone reads everything. In a space-ordered layout, one vehicle's whole day reads most of the day's row groups. For many such questions, keep a per-vehicle table of your own.
 
+Positions of people are personal data: keep them only as long as you need them. lhbox sink update <sink> --retention-days 30 --retention-column ts deletes older rows once a day (Old rows deleted).
+
 Not done for you (yet):
 
 - a latest-position table kept up to date, or a per-vehicle tracks table;
-
-- deleting old days on a schedule. Run DELETE FROM … WHERE ts < … yourself: positions of people are personal data, so keep them only as long as you need them;
 
 - GTFS-Realtime feeds (protobuf, polled rather than pushed), and the query-string form of phone tracker apps.
 

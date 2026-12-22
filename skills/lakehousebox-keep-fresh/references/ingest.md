@@ -247,11 +247,33 @@ Sink devices (https://lakehousebox.com/docs/ingest/devices/), a page of its own:
 
 LakehouseBox itself can feed a sink: one DuckDB SELECT over http(s) URLs, run on a schedule, its rows committed to the table. It has its own page: Scheduled SQL.
 
+## Old rows deleted
+
+A log or a stream of readings is often worth keeping for a month, not for ever. Give the sink a retention, and once a day every row older than that is deleted:
+
+```
+lhbox sink update app_logs --retention-days 30 --retention-column ts
+```
+
+- It goes by any date, timestamp or timestamptz column. Without --retention-column it goes by __ingest_ts, when each row was received. A row with a null there is kept.
+
+- It covers the whole table, whoever wrote the rows, up to midnight UTC that many days ago.
+
+- A first run over a long history goes in slices, oldest first, over several hours if it has to; retention.last.walk.done_to says how far it is.
+
+- lhbox sink get app_logs answers retention.last: up to which day, when, and rows_deleted, or the error. A run that failed is tried again within the hour or so.
+
+- A sink the platform disabled still has its old rows deleted. An installation without server-side writes refuses the setting (409 retention_unavailable).
+
+- Queries stop seeing the deleted rows at once. The files that held them go as the table's snapshots expire.
+
+- A sink with a key takes none (409 retention_with_key). A table whose rows were deleted takes no new key either (409 table_has_deletes). --no-retention keeps every row again.
+
 ## Routes and commands
 
 ```
 POST   /v1/sinks                  {name, table: "<ns>.<table>", warehouse, roll_seconds?, roll_bytes?, inactivity_seconds?, key?}   write level
-PATCH  /v1/sinks/{id|name}        {device_require?, device_strip?, mapping?, key?}   write level; key null appends again
+PATCH  /v1/sinks/{id|name}        {device_require?, device_strip?, mapping?, key?, retention?}   write level; key null appends again
 POST   /v1/sinks/{id|name}/dedupe write level; a keyed, active sink; 202 {dedupe{requested_at, last}}
 GET    /v1/sinks[?warehouse=]     read level; ?include_deleted=true
 GET    /v1/sinks/{id|name}        read level: state, roll, lag{batches_waiting, bytes_waiting, oldest_waiting_at, seconds_behind},
