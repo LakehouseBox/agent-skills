@@ -99,7 +99,7 @@ SELECT * FROM <catalog>.<namespace>.<table> LIMIT 10;
    --format-version 3 --column id:long:required:identifier --column geom:geometry`), then `INSERT`; a CTAS with a
    geometry column is refused. `lhbox table import … --format-version 3` does it for a GeoParquet.
 8. **Spatial filters**: `geom && <box> AND <exact test>`. DuckDB skips files and row groups for `&&` only.
-9. **MCP `query`** is one read-only statement with 20 s of compute and at most 2,000 rows back: aggregate and filter
+9. **MCP `query`** is one read-only statement with 60 s of compute (20 s on an account not yet kept) and at most 2,000 rows back: aggregate and filter
    in SQL. `busy` or `rate_limited` means wait `retry_after_seconds`, then send it again.
 
 10. **A bug in LakehouseBox itself** (not in your SQL, and the error's `remedy` did not help): `lhbox bug --title "<one

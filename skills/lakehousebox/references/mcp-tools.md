@@ -80,7 +80,7 @@ All of them need the caller's key or token. All but open_public_catalog are boun
 
 - search finds tables by any of its words in their names, their catalog's or namespace's name, column names or column docs, without listing everything. The tables matching the most words come first, each with matched_words; it is typo-tolerant (a word with a dropped, doubled or, in a long word, changed letter), and words such as "the" or "de" are skipped. In a search of several words a table found only through such a near-spelling is left out. catalog and namespace narrow it. A search is at most 32 different words and 512 characters (search_too_long past that).
 
-- Connected catalogs come after the stored ones, with kind: connected: data another system keeps (a bucket, an Azure container, another Iceberg catalog), read where it lives. Each table has its format and file count, no row count or size. describe_table reads its columns from the files, and query reads it as <name>.<schema>.<table>, within the same 20 seconds. Attaching one is the CLI's or the account page's: Connected catalogs (https://lakehousebox.com/docs/connected-catalogs/).
+- Connected catalogs come after the stored ones, with kind: connected: data another system keeps (a bucket, an Azure container, another Iceberg catalog), read where it lives. Each table has its format and file count, no row count or size. describe_table reads its columns from the files, and query reads it as <name>.<schema>.<table>, within the same time limit. Attaching one is the CLI's or the account page's: Connected catalogs (https://lakehousebox.com/docs/connected-catalogs/).
 
 - A catalog or namespace that is not found comes back with did_you_mean. It lists the catalogs, namespaces and tables close to the name (madrid → analytics.air.madrid_hourly).
 
@@ -122,7 +122,7 @@ All of them need the caller's key or token. All but open_public_catalog are boun
 
 - Results are capped: default 200 rows, at most 2,000, about 50,000 characters. truncated says a result was cut, and max_rows_applied gives the cap used.
 
-- Each query has 20 seconds (more when the organisation's query_seconds is higher) in a queue every tenant shares: see Limits.
+- Each query has its organisation's query_seconds (60 s on the managed service; 20 s on an account not yet kept) in a queue every tenant shares: see Limits.
 
 ### get_object
 
@@ -323,7 +323,7 @@ The server also serves three skills, through the Skills over MCP extension (io.m
 
 | skill | what it teaches the agent |
 |---|---|
-| ask-about-your-data | finding the table, asking the person's analyst or running one query, reading the answer right (the row cap, the 20 seconds, how fresh it is, each error) |
+| ask-about-your-data | finding the table, asking the person's analyst or running one query, reading the answer right (the row cap, the time limit, how fresh it is, each error) |
 | make-a-page | a page or dashboard as a panel or as HTML, its next version, deleting one, and who shares it |
 | work-with-your-agents | the organisation's hosted agents: their health, the brief, replying to a flag, approving or turning down a proposal, asking an agent a question |
 
@@ -431,11 +431,11 @@ In a Claude cloud sandbox, every outside host was refused until the person allow
 
 ## Limits: no quota, one shared queue
 
-There is no query quota. A query's CPU time is counted (cpu_ms in its answer) and shown with the month's compute, but no query is refused on it. Every query gets 20 seconds of compute on a query host that every tenant shares, or more when its organisation's query_seconds is higher (a plan or an operator raises it, never past the installation's ceiling; a self-hosted installation gives 120 s by default). Write filtered, aggregated SQL the first time. All these limits are enforced:
+There is no query quota. A query's CPU time is counted (cpu_ms in its answer) and shown with the month's compute, but no query is refused on it. Every query gets 60 seconds of compute (20 s on an account not yet kept) on a query host that every tenant shares, or what its organisation's query_seconds says (an operator sets it, never past the installation's ceiling; a self-hosted installation gives 120 s by default). Write filtered, aggregated SQL the first time. All these limits are enforced:
 
 | limit | value | past it |
 |---|---|---|
-| query_seconds | 20 s per query by default; an organisation's own limit, at most the installation's ceiling (lhbox usage and GET /v1/usage show yours) | 408 query_timeout (with query_seconds, the run it had); the remedy points at lhbox duckdb |
+| query_seconds | 60 s per query by default (20 s on an account not yet kept); an organisation's own limit, at most the installation's ceiling (lhbox usage and GET /v1/usage show yours) | 408 query_timeout (with query_seconds, the run it had); the remedy points at lhbox duckdb |
 | long_queries_per_org | 2 of an organisation's queries run past 20 s at once | the next one runs with 20 s; its 408 query_timeout names this limit |
 | query_max_rows | 2,000 rows (default 200), about 50,000 characters | the answer is cut: truncated, truncated_by; a larger max_rows is reduced and the answer says so (max_rows_applied, max_rows_requested) |
 | queries_per_org | 4 of an organisation's queries run at once | the rest wait their turn (at most 8 waiting, at most 20 s), then 429 busy |
