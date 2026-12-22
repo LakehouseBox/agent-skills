@@ -335,7 +335,7 @@ One exception: an agent that uses, or ever used, your integrations or web keys. 
 
 ## An agent that reviews the organisation (oversight)
 
-A governance or security agent has to read what it reviews: who did what (lhbox.access.audit) and what the other agents did (lhbox.agents.runs, steps, talks and the rest). Those are in the organisation's system catalog, which only admins read. An admin can give one job agent read on that whole catalog: on the agent's page, Setup › Oversight › Give read on the system catalog, lhbox agent oversight <name> on --yes, or PUT /v1/agents/<name>/oversight with {"confirm": "all_catalogs"}. Remove it the same way (lhbox agent oversight <name> off, or DELETE); its next query there is refused.
+A governance or security agent has to read what it reviews: who did what (lhbox.access.audit) and what the other agents did (lhbox.agents.runs, steps, talks and the rest). Those are in the organisation's system catalog, which only admins read. An admin can give one job agent read on that whole catalog: on the agent's page, Oversight › Make this agent a reviewer, lhbox agent oversight <name> on --yes, or PUT /v1/agents/<name>/oversight with {"confirm": "all_catalogs"}. Remove it the same way (lhbox agent oversight <name> off, or DELETE); its next query there is refused.
 
 - Only an admin, signed in as themselves, gives or removes it. A token can't, whatever its role, and neither can the agent itself.
 
