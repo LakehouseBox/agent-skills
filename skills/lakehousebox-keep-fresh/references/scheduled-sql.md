@@ -197,7 +197,7 @@ FROM embalses."now".reservoir_status s JOIN embalses.ref.reservoirs r USING (res
 GROUP BY r.basin_id
 ```
 
-- It runs where your other server-side queries run, with the sink's catalog attached read-only, as the person who created the sink (or last set its query): the runs stop, and the sink pauses (owner_lost_write), when that person no longer holds write on the catalog. Someone who writes the catalog takes a query over by setting it, the same text included (lhbox sink update <sink> --sql …), and resuming the sink. A preview (lhbox sink preview) runs it the same way, with the 20 seconds of a server-side query, and writes nothing; it needs scheduled SQL enabled for the organisation. Creating the sink and changing its query check it with a run's time instead, so a query that takes longer than 20 seconds but fits a run can become a sink. That check counts toward the organisation's compute like a run, and is refused once the month's compute is used.
+- It runs where your other server-side queries run, with the sink's catalog attached read-only, as the person who created the sink (or last set its query): the runs stop, and the sink pauses (owner_lost_write), when that person no longer holds write on the catalog. Someone who writes the catalog takes a query over by setting it, the same text included (lhbox sink update <sink> --sql …), and resuming the sink. A preview (lhbox sink preview) runs it the same way, with 20 seconds to finish, and writes nothing; it needs scheduled SQL enabled for the organisation. Creating the sink and changing its query check it with a run's time instead, so a query that takes longer than 20 seconds but fits a run can become a sink. That check counts toward the organisation's compute like a run, and is refused once the month's compute is used.
 
 - Its own catalog only. A query naming another catalog's table is refused at preview, create and change with 400 catalog_not_this_sinks, even when you can read that catalog. To combine two catalogs, copy what you need into this one first.
 
@@ -291,7 +291,7 @@ The value is write-only. No route, command or page shows it again, and it is sto
 
 When the source refuses. A source that answers 401 fails the run with auth_failed, naming the connection. It is not retried: replace the value. A 401 where no connection applies is auth_required. A 403 is retried like any source error and names the connection: it is as often a rate limit or a challenge as a bad key.
 
-Keys in the query string (?api_key=…) and OAuth client credentials are not supported yet.
+OAuth client credentials are not supported yet.
 
 ## The table
 
@@ -372,9 +372,9 @@ lhbox sink create --catalog transit --name gtfs_trips --table gtfs.trips --creat
 
 - A table that already holds rows needs --replace-existing ("replace_existing": true): the first run replaces them. Without it the create is refused (409 replace_needs_confirmation) and says how many rows the table holds.
 
-- The table is format version 2 (--format-version 2 with --create-table; 409 replace_unsupported otherwise), not partitioned, with no key (400 mode_conflict). A sink whose table later becomes format version 3 pauses (table_unsupported). New tables are format version 3 unless asked (a DuckDB CREATE TABLE … AS, table import, table create without --format-version), and a table never changes its format version. So to replace an existing format-version 3 table under the same name, drop it and let the sink create it: lhbox table delete <ns>.<table> --catalog <name> --yes, then lhbox sink create … --mode replace --create-table --format-version 2. The first run writes every row, as each replace does; only the table's history is lost. The refusal says the same in its remedy and names required_format_version: 2. A table with a geometry column cannot be format version 2: append to it.
+- The table is format version 2 (--format-version 2 with --create-table; 409 replace_unsupported otherwise), not partitioned, with no key (400 mode_conflict). A sink whose table later becomes format version 3 pauses (table_unsupported). table import and table create make format version 3 tables in a catalog created since 2026-11-15 unless you pass --format-version, and a table never changes its format version. So to replace an existing format-version 3 table under the same name, drop it and let the sink create it: lhbox table delete <ns>.<table> --catalog <name> --yes, then lhbox sink create … --mode replace --create-table --format-version 2. The first run writes every row, as each replace does; only the table's history is lost. The refusal says the same in its remedy and names required_format_version: 2. A table with a geometry column cannot be format version 2: append to it.
 
-- A replace sink is alone on its table: no other sink can feed it (409 sink_exists), and it cannot join a table that already has one. Appending sinks can share a table (up to 8): one scheduled query per source, each failing on its own.
+- A replace sink is alone on its table: no other sink can feed it (409 sink_exists), and it cannot join a table that already has one. Appending sinks can share a table (up to 16): one scheduled query per source, each failing on its own.
 
 - The mode is fixed when the sink is created (409 mode_fixed): to change it, delete the sink and create it again. The table and its rows stay.
 

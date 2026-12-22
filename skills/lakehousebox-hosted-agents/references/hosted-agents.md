@@ -3,9 +3,9 @@ This is a copy of https://lakehousebox.com/docs/hosted-agents/index.md taken whe
 
 # Hosted agents: a prompt LakehouseBox runs next to your data
 
-On for every organisation: as many agents as you need and 30 million tokens a month on the models we provide, free, and two integrations to act in the tools you use (the limits below). An organisation an agent made without an account gets them once a person claims it.
+On for every organisation: as many agents as you need and 30 million tokens a month on the models we provide (how they are counted: a Claude Opus token counts two), free, and two integrations to act in the tools you use (the limits below). An organisation an agent made without an account gets them once a person claims it.
 
-A hosted agent is a prompt that LakehouseBox runs for you: on demand, on a schedule, or when a table it watches gets new data. It reads the catalogs you choose with SQL and keeps a few values between runs. It can append rows to tables you name, read web hosts you name, email you and the members who subscribe, and use tools of MCP servers you connect. The model runs in the EU: at Scaleway in Paris or, optionally, on Google Cloud (Models). Your agent brings no compute and holds no key.
+A hosted agent is a prompt that LakehouseBox runs for you: on demand, on a schedule, or when a table it watches gets new data. It reads the catalogs you choose with SQL and keeps a few values between runs. It can append rows to tables you name, read web hosts you name, email you and the members who subscribe, and use tools of MCP servers you connect. The model runs in the EU: at Scaleway in Paris or on Google Cloud (Models). Your agent brings no compute and holds no key.
 
 Each agent acts through an identity of its own. It reads exactly the catalogs its definition names and nothing else, whoever created it. Only its creator or an admin of the organisation changes those catalogs, with lhbox agent update or with a catalog grant to the agent's identity. Anyone else who holds write on a catalog gets 403 not_agent_manager, because what the agent reads reaches a model that can use its creator's integrations.
 
@@ -20,7 +20,7 @@ An agent can do more than send a summary. It can make a call, write it down, che
 | Keep data healthy | checks that feeds still arrive and agree with their source, and proposes a fix | run_sql checks, note and resolve, flag_owner |  |
 | Report | summarises what changed, by email or on a page it keeps up to date | notify_owner, publish_artifact | a scheduled summary (https://lakehousebox.com/docs/scheduled-agents/) |
 
-Templates. "+ New agent" on the account page starts from one of these: Report, Watch, Predict, Data quality, Intake (it files what arrives into fixed tables) or Custom. Each sets a starting instruction, a schedule, memory topics and email, and says what access it asks for; you change all of it before you save. The template stays on the agent as a label (template in the API, on every version, run and conversation turn), so your admins can see spending and health by type. It gives the agent nothing: what it may touch is its definition. Report and Watch observe and tell, so an agent of either adds rows to no table (400 template_does_not_write); Predict, Data quality and Intake write their own tables. From the CLI, lhbox agent create <name> --template watch … (report, watch, predict, data_quality, intake or custom, the default) sets the label; it fills in nothing.
+Templates. "+ Create agent" on the account page starts from one of these: Report, Watch, Predict, Data quality, Intake (it files what arrives into fixed tables) or Custom. Each sets a starting instruction, a schedule, memory topics and email, and says what access it asks for; you change all of it before you save. The template stays on the agent as a label (template in the API, on every version, run and conversation turn), so your admins can see spending and health by type. It gives the agent nothing: what it may touch is its definition. Report and Watch observe and tell, so an agent of either adds rows to no table (400 template_does_not_write); Predict, Data quality and Intake write their own tables. From the CLI, lhbox agent create <name> --template watch … (report, watch, predict, data_quality, intake or custom, the default) sets the label; it fills in nothing.
 
 Who does what: your assistant builds the setup, Scheduled SQL (https://lakehousebox.com/docs/scheduled-sql/) fetches and transforms the data, the hosted agent runs and decides, and a person approves what it proposes (Talking to an agent).
 
@@ -46,7 +46,7 @@ lhbox agent run garden_morning --wait             # a real run
 lhbox agent show garden_morning                   # its definition, schedule, memory and last run
 ```
 
-The account page does the same: Agents, "+ New agent".
+The account page does the same: Agents, "+ Create agent".
 
 lhbox agent update <name> changes any part of an agent. Only what you pass changes, and every change is a new version. --pause and --resume stop and restart its schedule. lhbox agent delete <name> --yes removes it; its runs stay readable.
 
@@ -84,11 +84,11 @@ Every agent is told: when it cannot do its task as asked (a table or column the 
 
 ### Its budget
 
-A run may make 30 tool calls unless its definition says otherwise: --max-tool-calls N on lhbox agent create or update (max_tool_calls in the API), from 5 up to your organisation's limit (100); null sets it back to the default. Every tool answer tells the agent what is left (_budget: tool calls, model requests, seconds and tokens), and the last calls (3, or 2 for a budget under 15) are kept for wrapping up: once the others are spent, only remember, note, resolve, flag_owner and notify_owner run, and the last model request offers no tool, so the agent saves its memory, emails if its task asks, and gives its final message. A call past the budget is not run and the agent is told why. A run that needed more than its budget ends limit_exceeded, keeps what it remembered and noted, and its brief (lhbox agent brief, GET /v1/agents/{agent}/brief) says where it stopped: stopped_at gives the step (the tool it was refused, or the last it called), the tool calls it had made and whether it wrapped up, and the run's own tool calls are listed with it (calls: each one's tool, what it was about, its outcome and the run's tokens by then). Raise --max-tool-calls for that agent, or split its job.
+A run may make 30 tool calls unless its definition says otherwise: --max-tool-calls N on lhbox agent create or update (max_tool_calls in the API), from 5 up to your organisation's limit (100); null sets it back to the default. Every tool answer tells the agent what is left (_budget: tool calls, model requests, seconds and tokens), and the last calls (3, or 2 for a budget under 15) are kept for wrapping up: once the others are spent, only the tools that save, flag, propose or email run (remember, note, resolve, flag_owner, notify_owner and the like), and the last model request offers no tool, so the agent saves its memory, emails if its task asks, and gives its final message. A call past the budget is not run and the agent is told why. A run that needed more than its budget ends limit_exceeded, keeps what it remembered and noted, and its brief (lhbox agent brief, GET /v1/agents/{agent}/brief) says where it stopped: stopped_at gives the step (the tool it was refused, or the last it called), the tool calls it had made and whether it wrapped up, and the run's own tool calls are listed with it (calls: each one's tool, what it was about, its outcome and the run's tokens by then). Raise --max-tool-calls for that agent, or split its job.
 
 A run that runs out of time ends timeout and keeps the same record: what it remembered and noted before the clock stopped it, its tool calls (calls, a call cut in the middle reads no_answer), and stopped_at with limit: seconds, the step (the tool it was in the middle of, step_running: true, or the last one it called) and the tool calls that had answered by then. Rows it had already written stay written, so read the record before running it again.
 
-A run also has tokens to spend (350,000 per run, in default-model tokens: run limit in lhbox agent show, run_tokens in the API). Every model request sends the whole conversation again, so a long tool answer (a web page, many rows) costs again on every later request. When what is left would not pay for about three more requests like the last one, only the wrap-up tools run; when it would not pay for two, the next request is the final message. The run then ends limit_exceeded with limit: tokens and wrapped_up: true. Every call in a run's record (lhbox agent runs <name> --detail) carries tokens_so_far: the step where it jumps is the one that filled the budget.
+A run also has tokens to spend (350,000 per run, whichever model it uses; the model decides what they take from the month's allowance: run limit in lhbox agent show, run_tokens in the API). Every model request sends the whole conversation again, so a long tool answer (a web page, many rows) costs again on every later request. When what is left would not pay for about three more requests like the last one, only the wrap-up tools run; when it would not pay for two, the next request is the final message. The run then ends limit_exceeded with limit: tokens and wrapped_up: true. Every call in a run's record (lhbox agent runs <name> --detail) carries tokens_so_far: the step where it jumps is the one that filled the budget.
 
 ### Writing a prompt that fits a run
 
@@ -206,7 +206,7 @@ lhbox agent eval "<prompt>" --models a,b,c --catalog <catalog> runs the same pro
 
 ### What your organisation's admins decide
 
-An admin of the organisation sets three things for all its agents: on the account page (Settings › Agents), with lhbox org agent-settings, or as code with the OpenTofu and Terraform provider's lakehousebox_org_agent_settings (GET and PATCH /v1/orgs/{org_id}/agent-settings). A key with the admin role can change them too, so the settings can live in your infrastructure code:
+An admin of the organisation sets these for all its agents: on the account page (Settings › Agents), with lhbox org agent-settings, or as code with the OpenTofu and Terraform provider's lakehousebox_org_agent_settings (GET and PATCH /v1/orgs/{org_id}/agent-settings). A key with the admin role can change them too, so the settings can live in your infrastructure code:
 
 - Which models agents may use. A model switched off cannot be chosen for a new agent or moved onto (400 model_not_allowed). An agent already on it keeps it, and its runs use the organisation's default until it is switched on again; the agent's page says so (model_runs_on).
 
@@ -517,7 +517,7 @@ Do not give your personal API key to an agent: it counts as you.
 |---|---|
 | agents | 500,000 |
 | integrations (MCP servers) | 2 |
-| tokens (input and output, of the default model) per month | 30,000,000 |
+| tokens per month, input and output, counted as DeepSeek V4 Flash tokens | 30,000,000 |
 | runs per day (UTC) | 100,000 |
 | test runs per agent per day | 10 |
 | one run | 350,000 tokens, 400 s, 15 model requests, 30 tool calls (up to 100 with --max-tool-calls), 6 images (3 MB) |

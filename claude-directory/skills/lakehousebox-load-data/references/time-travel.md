@@ -39,7 +39,7 @@ Things to know about the window:
 
 Plan limits. lhbox usage --full lists snapshot_retention_days (7) and max_snapshots_per_table (20). They are the default policy above. Maintenance applies them by expiring snapshots; nothing is ever refused because of them.
 
-Unreferenced files. Maintenance also deletes files that no snapshot in the table's metadata references (left over from failed or abandoned writes). It only deletes such a file once it is older than 72 hours, so a writer still in the middle of a commit is not affected. A file that a kept snapshot needs is never deleted, however old it is.
+Unreferenced files. Maintenance also deletes files that no snapshot in the table's metadata references (left over from failed or abandoned writes). It only deletes such a file once it is more than 24 hours old, so a write that commits within a day is not affected. A file that a kept snapshot needs is never deleted, however old it is.
 
 ## See a table's snapshots
 
@@ -49,7 +49,7 @@ Unreferenced files. Maintenance also deletes files that no snapshot in the table
 
 - MCP: the describe_table tool returns the last 10 snapshots by default (up to 50) as recent_snapshots.
 
-- Account page: pick a table in the explorer and press Snapshots. It lists up to 50, newest first, with snapshot id, sequence number and commit time.
+- Account page: open a table and its History tab: when each change was made, what it was, and the rows added and removed. It does not show snapshot ids; take those from the API, MCP or DuckDB.
 
 - DuckDB: SELECT * FROM iceberg_snapshots('analytics.events.clicks');
 
@@ -98,7 +98,7 @@ SELECT count(*) FROM analytics.events.clicks AT (VERSION => <snapshot id>);
 
 - The timestamp is UTC. The table is read as of the newest snapshot committed at or before it.
 
-- A time before the oldest snapshot the catalog still keeps answers sql_error: "Could not find snapshot at or before timestamp". describe_table (MCP) and lhbox table get list the snapshots a table has, with their commit times.
+- A time before the oldest snapshot the catalog still keeps answers sql_error: "Could not find snapshot at or before timestamp". describe_table (MCP) lists the snapshots a table has, with their commit times.
 
 - The answer's snapshots field names each table's current snapshot, not the older one an AT clause read.
 

@@ -46,7 +46,9 @@ The import prints one summary line for a person. It prints JSON when its output 
 |---|---|
 | Parquet: .parquet, .parq, .pq | DuckDB read_parquet, columns matched by name across files |
 | CSV: .csv, .tsv, also compressed as .gz, .zst, .bz2 | DuckDB read_csv, columns matched by name across files |
-| Anything else | --format csv or --format parquet says what it is |
+| CSV or Parquet under another extension | --format csv or --format parquet says which |
+| JSON | with DuckDB, or the account page's Import dialog |
+| Excel: .xlsx | save each sheet as CSV first |
 
 - One format per import. A list that mixes CSV and Parquet stops with mixed_formats. Import each format as its own run, and use --mode append for the second one.
 
@@ -199,13 +201,13 @@ The person: opens a catalog, goes to Tables and chooses Import files. The dialog
 
 - Preview: the columns, their DuckDB and Iceberg types, and the first rows. For CSV and JSON, Ignore errors drops rows that fail to parse.
 
-- Destination: namespace, table name, Iceberg format version, and Order rows by. If the table exists, the dialog offers to append.
+- Destination: namespace and table name. Advanced holds the Iceberg format version and Order rows by. If the table exists, the dialog offers to append.
 
 Import into … writes the table from the tab, with the catalog credential, as one commit. Keep the tab open until it finishes.
 
 The files travel from the disk through the browser, so a large import is bound by the upload speed. The browser engine is single-threaded with a 4 GB address space. Large sets of files are better imported with the CLI.
 
-Under Other ways to run this import, the dialog gives the same import three ways: as an lhbox table import command, as DuckDB statements, and as a prompt for an agent, with no credential in it.
+Under Or ask your agent, the dialog gives the same import as an lhbox table import command and as DuckDB statements (The same import in DuckDB), with no credential in it.
 
 ## Other formats and your own SQL
 

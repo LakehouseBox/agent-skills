@@ -29,7 +29,7 @@ So a reader wants files that are sorted and large, with column statistics in the
 
 ## What LakehouseBox sets by default
 
-Every table created through LakehouseBox's own paths carries the Iceberg table property write.target-file-size-bytes = 134217728 (128 MiB) from its first commit. Those paths are POST /v1/tables, lhbox table create, lhbox table import, the account page's Import dialog and the MCP create_table tool. Your own value wins: set it in the create request (properties) or later (PATCH /v1/table, lhbox table set-properties).
+Every table created through LakehouseBox's own paths carries the Iceberg table property write.target-file-size-bytes = 134217728 (128 MiB) from its first commit. Those paths are POST /v1/tables, lhbox table create, lhbox table import and the account page's Import dialog. Your own value wins: set it in the create request (properties) or later (PATCH /v1/table, lhbox table set-properties).
 
 DuckDB 1.5.5's Iceberg writer honours it. On the same 60 million rows (§5d, layout table):
 

@@ -25,11 +25,13 @@ Everything belongs to an organisation. An organisation holds catalogs, a catalog
 
 People log in on the account page with email and password, or with Google. Each holds one of two roles, admin or member. The person who creates the organisation is its first admin.
 
-A person can add two protections to their own login, both under Settings on the account page. A passkey signs you in with the device's fingerprint, face or PIN, with no address and no password (up to 20 per account). Two-factor authentication asks for a 6-digit code from an authenticator app after the password; setting it up gives eight single-use backup codes, shown once. A passkey also answers that second step. Neither changes what a key or a token may do.
+A person can add two protections to their own login, both in the account menu under Account › Security. A passkey signs you in with the device's fingerprint, face or PIN, with no address and no password (up to 20 per account). Two-factor authentication asks for a 6-digit code from an authenticator app after the password; setting it up gives eight single-use backup codes, shown once. A passkey also answers that second step. Neither changes what a key or a token may do.
 
 Tokens are the organisation's machine identities: an agent, a script, a scheduled job. A token has its own API key, an organisation role (member by default) and its own catalog grants. A token never holds more than the person or token that created it. Its role and grants are capped by the creator's, at creation and at every edit.
 
 ## Organisation roles
+
+The member column is a builder. A business user is a member who works only through their analyst: they cannot create catalogs, tokens or agents (below).
 
 | capability | admin | member |
 |---|---|---|
@@ -59,7 +61,7 @@ A member is one of two kinds of user, set apart from what data they may read:
 
 - A builder has all of that, and an analyst too.
 
-An invitation makes a business user unless it says builder (--seat builder, or Builder on the Members page). An admin is always a builder. Every member who joined before 2026-11-26 is a builder. An admin changes a member's kind on the Members page or with lhbox org role --principal <id> --seat business|builder.
+An invitation makes a business user unless it says builder (--seat builder, or Builder on the Members page). Someone who joins through your verified email domain is a builder. An admin is always a builder. Every member who joined before 2026-11-26 is a builder. An admin changes a member's kind on the Members page or with lhbox org role --principal <id> --seat business|builder.
 
 ```
 lhbox org list                                    # your organisations: name, id, your role
@@ -77,7 +79,7 @@ Joining an organisation (https://lakehousebox.com/docs/access/organisation/), a 
 
 ## What members may do
 
-An admin decides these for the whole organisation. They are on the account page under Settings › General › Member permissions, or in lhbox org policy. Everyone in the organisation can read them. Only an admin who is a person changes them; a token cannot, whatever its role.
+An admin decides these for the whole organisation. They are on the account page under Settings › Security › Member permissions, or in lhbox org policy. Everyone in the organisation can read them. Only an admin who is a person changes them; a token cannot, whatever its role.
 
 The API checks each one whenever the thing is made, whatever made the request: the account page, the CLI, an MCP client or a script.
 
@@ -88,6 +90,8 @@ The API checks each one whenever the thing is made, whatever made the request: t
 | hosted_agents | members or admins: who may create hosted agents (https://lakehousebox.com/docs/hosted-agents/) | members |
 | chat_whatsapp, chat_telegram | members, admins or nobody: who may continue a conversation with their analyst (https://lakehousebox.com/docs/your-analyst/) in WhatsApp or Telegram. A chat already connected follows the setting at its next message | members |
 | analyst_web_search | nobody, admins or members: whose analyst (https://lakehousebox.com/docs/your-analyst/) may look up dates, places and events on the web to know where to look in their data. It asks before it searches, labels what came from the web with its link, and each search counts against the person's budget. The search words go to Brave Search, in the US; the analyst writes them from public facts only, and your tables never go. Every search is in the audit log as analyst.web_search. analyst_web_domains (a list of sites, lhbox org policy --analyst-web-domains wikipedia.org,aemet.es) limits it to those sites | members |
+| create_connections | members or admins: who may create connections to other systems (a bucket's key, a public bucket). A connection is private to its creator until they share it | members |
+| session_lifetime | how long members stay signed in on the account page: 30d (until 30 days without use), 7d or 12h after signing in. API keys are not affected | 30d |
 | new_catalogs | not a permission but a default: the general access a new catalog starts with, restricted or organisation | restricted |
 
 A token counts as what its organisation role says: a member token is a member here.

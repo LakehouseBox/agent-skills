@@ -250,7 +250,7 @@ lhbox duckdb --catalog commons/pubdata
 | 409 quota_exceeded naming public_storage_bytes | the publish would take the public tier over its limit | free space, or ask for the 50 GB allowance |
 | 403 org_policy_forbids | the organisation keeps publishing to admins, or to nobody | ask an admin (what members may do (https://lakehousebox.com/docs/access/#what-members-may-do)) |
 | 404 public_catalog_not_found | the catalog is private, or does not exist | check the <handle>/<catalog> name with its owner |
-| 403 on a file in the published folder | it is not a data file (a photo, a PDF, an archive) | read it with your own credentials |
+| 403 on a file in the published folder | it is not a data file or a photo (a PDF, a spreadsheet, an archive) | read it with your own credentials |
 | "no version-hint could be found" | DuckDB signed with an AWS_ACCESS_KEY_ID from the environment | keep KEY_ID '' and SECRET '' in the secret |
 
 ## Not yet

@@ -38,8 +38,6 @@ Several sinks can feed one table when every one of them appends rows as they com
 
 - Geography is refused. A geography column, or a geometry column with a CRS of its own, answers 409 unsupported_column_type. A sink writes longitude/latitude geometries ("Positions and shapes" below).
 
-- Creating a sink costs no IAM write and no commit. The answer says iam_writes: []. The store's identity count does not move (every other create route on the platform costs identity writes).
-
 - Describe the table. When the table or some of its columns have no description, the answer says so in docs_hint, with the command that adds them (lhbox table document). Other people's agents will read this table, and an undescribed one leaves them guessing what a row is.
 
 ## The send key
@@ -282,9 +280,6 @@ GET    /v1/sinks/{id|name}        read level: state, roll, lag{batches_waiting, 
                                   sql.last_run{run_id, trigger, state, at, error} (a scheduled SQL sink)
 DELETE /v1/sinks/{id|name}        write level; 202 {pending_batches_discarded}; the table is untouched
 POST   /v1/sinks/{id}             the send key only (above)
-GET    /internal/sinks            the roller's view (bootstrap secret; never served publicly)
-POST   /internal/sinks/{id}/roll  the roller's report
-POST   /internal/sinks/{id}/table-change  the roller's first-roll change to the table, for object history
 ```
 
 The sink commands are create, update, dedupe, list, get, delete and send, and for a device route device-token, mapping and test. Every flag is in the CLI reference. A send takes its key from --send-key-file FILE, --send-key K or LHBOX_SEND_KEY, and its batch id from --batch-id ID.
@@ -318,25 +313,6 @@ Status: enabled on the service.
 | the storage figure reads the store's own per-bucket figure, every few minutes | the listing meters before that date skipped _sink/ | 2026-09-26 |
 | a fleet day of 1,000 buses (1.44 M fixes) | the last ten minutes read 0.04 MB of today's files, where a day compacted in spatial order would have read 2.51 MB. An area query on a past day read 2.74 MB after its compaction instead of 19.4 MB | 2026-10-05 |
 | twelve batches of 2,000 scattered positions over two days, on a throwaway store | rolled as one snapshot in 0.7 s. After compaction, four lookups of about 2 km read 0.81 MB instead of 1.97 MB, with the same answers | 2026-10-05 |
-
-### Measured (2026-09-21, the local stack, the control plane of PR 1 + the roller of PR 2)
-
-| step | result |
-|---|---|
-| POST /v1/sinks on garden.events (x long required, who string, v double) | 201, state active, iam_writes: [] |
-| three batches of four elements ({x}, {x, v}, {x: "bad"}, a bare string) | 202 accepted 3 rejected 1 each; lag 3 batches / 150 bytes |
-| the same batch id again | 200 duplicate |
-| the API key on the send route; the send key on /v1/warehouses | 403 send_only both |
-| the roll (trigger time, 60 s) | batches 3, rows 6, rejected_rows 3, seconds 0.062, one snapshot |
-| GET /v1/table afterwards | rows 6, snapshots 1, data_files 1, columns x, who, v, __ingest_ts, the two retention properties set |
-| the ledger | e2e-1/2/3 committed with the snapshot id |
-| ingest_bytes | 150 / 3 batches / 9 accepted / 3 rejected |
-
-The run taught two facts, both in the code now:
-
-- PyIceberg's S3 filesystem uploads every file in parts, and the store refuses UploadPart to the tenant's static identity under the bucket-policy data grant. So the roll's data file goes through one signed PUT. The table's own metadata files go through vended credentials, exactly as every engine's do.
-
-- The intake's boto3 client sends a signed payload (request_checksum_calculation="when_required"). The store refuses the streaming-unsigned-trailer shape under that grant.
 
 ---
 HTML version: https://lakehousebox.com/docs/ingest/ · every page: https://lakehousebox.com/llms.txt · everything in one file: https://lakehousebox.com/llms-full.txt

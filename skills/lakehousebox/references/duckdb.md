@@ -153,7 +153,7 @@ Put the whole file list in one statement: 40 files in one statement took 2.4 s, 
 
 - DuckDB's own CREATE TABLE makes a format-version 2 table unless the statement asks for 3, whatever the catalog's default_format_version: DuckDB names the version in every create it sends and does not read a default from the catalog. Ask for 3 in the statement: CREATE TABLE acme_corp.demo.places (id INT, geom GEOMETRY) WITH ('format-version' = '3'), or CREATE TABLE acme_corp.demo.places WITH ('format-version' = '3') AS SELECT …. Both made version 3 tables that INSERT then filled, a geometry column included (DuckDB 1.5.6, 2026-11-15). Every column of a CREATE TABLE … AS is optional, with no identifier fields and no partitioning. For any of those, create the table first (lhbox table create, below) and INSERT into it.
 
-- Settings a table needs before its first row. A table DuckDB created has neither the 128 MiB file size nor ZSTD. DuckDB writes SNAPPY by default: a 5,210-polygon table took 722 MB as SNAPPY and 461 MB as ZSTD (DuckDB 1.5.6, 2026-10-02). Set them with CALL set_iceberg_table_properties('acme_corp.demo.cities', {'write.parquet.compression-codec': 'zstd'}). For the file size, ALTER TABLE … SET (…) stores write.target-file-size-bytes under its own name. An INSERT in the same session then writes ZSTD; no new ATTACH is needed (DuckDB 1.5.6 and 2.0.1, 2026-12-03). Performance (https://lakehousebox.com/docs/performance/) has the full loading recipe.
+- Settings a table needs before its first row. A table DuckDB created has neither the 128 MiB file size nor ZSTD. DuckDB writes SNAPPY by default: a 5,210-polygon table took 722 MB as SNAPPY and 461 MB as ZSTD (DuckDB 1.5.6, 2026-10-02). Set them with CALL set_iceberg_table_properties('acme_corp.demo.cities', {'write.parquet.compression-codec': 'zstd'}). Set the file size in the same call ('write.target-file-size-bytes': '134217728'), not with ALTER TABLE … SET. An INSERT in the same session then writes ZSTD; no new ATTACH is needed (DuckDB 1.5.6 and 2.0.1, 2026-12-03). Performance (https://lakehousebox.com/docs/performance/) has the full loading recipe.
 
 - CREATE OR REPLACE TABLE is refused. To rebuild a table's rows, BEGIN; DELETE FROM t; INSERT INTO t SELECT …; COMMIT; is one commit: readers see the old rows until it lands, and a run that fails or is killed before COMMIT leaves them (measured on DuckDB 2.0.0 and 1.5.6, 2026-11-15). A change of columns needs no DROP: change the table in place (below). Swapping in a table built aside by name is not atomic: DuckDB 2.0 refuses DROP and ALTER TABLE … RENAME in one transaction.
 
@@ -209,7 +209,7 @@ INSERT INTO acme_corp.demo.places SELECT id, name, ST_Point(lon, lat) FROM read_
 SELECT id, ST_AsText(geom) FROM acme_corp.demo.places LIMIT 3;   -- POINT (…)
 ```
 
-A geometry column needs an Iceberg format-version 3 table. DuckDB's own CREATE TABLE … AS SELECT ST_Point(…) cannot make one: DuckDB creates a version-2 table whatever the catalog's default_format_version. DuckDB 1.5.6 sends it and the catalog answers 400 ("geometry … is not supported until v3"); 2.0.1 refuses it itself ("Column 'geom' of type GEOMETRY requires Iceberg format-version 3"). This is a known limitation, and the two-step path above is the way:
+A geometry column needs an Iceberg format-version 3 table. A plain CREATE TABLE … AS SELECT ST_Point(…) does not make one: unless the statement asks for version 3, DuckDB creates a version-2 table whatever the catalog's default_format_version. DuckDB 1.5.6 sends it and the catalog answers 400 ("geometry … is not supported until v3"); 2.0.1 refuses it itself ("Column 'geom' of type GEOMETRY requires Iceberg format-version 3"). This is a known limitation, and the two-step path above is the way:
 
 - lhbox table create --format-version 3 --column geom:geometry (geometry(EPSG:xxxx) for a CRS);
 
@@ -279,7 +279,7 @@ As measured with DuckDB 1.5.6 (2026-10-03) unless dated otherwise:
 
 - No geography: no type to write; a table with a geography column cannot be opened on 1.5.6, and on 2.0.1 its geography column cannot be read (above).
 
-- CREATE TABLE … AS makes version-2 tables only, so a geometry CTAS fails (a 400 on 1.5.6, refused by DuckDB on 2.0.1). Create the table first.
+- CREATE TABLE … AS makes a version-2 table unless it asks for 3, so a plain geometry CTAS fails (a 400 on 1.5.6, refused by DuckDB on 2.0.1). Add WITH ('format-version' = '3'), or create the table first.
 
 - CREATE OR REPLACE TABLE is refused on an attached catalog.
 

@@ -315,7 +315,7 @@ Name every catalog the page's SQL reads. You can only name catalogs you read as 
 | the CLI | lhbox artifact publish PAGE --title TEXT --catalog CATALOG: one HTML file, or a folder |
 | the API | POST /v1/artifacts with {"title", "catalogs", "html"} publishes in one call; panel in place of html publishes a panel |
 | an MCP host | the publish_artifact tool, with read_artifact, list_artifacts and edit_artifact |
-| a hosted agent | the same four tools, when its definition has artifacts |
+| a hosted agent | the same tools and a few more, when its definition has artifacts (below) |
 
 A page of several files is a folder: page/ holds index.html and the other page files, assets/ holds images, fonts and other binary files, and the page refers to an asset as ../assets/<name>. lhbox artifact pull writes that folder and lhbox artifact publish <folder> publishes it back as the next version. A folder published as a new artifact gets an artifact.json too, with the artifact's id and catalogs, so publishing the same folder again makes its next version, not a second artifact.
 
@@ -428,9 +428,9 @@ lhbox artifact restore Ab12Cd34
 
 ## Making a page public
 
-A public page is opened by anyone on the internet, with no account, at its public link. Around the page we show its title, who published it and Report, and Follow where its owner lets visitors subscribe to the page's agent. The LakehouseBox logo opens our site in a new tab. Search engines are asked not to index it.
+A public page is opened by anyone on the internet, with no account, at its public link. Around the page we show its title, who published it and Report, and Follow where its owner lets visitors subscribe to the page's agent. The LakehouseBox logo opens our site in a new tab. Search engines can list it (below).
 
-Public pages are turned on per organisation. Where they are on, the Share panel's General access offers Anyone on the internet.
+Public pages are on unless they were turned off for your organisation. The Share panel's General access offers Anyone on the internet.
 
 - Only the page's owner makes it public, signed in on the account page. A key, an MCP connection and a hosted agent cannot, and neither can an admin for someone else's page.
 
@@ -488,7 +488,7 @@ An organisation on the enterprise plan can put its own logo, name and link above
 
 An admin sets it on the account page, under Settings › General › Public page brand, or over the API:
 
-- The link must be an https address on a domain your organisation has verified by DNS (Settings › General › Email domains), or on a subdomain of one: https://datos.madrid.es/ once madrid.es is verified. If the domain stops being verified, the bar stops showing the link and keeps the name and logo.
+- The link must be an https address on a domain your organisation has verified by DNS (Settings › Members › Domains), or on a subdomain of one: https://datos.madrid.es/ once madrid.es is verified. If the domain stops being verified, the bar stops showing the link and keeps the name and logo.
 
 - The logo is a PNG, JPEG or WebP image, at most 200 KB and 2048 pixels a side, shown 28 pixels tall. SVG is refused. A transparent PNG about 200 pixels tall looks best.
 
@@ -646,7 +646,7 @@ tests:
 Answer in the visitor's language. Say which resort and date a figure is for.
 ```
 
-Save it on the page's Share › Assistant tab, with lhbox artifact assistant put <ARTIFACT> <FILE>, or from a connected agent (save_page_assistant). There is no draft: while the assistant is on, visitors get the file saved last. lhbox artifact assistant test <ARTIFACT> runs its test questions. A person turns it on and off, on the Assistant tab or with lhbox artifact assistant on|off <ARTIFACT>; an agent never does.
+Save it with lhbox artifact assistant put <ARTIFACT> <FILE>, or from a connected agent (save_page_assistant). The page's Share › Assistant tab shows the saved file and lets you try it. There is no draft: while the assistant is on, visitors get the file saved last. lhbox artifact assistant test <ARTIFACT> runs its test questions. A person turns it on and off, on the Assistant tab or with lhbox artifact assistant on|off <ARTIFACT>; an agent never does.
 
 ### What it costs, and the limits you set
 
@@ -666,7 +666,7 @@ Save it on the page's Share › Assistant tab, with lhbox artifact assistant put
 
 ## A hosted agent that keeps a page
 
-A hosted agent (https://lakehousebox.com/docs/hosted-agents/) whose definition has artifacts gets publish_artifact, edit_artifact, read_artifact, list_artifacts and post_update. A new agent has it; turn it on for an older one with lhbox agent update <name> --artifacts.
+A hosted agent (https://lakehousebox.com/docs/hosted-agents/) whose definition has artifacts gets publish_artifact, edit_artifact, read_artifact, list_artifacts, delete_artifact and post_update, and the tools for the page's named queries and its assistant. A new agent has it; turn it on for an older one with lhbox agent update <name> --artifacts.
 
 - A page the agent publishes is private and belongs to the person who created the agent.
 
@@ -725,7 +725,7 @@ An update is written once and shown the same way in the email's HTML, in its pla
 | 415 artifact_type_refused | The file type is not one an artifact holds. See the limits below. |
 | 429 rate_limited | More than 30 versions in an hour from one key. Publish when the content changes, not on a timer. |
 | 429 artifact_publish_limit | A hosted agent's run published its 5 versions. |
-| 429 assistant_limit_reached | A visitor's question to a page's assistant past your organisation's monthly limit for page assistants, the page's per_day, or your organisation's tokens for the month. An admin raises the limit in Settings › Agents. |
+| 429 assistant_limit_reached | A visitor's question to a page's assistant past your organisation's monthly limit for page assistants, or its tokens for the month. An admin raises the limit in Settings › Agents. Past a daily limit (the page's per_day or the organisation's) the answer is 429 rate_limited. |
 | 409 artifact_several_files | A hosted agent tried to update a page made of several files. Its owner updates it with lhbox artifact publish <folder>. |
 | 403 public_artifacts_not_enabled | Public pages were turned off for the organisation (they are on by default). |
 | 400 confirmation_required | Making the page public would make a private catalog public. Send its name in confirm_catalogs; the answer lists what is missing. |

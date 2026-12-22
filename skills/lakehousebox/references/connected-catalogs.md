@@ -20,7 +20,7 @@ lhbox source tables overture                                       # what was fo
 lhbox query "SELECT count(*) FROM overture.places.place"           # read where it lives
 ```
 
-On the account page, Connect data does the same in one dialog: choose the kind of system, say where it is, give a key or choose No key for a public bucket, then Connect and look at the files. The connected catalog appears beside your catalogs with its tables; Look again reads its files anew.
+On the account page, Connect data does the same in one dialog for S3-compatible and public buckets (Azure is set up with the CLI or the API): choose the kind of system, say where it is, give a key or choose No key for a public bucket, then Connect and look at the files. The connected catalog appears beside your catalogs with its tables; Look again reads its files anew.
 
 Agents read connected catalogs through the same tools as any catalog: the MCP server's list_tables lists them (kind connected, each table with its format and file count), describe_table gives a table's columns, and query reads them. lhbox query and the account page's SQL do too.
 

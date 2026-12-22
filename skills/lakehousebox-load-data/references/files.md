@@ -140,7 +140,7 @@ The FTP and SFTP drop box refuses video, audio, web pages and programs when the 
 
 ## What a public folder serves
 
-A catalog that publishes a folder of its file bucket serves only that folder's data files to readers without an account. Photos, PDFs, spreadsheets and archives stay readable with your own credentials. Photos can be served publicly for organisations that ask for it. The list is on Public catalogs.
+A catalog that publishes a folder of its file bucket serves only that folder's data files to readers without an account. Photos in that folder are public too (.jpg, .jpeg, .png, .webp): keep any photo you do not want anyone to open out of it. PDFs, spreadsheets and archives stay readable only with your own credentials. The list is on Public catalogs.
 
 The published folder is also served from our CDN (public-files.lakehousebox.com), which keeps cached copies. The same page says for how long, and what that means for a file you overwrite.
 

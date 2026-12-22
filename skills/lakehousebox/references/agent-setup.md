@@ -255,7 +255,7 @@ What each route covers, when the harness has a shell as well (then use the CLI a
 | change rows one statement at a time, describe tables, write AGENTS.md | yes, with write approved |  |
 | publish a page, talk to a hosted agent | yes |  |
 | create a catalog, load files in bulk, attach DuckDB, PyIceberg or Spark |  | yes |
-| create a scheduled SQL sink, a hosted agent, a connection; lhbox plan and apply |  | yes (connect_machine signs in a machine from a chat) |
+| create a scheduled SQL sink, a hosted agent, a connection |  | yes (connect_machine signs in a machine from a chat) |
 
 ## When it fails
 

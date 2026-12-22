@@ -77,7 +77,7 @@ Not done for you (yet):
 
 - a latest-position table kept up to date, or a per-vehicle tracks table;
 
-- GTFS-Realtime feeds (protobuf, polled rather than pushed), and the query-string form of phone tracker apps.
+- the query-string form of phone tracker apps. (A GTFS-Realtime feed is polled, not pushed: scheduled SQL reads it.)
 
 ---
 HTML version: https://lakehousebox.com/docs/ingest/geometry/ · every page: https://lakehousebox.com/llms.txt · everything in one file: https://lakehousebox.com/llms-full.txt
