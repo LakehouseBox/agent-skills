@@ -298,7 +298,7 @@ A deleted catalog stays restorable for a 7-day grace period. From the moment it 
 
 - within seconds, its key pairs and catalog tokens stop working and its uploaders are revoked;
 
-- storage credentials already issued run to their own expiry, about an hour.
+- the storage credentials issued with those keys stop with them (files kept by edge caching clear within the hour).
 
 During the grace period, the name stays reserved. The catalog no longer counts towards the number of catalogs you may have, but its bytes still count towards your storage.
 
