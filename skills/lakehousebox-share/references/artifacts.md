@@ -39,7 +39,7 @@ lhbox.panel(document.getElementById('total'), async (el) => {
 | call | what it does |
 |---|---|
 | lhbox.query(sql, {params}) | Runs one DuckDB statement in the viewer's browser and answers {columns, rows}. columns is a list of {name, type}, in the statement's order, with a DuckDB type name such as bigint, double, varchar, date, timestamp or decimal(18,3). Each row is an object keyed by column name. params fills the ? marks of a prepared statement. |
-| lhbox.panel(element, fn) | Runs fn(element). When the viewer cannot read a catalog the function queries, the element shows a note naming it, such as "You can't read garden", and the rest of the page keeps working. |
+| lhbox.panel(element, fn) | Runs fn(element). When a catalog the function queries is not available (deleted, or its publisher can no longer read it), the element shows a note naming it, such as "You can't read garden", and the rest of the page keeps working. |
 | lhbox.duckdb() | The engine's connection with the catalogs attached, for Arrow results and prepared statements. |
 | lhbox.asset(path) | The address of one of the artifact's own files that loads now. Use it for a file fetched late, such as an image shown on a click. |
 | lhbox.open(url) | Asks LakehouseBox to open a link. The person sees the address and confirms before a new tab opens. |
@@ -108,7 +108,7 @@ A panel is a page of numbers, charts and tables that you describe instead of wri
 
 - Each sql is one DuckDB statement, the kind lhbox.query runs. It runs in the viewer's browser with the viewer's own permissions, when they open the page.
 
-- A viewer who cannot read a catalog sees a note naming it in that block, such as "You can't read garden". The other blocks still draw.
+- The page opens only for people who can read every catalog it names: Who sees it. A block whose catalog becomes unavailable shows a note naming it, and the other blocks still draw.
 
 - Name every catalog the statements read in catalogs, as for any page.
 
@@ -158,7 +158,7 @@ Ship the libraries the page uses as its own files: <script src="d3.min.js"> besi
 
 With the browser's developer tools open, a script loaded from one of those hosts can show a connect-src violation in the console: the developer tools fetch the script's source map (the //# sourceMappingURL= line at its end), and that fetch is blocked. The script itself loaded. A copy shipped with the page, its .map beside it or that line removed, keeps the console clean.
 
-Put nothing private in the HTML. Whoever the page is shared with can read its source, so no secret, no copied rows and no personal data belong in the file. Data stays in the tables, and each viewer sees only what they may read.
+Put nothing private in the HTML. Whoever the page is shared with can read its source, so no secret, no copied rows and no personal data belong in the file. Data stays in the tables, and each viewer reads it with their own access.
 
 ## Maps
 
@@ -388,9 +388,13 @@ Any refusal of a publish can come back too, such as 413 artifact_too_large and 4
 
 - The person shares it on the page itself: with named members of the organisation, with the whole organisation, or with anyone on the internet (below). An agent's key, an MCP connection and a hosted agent cannot share or duplicate an artifact. They can delete one they may publish to: Deleting a page.
 
-- Sharing lets someone open the page. It gives them no data: a viewer who does not read a catalog sees a note such as "You can't read garden" in the panels that query it. The Share panel says so for each person before they are added.
+- A page opens only for people who can read all the data it uses, and for its owner. Sharing gives nobody any data. Someone it is shared with who cannot read one of its catalogs does not find it in their list, and its link answers 403 artifact_data_not_readable, which names who to ask. Once they are given read on that data, the page opens for them.
 
-- A member you add by name gets one email with the page's title and address. Sharing with the whole organisation emails nobody.
+- The Share panel says whether the page will open for a person before you add them, and names the members of the organisation it stays closed to. Over the API these are person.opens and closed_to.
+
+- A catalog counts as read when the person reads all of it: a grant on some of its namespaces or tables is not enough.
+
+- A member you add by name gets one email with the page's title and address (without the title while the page does not open for them). Sharing with the whole organisation emails nobody.
 
 - A page is opened by a person signed in on the account page. An API key cannot open one.
 
@@ -444,7 +448,7 @@ Public pages are on unless they were turned off for your organisation. The Share
 
 - While a page is public, a version that names a catalog which is not public is refused with 409 artifact_public_private_data. An agent goes on publishing versions of a public page under that rule.
 
-- If a catalog is made private again while a public page reads it, visitors see "This catalog is no longer public" in the panels that query it, and the owner is told on the page.
+- If a catalog is made private again while a public page reads it, the page stops opening for visitors, and the owner is told on the page. It opens again once the catalog is public, or once a version that does not name it is published.
 
 Making the page private again takes it off the web at once. The panel then offers to make private the catalogs that going public had published, and no others.
 
