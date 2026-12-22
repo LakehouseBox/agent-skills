@@ -163,7 +163,7 @@ con.execute(recipe["sql"])                         # the ATTACH block: never pri
 
 The answer's sql holds the catalog's credential in clear: treat it like --show-secrets output, never print it, log it or save it. Read the key from the environment; never paste it into code.
 
-Run the DuckDB 2.0 shell from an agent. When its output goes to an agent rather than a terminal, it switches to agent mode. Results come back as compact Markdown tables with each column's type. A long result shows its first and last 20 rows, with a footer giving the row count: read it before drawing conclusions. Errors come back as JSON. Pipe SQL in, as in echo "SELECT …;" | lhbox duckdb --catalog <name>. See DuckDB's agent mode.
+Run the DuckDB 2.0 shell from an agent. When it finds a coding agent's own variable in the environment (CLAUDECODE, for one) and its output is not a terminal, it switches to agent mode; under an agent it does not recognise, set DUCKDB_AGENT_MODE=1. Results come back as compact Markdown tables with each column's type. A long result shows its first and last 20 rows, with a footer giving the row count: read it before drawing conclusions. Errors come back as JSON. Pipe SQL in, as in echo "SELECT …;" | lhbox duckdb --catalog <name>. See DuckDB's agent mode.
 
 To check a write end to end:
 

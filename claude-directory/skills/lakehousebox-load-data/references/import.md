@@ -109,7 +109,7 @@ When a Parquet file carries GeoParquet metadata, the import keeps it as table pr
 
 - geo.columns, with the bounding boxes merged across files;
 
-- geo.crs: EPSG:xxxx when the file's CRS names an authority code, and OGC:CRS84 when the file names no CRS;
+- geo.crs: EPSG:xxxx when the file's CRS names an authority code, else the CRS's PROJJSON text, and OGC:CRS84 when the file names no CRS;
 
 - geo.crs.projjson, when the file had a PROJJSON CRS.
 

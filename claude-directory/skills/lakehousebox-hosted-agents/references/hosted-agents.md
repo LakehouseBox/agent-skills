@@ -5,7 +5,7 @@ This is a copy of https://lakehousebox.com/docs/hosted-agents/index.md taken whe
 
 On for every organisation: as many agents as you need and 30 million tokens a month on the models we provide, free, and two integrations to act in the tools you use (the limits below). An organisation an agent made without an account gets them once a person claims it.
 
-A hosted agent is a prompt that LakehouseBox runs for you: on demand, on a schedule, or when a table it watches gets new data. It reads the catalogs you choose with SQL and keeps a few values between runs. It can append rows to tables you name, read web hosts you name, email you and the members who subscribe, and use tools of MCP servers you connect. The model runs in the EU (Scaleway, Paris). Your agent brings no compute and holds no key.
+A hosted agent is a prompt that LakehouseBox runs for you: on demand, on a schedule, or when a table it watches gets new data. It reads the catalogs you choose with SQL and keeps a few values between runs. It can append rows to tables you name, read web hosts you name, email you and the members who subscribe, and use tools of MCP servers you connect. The model runs in the EU: at Scaleway in Paris or, optionally, on Google Cloud (Models). Your agent brings no compute and holds no key.
 
 Each agent acts through an identity of its own. It reads exactly the catalogs its definition names and nothing else, whoever created it. Only its creator or an admin of the organisation changes those catalogs, with lhbox agent update or with a catalog grant to the agent's identity. Anyone else who holds write on a catalog gets 403 not_agent_manager, because what the agent reads reaches a model that can use its creator's integrations.
 
@@ -188,15 +188,17 @@ Agents cannot POST to the web, run Python, or write PDF or Word files. To bring 
 
 ## Models
 
-Every model runs in the EU, on Scaleway in Paris. Choose one on the agent's page or with lhbox agent update <name> --model <model>. lhbox agent models lists them.
+Every model runs in the EU: the open models at Scaleway in Paris, the Claude models on Google Cloud (Vertex AI, its EU region), which is a US company. Choose one on the agent's page or with lhbox agent update <name> --model <model>. lhbox agent models lists the ones your organisation may use and which is the default. To keep every agent on models run by European companies, an admin switches the Claude models off and picks the default (What your organisation's admins decide).
 
 | model | sees images | uses your allowance |
 |---|---|---|
-| deepseek-v4-flash (DeepSeek V4 Flash, the default) | no | ×1 |
+| claude-opus-5-5 (Claude Opus 5.5, the default where offered) | yes | ×2 |
+| claude-sonnet-5-5 (Claude Sonnet 5.5) | yes | ×1 |
+| deepseek-v4-flash (DeepSeek V4 Flash) | no | ×1 |
 | qwen3.6-35b (Qwen 3.6 35B) | yes | ~×0.8 |
 | qwen3.5-397b (Qwen 3.5 397B) | yes | ~×1.9 |
 
-The allowance counts tokens of the default model. A run on another model is charged its input and output tokens, each weighted by that model's price over the default's. The figures above are for a typical run, about 12 % output. A model that writes long answers uses the allowance faster than that: the Qwen models reason before they answer. A run's record shows both its tokens and what it cost the allowance (allowance_tokens). Where the Claude models are offered, a Claude Opus token counts two and a Claude Sonnet token one, input and output alike. A prompt-cache read (the part of a conversation the model already has) counts a tenth of a token.
+The allowance counts tokens of DeepSeek V4 Flash. A run on a Qwen model is charged its input and output tokens, each weighted by that model's price over DeepSeek's. The figures above are for a typical run, about 12 % output. A model that writes long answers uses the allowance faster than that: the Qwen models reason before they answer. A run's record shows both its tokens and what it cost the allowance (allowance_tokens). Where the Claude models are offered, a Claude Opus token counts two and a Claude Sonnet token one, input and output alike. A prompt-cache read (the part of a conversation the model already has) counts a tenth of a token.
 
 ### Comparing models on your own data
 
@@ -285,7 +287,7 @@ In the API this is on_commit_if: "SQL" (null removes it), next to on_commit.
 
 - The condition is one read-only SQL statement, at most 4,000 characters, checked when a watched table changed and before the run starts. The run starts only when the first column of the first row is a boolean true or a number other than 0. No row, NULL, false, 0 or any text means no run.
 
-- It runs as the agent: it reads only what the agent reads, with the same 20-second query limit as the agent's own queries, and it returns one row. A catalog the agent does not read is refused (not_found).
+- It runs as the agent: it reads only what the agent reads, in at most 25 seconds, under the same query limits as the agent's own queries, and it returns one row. A catalog the agent does not read is refused (not_found).
 
 - It sees the tables as they are now; there is no placeholder for the snapshot ids. To compare with what the agent did last, read a table the agent writes.
 
