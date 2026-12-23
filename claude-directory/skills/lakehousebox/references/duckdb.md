@@ -285,7 +285,7 @@ As measured with DuckDB 1.5.6 (2026-10-03) unless dated otherwise:
 
 - CREATE OR REPLACE TABLE is refused on an attached catalog.
 
-- No views. CREATE VIEW fails with "This Iceberg REST catalog server does not support creating views" (DuckDB 2.0.1, 2026-12-03). Keep a summary as a table: rebuild it in one commit, or let a scheduled query do it.
+- Views are for your own engines. CREATE VIEW makes one that any engine connected to the catalog reads (DuckDB 2.0.1, 2026-12-23). Queries we run for you answer view_not_supported: for those, keep a summary as a table.
 
 - No retry on 409: the caller retries.
 
