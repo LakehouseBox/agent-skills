@@ -212,7 +212,7 @@ lhbox connection show warehouse prints the account and the commands again. On th
 
 ### PostgreSQL
 
-On a self-hosted installation, the tables and views of a PostgreSQL database the installation can reach. The operator of the installation first lists the databases a connection may reach (AL_SOURCE_RELAY_PG_ALLOW, in the self-hosting guide); without that list the kind is not offered. An organisation admin connects it:
+On a self-hosted installation (a release later than 2026.12.23), the tables and views of a PostgreSQL database the installation can reach. The operator of the installation first lists the databases a connection may reach (AL_SOURCE_RELAY_PG_ALLOW, in the self-hosting guide); without that list the kind is not offered. An organisation admin connects it:
 
 ```
 -- in the database: a role that can only read
@@ -240,7 +240,7 @@ lhbox query "SELECT count(*) FROM shop.sales.orders WHERE customer_id = 7"
 
 ### SQL Server and MySQL
 
-On a self-hosted installation, the tables and views of a Microsoft SQL Server, MySQL or MariaDB database the installation can reach. They work as PostgreSQL's do: the operator lists the databases a connection may reach (AL_SOURCE_RELAY_MSSQL_ALLOW, AL_SOURCE_RELAY_MYSQL_ALLOW), an organisation admin connects one, and the login can only read.
+On a self-hosted installation (a release later than 2026.12.23), the tables and views of a Microsoft SQL Server, MySQL or MariaDB database the installation can reach. They work as PostgreSQL's do: the operator lists the databases a connection may reach (AL_SOURCE_RELAY_MSSQL_ALLOW, AL_SOURCE_RELAY_MYSQL_ALLOW), an organisation admin connects one, and the login can only read.
 
 ```
 -- SQL Server
