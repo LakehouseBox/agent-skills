@@ -266,6 +266,10 @@ For MySQL the type is mysql and the schema is the database: shop.shop.orders. --
 
 - TLS is required and the certificate is verified against its name, as for PostgreSQL. SQL Server's own self-signed certificate is refused: install one from an authority, and give that authority with --ca-certificate.
 
+- Azure SQL Database: the operator lists the server by name (<server>.database.windows.net:1433), not by address. Azure may send a connection on to another of its servers, on ports 11000 to 11999; the installation must be able to reach those too. A private endpoint that redirects to other ports is refused: set the server's connection policy to Proxy. --server-name cannot name another server than --host.
+
+- Google Cloud SQL (PostgreSQL too): give the instance's server CA with --ca-certificate, and with --server-name the ….sql.goog name on its certificate: openssl s_client -starttls postgres -connect <address>:5432 </dev/null | openssl x509 -noout -ext subjectAltName (-starttls mysql and port 3306 for MySQL).
+
 - SQL Server logins are SQL logins (a name and a password); Windows and Microsoft Entra sign-in are not supported.
 
 - Text is compared as in any other catalog, so acme is not Acme, whatever the database's own collation says. Filters on numbers and dates run in the database. A statement that filters or joins on a text column reads the columns it needs of the whole table and filters them here, so on a large table it is slower and counts more bytes: filter by a key or a date in a subquery first, or keep a copy of the table in a catalog.
