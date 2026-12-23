@@ -278,7 +278,7 @@ For MySQL the type is mysql and the schema is the database: shop.shop.orders. --
 
 - Google Cloud SQL (PostgreSQL too): give the instance's server CA with --ca-certificate, and with --server-name the ….sql.goog name on its certificate: openssl s_client -starttls postgres -connect <address>:5432 </dev/null | openssl x509 -noout -ext subjectAltName (-starttls mysql and port 3306 for MySQL).
 
-- SQL Server logins are SQL logins (a name and a password); Windows and Microsoft Entra sign-in are not supported.
+- SQL Server logins are SQL logins (a name and a password); Windows and Microsoft Entra sign-in are not supported (Microsoft Fabric, below, signs in with Entra).
 
 - Text is compared as in any other catalog, so acme is not Acme, whatever the database's own collation says. Filters on numbers and dates run in the database. A statement that filters or joins on a text column reads the columns it needs of the whole table and filters them here, so on a large table it is slower and counts more bytes: filter by a key or a date in a subquery first, or keep a copy of the table in a catalog.
 
@@ -287,6 +287,35 @@ For MySQL the type is mysql and the schema is the database: shop.shop.orders. --
 - One query opens at most 4 sessions on a database, and a connected catalog 16 across queries; more wait for up to 15 seconds.
 
 - There is no function to send a statement of your own to the database.
+
+### Microsoft Fabric
+
+On a self-hosted installation, the tables and views of a Microsoft Fabric lakehouse or warehouse, read where they live through its SQL analytics endpoint. A Microsoft Entra service principal that can only read signs in; there is no password.
+
+- Register an application in Entra and make a client secret. In Fabric's admin portal, "Service principals can use Fabric APIs" must be on for it.
+
+- Give it the Viewer role in the workspace; or, for some tables only, share the item with it and GRANT SELECT ON dbo.orders TO [<application's name>] in the endpoint.
+
+- The operator of the installation lists the endpoint by name, on port 1433: AL_SOURCE_RELAY_MSSQL_ALLOW=<id>.datawarehouse.fabric.microsoft.com:1433. The name is the endpoint's "SQL connection string" in its settings.
+
+```
+lhbox connection create fabric --type fabric --host <id>.datawarehouse.fabric.microsoft.com --database sales_lakehouse --tenant-id <tenant> --client-id <client> --value-env FABRIC_SECRET
+lhbox source attach sales --connection fabric
+lhbox source refresh sales              # its tables, as <name>.<schema>.<table>
+lhbox query "SELECT count(*) FROM sales.dbo.orders WHERE order_date >= DATE '2026-01-01'"
+```
+
+- The service principal is checked at every connection: one that could change anything (a workspace Admin, Member or Contributor) is refused with role_can_write and the reasons.
+
+- The installation must reach login.microsoftonline.com on port 443, and the endpoint, and the *.pbidedicated.windows.net and *.pbidedicated.microsoft.com servers Fabric may send a connection on to, on port 1433.
+
+- A lakehouse table written a moment ago can take a minute to appear: Fabric copies a lakehouse's changes to its SQL endpoint, and the first tables of a new lakehouse can take longer. Columns of types the endpoint does not know are not shown.
+
+- Reading uses the Fabric capacity's compute. A paused capacity refuses the connection, and for about a minute after it is paused or resumed the answer can be slow or a refused login: retry.
+
+- To stop access at once, detach its sources and delete the connection here (lhbox source detach, lhbox connection delete). Fabric and Entra can take longer: a service principal whose workspace role was taken away could still sign in minutes later, and one whose secret was deleted keeps the token it already has, usually for about an hour. lhbox connection rotate changes to a new secret at once.
+
+- Text comparisons, sessions and dates are as for SQL Server above.
 
 ## How files become tables
 
