@@ -221,7 +221,9 @@ Measured against the service: a million rows (18 MB of Parquet) in about 2.3 s f
 
 ### Filter with &&, and use DuckDB 1.5.6 or 2.0.0
 
-DuckDB skips data files (by the geometry bounds in the table's manifests) and row groups (by the native geometry statistics) for the bounding-box operator &&. It never skips them for ST_Intersects alone. Put both in the query: && narrows the data, and ST_Intersects gives the exact answer.
+The server-side query (DuckDB 2.0.1) skips data for ST_Intersects and ST_DWithin too, as it does for &&. On 600,000 polygons a small box read 2.5 MB of 33 MB with either (2026-12-23). Transform the box to the column's coordinate system, never the column: a transformed column is read whole. The rest of this section is about DuckDB 1.5.
+
+DuckDB 1.5 skips data files (by the geometry bounds in the table's manifests) and row groups (by the native geometry statistics) for the bounding-box operator &&. It never skips them for ST_Intersects alone. Put both in the query: && narrows the data, and ST_Intersects gives the exact answer.
 
 ```
 SELECT * FROM acme_corp.demo.places

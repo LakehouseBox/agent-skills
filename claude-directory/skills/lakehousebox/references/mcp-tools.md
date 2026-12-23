@@ -148,6 +148,20 @@ All of them need the caller's key or token. All but open_public_catalog are boun
 
 - After a CREATE TABLE the answer carries next_step: describe the table with document_table and, when the catalog has no AGENTS.md yet, write one with set_agents_md.
 
+Long writes as a job. A CREATE TABLE … AS or a script that needs minutes runs as a job, through the API with an API key. Send POST /v1/query_rw with background: true and script, a list of statements. The answer is 202 with a query_id.
+
+- The statements run one after another. Each is its own commit and may take up to query_background_seconds, 10 minutes.
+
+- The first one that fails ends the job. What ran before it stays written, so start a script you may send again with DROP TABLE IF EXISTS.
+
+- GET /v1/queries/{id} answers the state and, after a failure, which statement it was (error.statement_index, from 0). POST /v1/queries/{id}/cancel stops the job.
+
+- Give a request_id of your own to make sending twice safe: within a day the same id answers the job already made. With another script it is 409 request_id_reused.
+
+- One job of an organisation runs at a time, and more wait. The compute counts as any query's.
+
+A script on a schedule. PUT /v1/write-schedules/{name} with the same script and "schedule": {"cron": "0 6 * * *", "tz": "Europe/Madrid"} runs it as a job each time, as the API key that made it. GET on the same path answers the next run, how the last one ended (last_run) and why it stopped, if it did (paused_reason). A revoked key pauses it. A run due while the last one still goes is skipped. DELETE ends it.
+
 ### create_catalog
 
 - name is the catalog's name: lowercase letters, digits and underscores, starting with a letter. The answer names the catalog, its catalog_id, the organisation it was made in, and what to do next (next_step).
@@ -399,7 +413,7 @@ The spatial extension loads when the SQL asks for it: an ST_ function or a geome
 
 Four reviewed community extensions load the same way, only for a query that uses them, on both engines:
 
-- h3: H3 cells (h3_latlng_to_cell, h3_cell_to_parent, h3_cell_to_boundary_wkt, distances and areas). The functions whose output grows with an argument, such as h3_grid_disk, h3_cell_to_children and h3_polygon_wkt_to_cells, are refused.
+- h3: H3 cells (h3_latlng_to_cell, h3_cell_to_parent, h3_cell_to_boundary_wkt, distances and areas). The functions whose output grows with an argument, such as h3_grid_disk, h3_cell_to_children and h3_polygon_wkt_to_cells, are refused in a read. A write may use h3_cell_to_children, h3_grid_disk_distances and h3_uncompact_cells.
 
 - splink_udfs: soundex, double_metaphone, unaccent, strip_diacritics.
 
