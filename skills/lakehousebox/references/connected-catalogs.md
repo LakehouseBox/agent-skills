@@ -128,6 +128,14 @@ lhbox source attach sales --connection sales
 
 Azure's global cloud (core.windows.net) is the one supported.
 
+The files of a Microsoft Fabric lakehouse, on an installation whose operator set AL_SOURCE_ONELAKE=1: in the lakehouse, Manage OneLake security → a new role with Read on the folder under Files, and the app as its member (no workspace role is needed; a new role takes a few minutes to work everywhere). Then, with the two ids from the lakehouse's address:
+
+```
+lhbox connection create fabric --type azure_blob --endpoint-suffix fabric.microsoft.com --account onelake --container <workspace-id> --prefix <lakehouse-id>/Files/exports/ --tenant-id <tenant-id> --client-id <client-id> --value-env AZ_SECRET
+```
+
+Its Tables are Delta tables, which this connection does not read.
+
 ### Iceberg REST catalogs
 
 The tables of another Apache Iceberg REST catalog (Polaris, Gravitino, Lakekeeper, Nessie and others), read at their current snapshot. The connection holds two keys: one for the catalog (an OAuth2 client, a bearer token, or none for a public catalog) and one for the bucket the tables' files are in (or none, for a public bucket):
