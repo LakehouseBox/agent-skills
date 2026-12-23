@@ -452,9 +452,9 @@ There is no query quota. A query's CPU time is counted (cpu_ms in its answer) an
 | query_seconds | 60 s per query by default (20 s on an account not yet kept); an organisation's own limit, at most the installation's ceiling (lhbox usage and GET /v1/usage show yours) | 408 query_timeout (with query_seconds, the run it had); the remedy points at lhbox duckdb |
 | long_queries_per_org | 2 of an organisation's queries run past 20 s at once | the next one runs with 20 s; its 408 query_timeout names this limit |
 | query_max_rows | 2,000 rows (default 200), about 50,000 characters | the answer is cut: truncated, truncated_by; a larger max_rows is reduced and the answer says so (max_rows_applied, max_rows_requested) |
-| queries_per_org | 4 of an organisation's queries run at once | the rest wait their turn (at most 8 waiting, at most 20 s), then 429 busy |
-| queries_per_principal | 4 queries running or waiting per key (or person) | 429 busy at once |
-| query_requests_per_second | 5 requests a second per key to query, query_rw and get_object, bursts of 10 (a person's sessions and tokens share one) | 429 rate_limited, answered by the API without running anything |
+| queries_per_org | 4 of an organisation's queries run at once | the rest wait their turn (at most 28 waiting, at most 20 s), then 429 busy |
+| queries_per_principal | 24 queries running or waiting per key (or person) | 429 busy at once |
+| query_requests_per_second | 15 requests a second per key to query, query_rw and get_object, bursts of 30 (a person's sessions and tokens share one) | 429 rate_limited, answered by the API without running anything |
 | unclaimed catalogs (lhbox new, before lhbox claim) | one small pool: 2 running and 2 waiting across every unclaimed organisation, a wait of at most 5 s | 429 busy (limit: pool_workers); lhbox duckdb has no such limit, and a claimed account leaves the pool |
 
 Organisations take turns, so one tenant's burst never starves the others. Every busy answer carries retry_after_seconds (and a Retry-After header on the API) and a limit naming which limit was full. queued_ms in a successful answer says how long the query waited.
