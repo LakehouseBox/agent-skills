@@ -395,7 +395,7 @@ The functions a query may call are an allow list. It covers DuckDB 2.0.1 with it
 
 A table is read only from your catalogs. DuckDB's own system views (pg_catalog.*, main.duckdb_*, the system and temp catalogs) are table_not_allowed.
 
-The spatial extension loads when the SQL asks for it: an ST_ function or a geometry type. Most queries do not pay for it. ST_* geometry functions work. The spatial file readers (ST_Read and the like) are refused. Geometry columns come back as WKT text, with the column's GEOMETRY type.
+The spatial extension loads when the SQL asks for it: an ST_ function or a geometry type. Most queries do not pay for it. ST_* geometry functions work. The spatial file readers (ST_Read and the like) are refused. Geometry columns come back as WKT text, with the column's GEOMETRY type. CREATE TABLE … AS stores one that names no coordinate system as longitude and latitude; projected coordinates are refused there until they name theirs: ST_SetCRS(geom, 'EPSG:25830').
 
 Four reviewed community extensions load the same way, only for a query that uses them, on both engines:
 
