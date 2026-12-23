@@ -445,7 +445,7 @@ In a Claude cloud sandbox, every outside host was refused until the person allow
 
 ## Limits: no quota, one shared queue
 
-There is no query quota. A query's CPU time is counted (cpu_ms in its answer) and shown with the month's compute, but no query is refused on it. Every query gets 60 seconds of compute (20 s on an account not yet kept) on a query host that every tenant shares, or what its organisation's query_seconds says (an operator sets it, never past the installation's ceiling; a self-hosted installation gives 120 s by default). Write filtered, aggregated SQL the first time. All these limits are enforced:
+There is no query quota. A query's CPU time is counted (cpu_ms in its answer) and shown with the month's compute, but no query is refused on it. Every query gets 60 seconds of compute (20 s on an account not yet kept) on a query host that every tenant shares, or what its organisation's query_seconds says (an operator sets it, never past the installation's ceiling; a self-hosted installation gives 120 s by default). Write filtered, aggregated SQL the first time. All these limits are enforced (on a self-hosted installation the numbers of queries and requests grow with its query workers; lhbox usage shows yours):
 
 | limit | value | past it |
 |---|---|---|
