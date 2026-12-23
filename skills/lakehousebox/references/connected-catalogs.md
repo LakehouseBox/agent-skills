@@ -40,6 +40,7 @@ The key you give is stored sealed and never leaves our side: no query, agent or 
 | Another LakehouseBox catalog | lakehousebox (public) or iceberg_rest | none, or its recipe | each Iceberg table |
 | Portolan catalog | portolan | none (public), or a key pair | each collection of GeoParquet files |
 | Google BigQuery | bigquery | none: you grant a service account we make | each table of its datasets |
+| PostgreSQL (self-hosted installations) | postgres | a role that can only read, and its password | each table and view the role can read |
 
 GET /v1/source-types describes each kind with its fields, as the account page reads it.
 
@@ -145,7 +146,9 @@ lhbox source attach lake --connection lake
 
 - --namespace (repeat it, or separate with commas) keeps the reads to those namespaces and what is under them; without it, every namespace is read.
 
-- The catalog's own vended credentials are never used: its tables' files are read with the storage key you give, from that bucket only.
+- Its tables' files are read from that bucket only, with the storage key you give; a key the catalog vends is not used.
+
+- On an installation whose operator set AL_SOURCE_VENDED_STORAGE=1, --storage-vended in place of the storage key reads with the keys the catalog vends: one per table, fetched for each query and never shown to it. --endpoint and --bucket are still yours to name, and a table outside that bucket is refused. Keys for S3 storage only.
 
 ### Another LakehouseBox catalog
 
@@ -207,6 +210,72 @@ lhbox connection show warehouse prints the account and the commands again. On th
 
 - The account can only be acted as by our gateway, for one query at a time; the part of LakehouseBox that makes and deletes these accounts cannot act as them.
 
+### PostgreSQL
+
+On a self-hosted installation, the tables and views of a PostgreSQL database the installation can reach. The operator of the installation first lists the databases a connection may reach (AL_SOURCE_RELAY_PG_ALLOW, in the self-hosting guide); without that list the kind is not offered. An organisation admin connects it:
+
+```
+-- in the database: a role that can only read
+CREATE ROLE lakehousebox_reader LOGIN PASSWORD '…';
+GRANT USAGE ON SCHEMA sales TO lakehousebox_reader;
+GRANT SELECT ON ALL TABLES IN SCHEMA sales TO lakehousebox_reader;
+```
+
+```
+lhbox connection create shopdb --type postgres --host db.example.internal --database shop --user lakehousebox_reader --value-env PG_PASSWORD --ca-certificate ./db-ca.pem
+lhbox source attach shop --connection shopdb
+lhbox source refresh shop               # its tables, as <name>.<schema>.<table>
+lhbox query "SELECT count(*) FROM shop.sales.orders WHERE customer_id = 7"
+```
+
+- The role is checked when the connection is made, when its password is replaced and at every look at its tables: one that could change anything (a table or a column, a sequence, a schema, as an administrator, or through a role it can become) is refused with role_can_write and the reasons. On a read replica only an administrator's rights are refused. Before PostgreSQL 15 every role may create tables in the schema public: that alone does not refuse one. Every read also runs in a read-only transaction.
+
+- TLS is required and the certificate is verified against its name. --ca-certificate gives a private authority, --server-name the name on the certificate when it is not --host.
+
+- --schema (repeat it, or separate with commas) keeps the list of tables to those schemas. It does not limit what SQL can read: that is what the role is granted.
+
+- Filters and limits run in the database. To send a whole statement to it: SELECT * FROM postgres_query('shop', 'select … '), both constants, a read.
+
+- A PostgreSQL connected catalog joins with your own catalogs and with other databases (PostgreSQL, SQL Server, MySQL) in one statement; not with the other kinds of connected catalog.
+
+### SQL Server and MySQL
+
+On a self-hosted installation, the tables and views of a Microsoft SQL Server, MySQL or MariaDB database the installation can reach. They work as PostgreSQL's do: the operator lists the databases a connection may reach (AL_SOURCE_RELAY_MSSQL_ALLOW, AL_SOURCE_RELAY_MYSQL_ALLOW), an organisation admin connects one, and the login can only read.
+
+```
+-- SQL Server
+CREATE LOGIN lakehousebox_reader WITH PASSWORD = '…';
+USE erp;
+CREATE USER lakehousebox_reader FOR LOGIN lakehousebox_reader;
+ALTER ROLE db_datareader ADD MEMBER lakehousebox_reader;
+-- MySQL and MariaDB
+CREATE USER lakehousebox_reader IDENTIFIED BY '…' REQUIRE SSL;
+GRANT SELECT ON shop.* TO lakehousebox_reader;
+```
+
+```
+lhbox connection create erpdb --type sqlserver --host erp.example.internal --database erp --user lakehousebox_reader --value-env DB_PASSWORD --ca-certificate ./db-ca.pem
+lhbox source attach erp --connection erpdb
+lhbox source refresh erp                # its tables, as <name>.<schema>.<table>
+lhbox query "SELECT count(*) FROM erp.sales.orders WHERE customer_id = 7"
+```
+
+For MySQL the type is mysql and the schema is the database: shop.shop.orders. --schema lists other databases the account can read; without it, the connection's own.
+
+- The login is checked at every connection: one that could change anything (data, a schema, a procedure it can run, another login it can act as, a table in another database of the same SQL Server) is refused with role_can_write and the reasons. In MySQL, reads also run in a read-only session. MariaDB does not show what a role grants: grant SELECT to the account itself.
+
+- TLS is required and the certificate is verified against its name, as for PostgreSQL. SQL Server's own self-signed certificate is refused: install one from an authority, and give that authority with --ca-certificate.
+
+- SQL Server logins are SQL logins (a name and a password); Windows and Microsoft Entra sign-in are not supported.
+
+- Text is compared as in any other catalog, so acme is not Acme, whatever the database's own collation says. Filters on numbers and dates run in the database. A statement that filters or joins on a text column reads the columns it needs of the whole table and filters them here, so on a large table it is slower and counts more bytes: filter by a key or a date in a subquery first, or keep a copy of the table in a catalog.
+
+- SQL Server's datetime2(7) and time(7) are read to the microsecond.
+
+- One query opens at most 4 sessions on a database, and a connected catalog 16 across queries; more wait for up to 15 seconds.
+
+- There is no function to send a statement of your own to the database.
+
 ## How files become tables
 
 For files (S3, Cloud Storage, Azure), the folder under the connection's prefix is looked at once when the connected catalog is attached:
@@ -234,7 +303,7 @@ Iceberg tables are read at their current snapshot on every query: new commits ne
 | looking at the files | the first 5,000 files under the prefix; 200 tables per connected catalog |
 | a Portolan collection | 2,000 files at most; a larger one is left out, not cut |
 | connections, connected catalogs | 50 each per organisation, 5 of the connections BigQuery ones |
-| the endpoint | a host name over https, never an IP address or a private network |
+| the endpoint | a host name over https, never an IP address or a private network (a database: what the installation's operator lists) |
 
 When looking at the files stops at one of these, the answer says so (more_files, more_tables): narrow the prefix, or make a connection per folder.
 
@@ -316,9 +385,12 @@ Every route, with the rest (sharing, grants, take-over): the API (https://lakeho
 | insufficient_role | 403 | that takes an admin (or the person who attached it) |
 | not_connection_owner | 403 | only its owner or an admin may do that to a connection |
 | invalid_value | 400 | a field the kind refuses; field names it |
+| database_not_allowed | 403 | the installation's operator has not listed that database |
+| role_can_write | 400 | the database role could change something (reasons): use one that can only read |
 | reserved_name, name_is_a_catalog | 400, 409 | the name is taken by a catalog or reserved |
 | already_exists | 409 | a connection or connected catalog has that name |
 | limit_exceeded | 409 | 50 connections, 50 connected catalogs or 5 BigQuery connections |
+| connection_changed | 409 | the connection was deleted and made again while its new key was checked: look and retry |
 | connection_in_use | 409 | detach its connected catalogs first (sources lists them) |
 | connection_stopped | 409 | its owner left: an admin takes it over |
 | anonymous_connection | 409 | a public connection has no key to replace |
