@@ -436,7 +436,7 @@ Every route, with the rest (sharing, grants, take-over): the API (https://lakeho
 | insufficient_role | 403 | that takes an admin (or the person who attached it) |
 | not_connection_owner | 403 | only its owner or an admin may do that to a connection |
 | invalid_value | 400 | a field the kind refuses; field names it |
-| database_not_allowed | 403 | the installation's operator has not listed that database |
+| database_not_allowed | 403 | that address cannot be reached: on lakehousebox.com, a private network's address or a port other than the database's usual one; on a self-hosted installation, its operator has not listed that database |
 | role_can_write | 400 | the database role could change something (reasons): use one that can only read |
 | reserved_name, name_is_a_catalog | 400, 409 | the name is taken by a catalog or reserved |
 | already_exists | 409 | a connection or connected catalog has that name |
