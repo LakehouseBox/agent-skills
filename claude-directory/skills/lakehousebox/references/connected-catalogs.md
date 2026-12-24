@@ -40,7 +40,9 @@ The key you give is stored sealed and never leaves our side: no query, agent or 
 | Another LakehouseBox catalog | lakehousebox (public) or iceberg_rest | none, or its recipe | each Iceberg table |
 | Portolan catalog | portolan | none (public), or a key pair | each collection of GeoParquet files |
 | Google BigQuery | bigquery | none: you grant a service account we make | each table of its datasets |
-| PostgreSQL (self-hosted installations) | postgres | a role that can only read, and its password | each table and view the role can read |
+| PostgreSQL | postgres | a role that can only read, and its password | each table and view the role can read |
+| SQL Server, MySQL, MariaDB | sqlserver, mysql | a login that can only read, and its password | the same |
+| Microsoft Fabric (tables) | fabric | Entra service principal that can only read | each table of a lakehouse or warehouse |
 
 GET /v1/source-types describes each kind with its fields, as the account page reads it.
 
@@ -218,9 +220,17 @@ lhbox connection show warehouse prints the account and the commands again. On th
 
 - The account can only be acted as by our gateway, for one query at a time; the part of LakehouseBox that makes and deletes these accounts cannot act as them.
 
+### Reaching a database
+
+For PostgreSQL, SQL Server, MySQL and Microsoft Fabric. An organisation admin connects one.
+
+- On lakehousebox.com the database needs a public address, on its usual port (5432, 1433 or 3306), with TLS. If it has a firewall, admit the addresses LakehouseBox connects from: connects_from in GET /v1/source-types, also shown where you connect it on the account page. Admit those addresses only, never the whole internet. A database inside a private network is read by a self-hosted installation in that network.
+
+- On a self-hosted installation (a release later than 2026.12.23) the operator lists the databases a connection may reach (AL_SOURCE_RELAY_PG_ALLOW, AL_SOURCE_RELAY_MSSQL_ALLOW, AL_SOURCE_RELAY_MYSQL_ALLOW, in the self-hosting guide). A kind with no list is not offered.
+
 ### PostgreSQL
 
-On a self-hosted installation (a release later than 2026.12.23), the tables and views of a PostgreSQL database the installation can reach. The operator of the installation first lists the databases a connection may reach (AL_SOURCE_RELAY_PG_ALLOW, in the self-hosting guide); without that list the kind is not offered. An organisation admin connects it:
+The tables and views of a PostgreSQL database, read where they live:
 
 ```
 -- in the database: a role that can only read
@@ -230,7 +240,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sales TO lakehousebox_reader;
 ```
 
 ```
-lhbox connection create shopdb --type postgres --host db.example.internal --database shop --user lakehousebox_reader --value-env PG_PASSWORD --ca-certificate ./db-ca.pem
+lhbox connection create shopdb --type postgres --host db.example.com --database shop --user lakehousebox_reader --value-env PG_PASSWORD --ca-certificate ./db-ca.pem
 lhbox source attach shop --connection shopdb
 lhbox source refresh shop               # its tables, as <name>.<schema>.<table>
 lhbox query "SELECT count(*) FROM shop.sales.orders WHERE customer_id = 7"
@@ -248,7 +258,7 @@ lhbox query "SELECT count(*) FROM shop.sales.orders WHERE customer_id = 7"
 
 ### SQL Server and MySQL
 
-On a self-hosted installation (a release later than 2026.12.23), the tables and views of a Microsoft SQL Server, MySQL or MariaDB database the installation can reach. They work as PostgreSQL's do: the operator lists the databases a connection may reach (AL_SOURCE_RELAY_MSSQL_ALLOW, AL_SOURCE_RELAY_MYSQL_ALLOW), an organisation admin connects one, and the login can only read.
+The tables and views of a Microsoft SQL Server, MySQL or MariaDB database, read as PostgreSQL's are, with a login that can only read.
 
 ```
 -- SQL Server
@@ -262,7 +272,7 @@ GRANT SELECT ON shop.* TO lakehousebox_reader;
 ```
 
 ```
-lhbox connection create erpdb --type sqlserver --host erp.example.internal --database erp --user lakehousebox_reader --value-env DB_PASSWORD --ca-certificate ./db-ca.pem
+lhbox connection create erpdb --type sqlserver --host erp.example.com --database erp --user lakehousebox_reader --value-env DB_PASSWORD --ca-certificate ./db-ca.pem
 lhbox source attach erp --connection erpdb
 lhbox source refresh erp                # its tables, as <name>.<schema>.<table>
 lhbox query "SELECT count(*) FROM erp.sales.orders WHERE customer_id = 7"
@@ -274,7 +284,7 @@ For MySQL the type is mysql and the schema is the database: shop.shop.orders. --
 
 - TLS is required and the certificate is verified against its name, as for PostgreSQL. SQL Server's own self-signed certificate is refused: install one from an authority, and give that authority with --ca-certificate.
 
-- Azure SQL Database: the operator lists the server by name (<server>.database.windows.net:1433), not by address. Azure may send a connection on to another of its servers, on ports 11000 to 11999; the installation must be able to reach those too. A private endpoint that redirects to other ports is refused: set the server's connection policy to Proxy. --server-name cannot name another server than --host.
+- Azure SQL Database: give the server's name (<server>.database.windows.net), not an address; a self-hosted installation's operator lists that name. Azure may send a connection on to another of its servers, on ports 11000 to 11999, which a self-hosted installation must be able to reach too. A private endpoint that redirects to other ports is refused: set the server's connection policy to Proxy. --server-name cannot name another server than --host.
 
 - Google Cloud SQL (PostgreSQL too): give the instance's server CA with --ca-certificate, and with --server-name the ….sql.goog name on its certificate: openssl s_client -starttls postgres -connect <address>:5432 </dev/null | openssl x509 -noout -ext subjectAltName (-starttls mysql and port 3306 for MySQL).
 
@@ -290,13 +300,13 @@ For MySQL the type is mysql and the schema is the database: shop.shop.orders. --
 
 ### Microsoft Fabric
 
-On a self-hosted installation, the tables and views of a Microsoft Fabric lakehouse or warehouse, read where they live through its SQL analytics endpoint. A Microsoft Entra service principal that can only read signs in; there is no password.
+The tables and views of a Microsoft Fabric lakehouse or warehouse, read where they live through its SQL analytics endpoint. A Microsoft Entra service principal that can only read signs in; there is no password.
 
 - Register an application in Entra and make a client secret. In Fabric's admin portal, "Service principals can use Fabric APIs" must be on for it.
 
 - Give it the Viewer role in the workspace; or, for some tables only, share the item with it and GRANT SELECT ON dbo.orders TO [<application's name>] in the endpoint.
 
-- The operator of the installation lists the endpoint by name, on port 1433: AL_SOURCE_RELAY_MSSQL_ALLOW=<id>.datawarehouse.fabric.microsoft.com:1433. The name is the endpoint's "SQL connection string" in its settings.
+- Copy the endpoint's name: the "SQL connection string" in its settings. On a self-hosted installation the operator also lists it, on port 1433: AL_SOURCE_RELAY_MSSQL_ALLOW=<id>.datawarehouse.fabric.microsoft.com:1433.
 
 ```
 lhbox connection create fabric --type fabric --host <id>.datawarehouse.fabric.microsoft.com --database sales_lakehouse --tenant-id <tenant> --client-id <client> --value-env FABRIC_SECRET
@@ -307,7 +317,7 @@ lhbox query "SELECT count(*) FROM sales.dbo.orders WHERE order_date >= DATE '202
 
 - The service principal is checked at every connection: one that could change anything (a workspace Admin, Member or Contributor) is refused with role_can_write and the reasons.
 
-- The installation must reach login.microsoftonline.com on port 443, and the endpoint, and the *.pbidedicated.windows.net and *.pbidedicated.microsoft.com servers Fabric may send a connection on to, on port 1433.
+- A self-hosted installation must reach login.microsoftonline.com on port 443, and the endpoint, and the *.pbidedicated.windows.net and *.pbidedicated.microsoft.com servers Fabric may send a connection on to, on port 1433.
 
 - A lakehouse table written a moment ago can take a minute to appear: Fabric copies a lakehouse's changes to its SQL endpoint, and the first tables of a new lakehouse can take longer. Columns of types the endpoint does not know are not shown.
 
