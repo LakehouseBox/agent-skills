@@ -1,6 +1,6 @@
 # LakehouseBox for Claude
 
-The LakehouseBox connector (`https://mcp.lakehousebox.com/mcp`) and the skills that teach the service. LakehouseBox keeps analytical data as Apache Iceberg tables, operated in Germany; https://lakehousebox.com/docs/skills/ has the rest.
+The LakehouseBox connector (`https://mcp.lakehousebox.com/mcp`) and the skills that teach the service. LakehouseBox keeps analytical data as Apache Iceberg tables, operated in France; https://lakehousebox.com/docs/skills/ has the rest.
 
 ## Skills
 
@@ -23,6 +23,6 @@ The connector, and the commands and DuckDB statements the skills give the agent,
 | `https://public-catalog.lakehousebox.com`, `https://public-s3.lakehousebox.com` | a public catalog attached by name with no account, and its files, through a CDN |
 | `https://extensions.duckdb.org` | DuckDB's own extensions (iceberg, httpfs, spatial), downloaded the first time each is used |
 
-The first four are LakehouseBox's services, run in Germany. Beyond these, a skill reaches only a source the person
+The first four are LakehouseBox's services, run in France. Beyond these, a skill reaches only a source the person
 names, such as the URL of a file to import. What LakehouseBox keeps, and for how long, is in its
 [privacy policy](https://lakehousebox.com/legal/privacy/).

@@ -5,7 +5,7 @@ description: Work with LakehouseBox (lakehousebox.com), the managed Apache Icebe
 
 # LakehouseBox
 
-LakehouseBox keeps analytical data as Apache Iceberg tables, operated in Germany (Frankfurt, with a copy in Stockholm). The hierarchy is organisation →
+LakehouseBox keeps analytical data as Apache Iceberg tables, operated in France (Paris, with a copy in Amsterdam). The hierarchy is organisation →
 catalog → namespace → table, and SQL names a table `<catalog>.<namespace>.<table>`. The agent computes where it runs
 (DuckDB) when it can reach LakehouseBox, and through the MCP server's capped query when it cannot; LakehouseBox stores the tables, hands engines short-lived credentials and
 maintains the tables. Everything is in open formats the person can take elsewhere.

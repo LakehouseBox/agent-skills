@@ -1,7 +1,7 @@
 # LakehouseBox for agents
 
 The [LakehouseBox](https://lakehousebox.com) MCP connector and [Agent Skills](https://agentskills.io) in one plugin.
-LakehouseBox is data infrastructure for AI agents: managed Apache Iceberg tables, hosted agents that run on a schedule, and the compute to query them, operated in Germany. Your own agent can also bring its compute.
+LakehouseBox is data infrastructure for AI agents: managed Apache Iceberg tables, hosted agents that run on a schedule, and the compute to query them, operated in France. Your own agent can also bring its compute.
 
 - **The connector** (`https://mcp.lakehousebox.com/mcp`): find the tables you can read and how fresh they are, run
   read-only SQL on LakehouseBox's side, read files such as photos and, when you approved write, change tables with SQL. It needs a LakehouseBox account (free); you
@@ -52,7 +52,7 @@ The connector, and the commands and DuckDB statements the skills give the agent,
 | `https://lakehousebox.com/install.sh` | the CLI installer, downloaded once when the person installs it |
 | `https://extensions.duckdb.org` | DuckDB's own extensions (iceberg, httpfs, spatial), downloaded the first time each is used |
 
-The first four are LakehouseBox's services, run in Germany; the installer comes from LakehouseBox's website. Beyond these, a skill reaches only a source the person
+The first four are LakehouseBox's services, run in France; the installer comes from LakehouseBox's website. Beyond these, a skill reaches only a source the person
 names, such as the URL of a file to import. What LakehouseBox keeps, and for how long, is in its
 [privacy policy](https://lakehousebox.com/legal/privacy/).
 
