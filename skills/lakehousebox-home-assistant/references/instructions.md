@@ -17,7 +17,7 @@ These are the instructions an agent follows to move a Home Assistant's history i
 
 - Switch on the live feed: rest_command and one automation post every change once a minute to the same table (§4–§6): no add-on, no custom component, no relay.
 
-The tables are Apache Iceberg tables in the open Parquet format, stored in Germany: DuckDB, Spark, Trino, Snowflake and the account page's SQL panel read them, and they never depend on Home Assistant's database.
+The tables are Apache Iceberg tables in the open Parquet format, stored in France: DuckDB, Spark, Trino, Snowflake and the account page's SQL panel read them, and they never depend on Home Assistant's database.
 
 ## What you need
 

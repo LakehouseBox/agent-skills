@@ -84,7 +84,7 @@ Every other file in the folder is listed, but answers 403 to a reader without cr
 
 ### Published files come from the CDN
 
-The published folder is also served from our CDN, at https://public-files.lakehousebox.com/<file bucket>/<key>. That is the address public_files_url gives. A reader far from our servers gets each range of a Cloud-Optimized GeoTIFF or a PMTiles archive from a nearby edge server, instead of from Germany. The same files stay readable at the S3 endpoint, at public_files_s3_url.
+The published folder is also served from our CDN, at https://public-files.lakehousebox.com/<file bucket>/<key>. That is the address public_files_url gives. A reader far from our servers gets each range of a Cloud-Optimized GeoTIFF or a PMTiles archive from a nearby edge server, instead of from France. The same files stay readable at the S3 endpoint, at public_files_s3_url.
 
 - An overwrite reaches the CDN within seconds. When you overwrite, delete or rename a published file, the CDN's copy of it is removed, usually within a few seconds (about a second, measured). If that removal cannot run, a second path retries within a few minutes, and the CDN keeps a copy for at most seven days.
 
@@ -110,7 +110,7 @@ The published folder is also served from our CDN, at https://public-files.lakeho
 | max-age=60 | exactly what you wrote: a minute |
 | max-age=0 | they check for a new version on every read; the CDN still serves it |
 | public, max-age=31536000, immutable | for a file that never changes under that name |
-| no-store, no-cache or private | the file also leaves the CDN: every read comes from our servers in Germany |
+| no-store, no-cache or private | the file also leaves the CDN: every read comes from our servers in France |
 | no max-age (public alone, say) | max-age=3600 is added |
 | an s-maxage | replaced by the CDN's own |
 
