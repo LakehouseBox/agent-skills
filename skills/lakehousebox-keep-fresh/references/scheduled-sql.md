@@ -295,7 +295,7 @@ OAuth client credentials are not supported yet.
 
 ## The table
 
-The query's columns are matched to the table's by name and cast to its types before anything is stored. A column the table lacks, a required column missing, or a value that does not cast fails the run. The error names the column and a sample value. A struct field the table's struct lacks is a column the table lacks too (unknown_column, naming it as s.z, l[].z inside a list).
+The query's columns are matched to the table's by name and cast to its types before anything is stored. A column the table lacks, a required column missing, or a value that does not cast fails the run. The error names the column and a sample value. A struct field the table's struct lacks is a column the table lacks too (unknown_column, naming it as s.z, l[].z inside a list). A row with no value in a struct field the table requires fails it as a missing required column does (missing_required, naming it as s.x).
 
 create_table makes the table from the query's columns, in the format version you choose: format_version 2 or 3 (--format-version 2). Without it, the table gets the catalog's default format version, as lhbox table create does (3 for a catalog created since 2026-11-15; lhbox catalog update --default-format-version 2|3 changes it). A sink with a key or that replaces its table needs format version 2: without format_version, its new unpartitioned table is made 2 (format_version_source: sink_needs_v2). The query's columns never choose the version. A query that does not fit it is refused before any table is made, and the error names field: "format_version", where the version came from (format_version_source: request, catalog_default or sink_needs_v2) and a remedy:
 
