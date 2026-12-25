@@ -192,8 +192,8 @@ Every model runs in the EU: the open models at Scaleway in Paris, the Claude mod
 
 | model | sees images | uses your allowance |
 |---|---|---|
-| claude-opus-5-5 (Claude Opus 5.5, the default where offered) | yes | ×2 |
-| claude-sonnet-5-5 (Claude Sonnet 5.5) | yes | ×1 |
+| claude-opus-5-5 (Claude Opus 5.5) | yes | ×2 |
+| claude-sonnet-5-5 (Claude Sonnet 5.5, the default where offered) | yes | ×1 |
 | deepseek-v4-flash (DeepSeek V4 Flash) | no | ×1 |
 | qwen3.6-35b (Qwen 3.6 35B) | yes | ~×0.8 |
 | qwen3.5-397b (Qwen 3.5 397B) | yes | ~×1.9 |
