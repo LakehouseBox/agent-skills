@@ -322,7 +322,7 @@ Wrote AGENTS.md to catalog portland: 1394 bytes, sha256 e2faa423d0c6593589232fc1
 
 - DuckDB (https://lakehousebox.com/docs/engines/duckdb/) and performance (https://lakehousebox.com/docs/performance/): geometry, && and how tables are laid out.
 
-Followed this guide and something did not work, or your setup differs? Write to hello@lakehousebox.com; we fix the guide, not just the reply.
+Followed this guide and something did not work, or your setup differs? Write to support@lakehousebox.com; we fix the guide, not just the reply.
 
 ---
 HTML version: https://lakehousebox.com/docs/guides/portolan/reference/ · every page: https://lakehousebox.com/llms.txt · everything in one file: https://lakehousebox.com/llms-full.txt

@@ -607,7 +607,7 @@ In Claude, the person adds LakehouseBox under Connectors (https://mcp.lakehouseb
 
 - Scheduled SQL (https://lakehousebox.com/docs/scheduled-sql/) to build daily summaries (energy per day, thermostat hours heating) from this table on a schedule.
 
-Followed this guide and something did not work, or your setup differs? Write to hello@lakehousebox.com; we fix the guide, not just the reply.
+Followed this guide and something did not work, or your setup differs? Write to support@lakehousebox.com; we fix the guide, not just the reply.
 
 ---
 HTML version: https://lakehousebox.com/docs/guides/home-assistant/reference/ · every page: https://lakehousebox.com/llms.txt · everything in one file: https://lakehousebox.com/llms-full.txt

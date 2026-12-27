@@ -313,7 +313,7 @@ On 2.0.0.dev2609250715 (2026-09-29), a point lookup that 1.5.6 answers from 5.0�
 
 - The browser build cannot read a GeoParquet file DuckDB itself wrote (Invalid Error: stoi: no conversion, DuckDB-WASM 1.5.5 and 1.5.6, 2026-09-29). Such a file may not preview in the account page's Import dialog; a GDAL-written GeoParquet reads. Import it with lhbox table import instead.
 
-Using DuckDB with LakehouseBox and found something missing, wrong or out of date here? Write to hello@lakehousebox.com: what you ran, the version, and what happened. Product names and logos are trademarks of their owners; their use here does not imply endorsement.
+Using DuckDB with LakehouseBox and found something missing, wrong or out of date here? Write to support@lakehousebox.com: what you ran, the version, and what happened. Product names and logos are trademarks of their owners; their use here does not imply endorsement.
 
 ---
 HTML version: https://lakehousebox.com/docs/engines/duckdb/ · every page: https://lakehousebox.com/llms.txt · everything in one file: https://lakehousebox.com/llms-full.txt
