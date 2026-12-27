@@ -43,7 +43,9 @@ The import paths set the property before the first row lands. A table your engin
 
 Not on a partitioned table (--partition). DuckDB 1.5.5 and 1.5.6 refuse every INSERT into a partitioned table that carries this property: "Table property target-file-size-bytes is currently not supported for partitioned tables". So LakehouseBox leaves it off such a table. If one has it, run SET ignore_target_file_size_for_partitioned_tables = true; in DuckDB before writing (measured 2026-10-06).
 
-ZSTD compression. lhbox table import (CLI 0.6.13 and later) also sets write.parquet.compression-codec = zstd before the first row. Otherwise DuckDB's Iceberg writer writes SNAPPY, which hardly compresses coordinates. A table of 5,210 country and region polygons took 722 MB as SNAPPY. DuckDB 1.5.6 honours the property when the table carries it before the INSERT. ZSTD is also Iceberg's own default, and every engine reads it.
+ZSTD compression. Every table LakehouseBox creates also carries write.parquet.compression-codec = zstd, partitioned tables included. That covers the paths above, and a CREATE TABLE sent as SQL to our servers (query_rw, POST /v1/query_rw). A codec you name yourself stands. Without the property, DuckDB's Iceberg writer writes SNAPPY. On five public tables, ZSTD files were 27 to 44 % smaller and took the same time to write (DuckDB 2.0.1, 2026-12-27). SNAPPY hardly compresses coordinates. A table of 5,210 country and region polygons took 722 MB as SNAPPY. DuckDB 1.5.6 honours the property when the table carries it before the INSERT. ZSTD is also Iceberg's own default, and every engine reads it.
+
+A table your own DuckDB creates does not get it: add 'write.parquet.compression-codec' = 'zstd' to the WITH (…) of its CREATE TABLE.
 
 Two facts about table properties in DuckDB, measured:
 
