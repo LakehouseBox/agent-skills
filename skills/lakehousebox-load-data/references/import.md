@@ -265,6 +265,8 @@ When the file brings new columns, add them to the table first with ALTER TABLE â
 | import_outcome_unknown (exit 5) | the commit's outcome is unclear | run the lhbox table get it names before any re-run |
 | import_report_unavailable (exit 1, committed: true) | the rows are in, but the table could not be read back for the report | do not import again; lhbox table get shows the table |
 | geometry_crs_without_authority | a version-3 import of a CRS with no code | --format-version 2, or re-tag the CRS first |
+| unsafe_table_property | add-files, or an import with --row-group-rows: the table sets a property that would run code on your machine | nothing was committed; find out who set it, and remove it with lhbox table set-properties --remove |
+| foreign_table_location, foreign_metadata_file | the same commands: the table names a path outside its catalog's storage | nothing was committed; ask whoever writes the table |
 | schema_mismatch | add-files: the files do not share one schema, or do not fit the table | fix the files; nothing was copied |
 | files_have_field_ids | add-files: the files were written by an Iceberg engine | add them with that engine |
 | geometry_crs_mismatch | add-files: a file's CRS is not the table column's, case included | rewrite the file's crs, or use a table with that CRS (geometry(OGC:CRS84) for lon/lat) |
