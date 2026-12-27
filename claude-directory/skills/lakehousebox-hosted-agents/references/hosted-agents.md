@@ -188,16 +188,16 @@ Agents cannot POST to the web, run Python, or write PDF or Word files. To bring 
 
 ## Models
 
-Every model runs in the EU: the open models at Scaleway in Paris, the Claude models on Google Cloud (Vertex AI, its EU region), which is a US company. Choose one on the agent's page or with lhbox agent update <name> --model <model>. lhbox agent models lists the ones your organisation may use and which is the default. To keep every agent on models run by European companies, an admin switches the Claude models off and picks the default (What your organisation's admins decide).
+Every model runs in the EU: the open models at Scaleway in Paris, the Claude models on Google Cloud (Vertex AI, its EU region), which is a US company. The default is DeepSeek V4 Flash, in Paris: an agent or analyst runs on Claude only when somebody chooses it, for one agent on its page or with lhbox agent update <name> --model <model>, or for the whole organisation when an admin makes it the default. An agent made between 4 and 27 December 2026 without naming a model got a Claude model, the default of those weeks, and keeps it until you change it; an organisation whose admins saved its models then may have kept one as its default (Settings › Agents shows it). lhbox agent models lists the models your organisation may use and which is the default. DeepSeek does not see images or read PDFs: choose a Qwen model for images, a Claude model for PDFs. To keep every agent on models run by European companies, an admin switches the Claude models off (What your organisation's admins decide).
 
 | model | sees images | uses your allowance |
 |---|---|---|
-| claude-opus-5-5 (Claude Opus 5.5) | yes | ×2 |
-| claude-sonnet-5-6 (Claude Sonnet 5.6, the default where offered) | yes | ×1 |
-| claude-sonnet-5-5 (Claude Sonnet 5.5) | yes | ×1 |
-| deepseek-v4-flash (DeepSeek V4 Flash) | no | ×1 |
+| deepseek-v4-flash (DeepSeek V4 Flash, the default) | no | ×1 |
 | qwen3.6-35b (Qwen 3.6 35B) | yes | ~×0.8 |
 | qwen3.5-397b (Qwen 3.5 397B) | yes | ~×1.9 |
+| claude-opus-5-5 (Claude Opus 5.5) | yes | ×2 |
+| claude-sonnet-5-6 (Claude Sonnet 5.6) | yes | ×1 |
+| claude-sonnet-5-5 (Claude Sonnet 5.5) | yes | ×1 |
 
 The allowance counts tokens of DeepSeek V4 Flash. A run on a Qwen model is charged its input and output tokens, each weighted by that model's price over DeepSeek's. The figures above are for a typical run, about 12 % output. A model that writes long answers uses the allowance faster than that: the Qwen models reason before they answer. A run's record shows both its tokens and what it cost the allowance (allowance_tokens). Where the Claude models are offered, a Claude Opus token counts two and a Claude Sonnet token one, input and output alike. A prompt-cache read (the part of a conversation the model already has) counts a tenth of a token.
 
