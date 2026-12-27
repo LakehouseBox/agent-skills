@@ -160,7 +160,7 @@ Long writes as a job. A CREATE TABLE … AS or a script that needs minutes runs 
 
 - One job of an organisation runs at a time, and more wait. The compute counts as any query's.
 
-A script on a schedule. PUT /v1/write-schedules/{name} with the same script and "schedule": {"cron": "0 6 * * *", "tz": "Europe/Madrid"} runs it as a job each time, as the API key that made it. GET on the same path answers the next run, how the last one ended (last_run) and why it stopped, if it did (paused_reason). A revoked key pauses it. A run due while the last one still goes is skipped. DELETE ends it.
+A script on a schedule. PUT /v1/write-schedules/{name} with the same script and "schedule": {"cron": "0 6 * * *", "tz": "Europe/Madrid"} runs it as a job each time, as the API key that made it. GET on the same path answers the next run, how the last one ended (last_run) and why it stopped, if it did (paused_reason). It runs as long as that key does: a key that is revoked or has expired pauses it, and one from lhbox login ends after 30 days; send the PUT again with a working key to go on. A run due while the last one still goes is skipped. DELETE ends it.
 
 ### create_catalog
 
