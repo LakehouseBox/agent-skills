@@ -51,7 +51,7 @@ Two facts about table properties in DuckDB, measured:
 
 - Set the file size with CALL set_iceberg_table_properties('catalog.ns.table', {'write.target-file-size-bytes': '134217728'}) in DuckDB, or through the API. Not with ALTER TABLE … SET (write_target_file_size_bytes = …): that stores a property with a different name, which the writer ignores.
 
-- DuckDB's writer ignores write.parquet.row-group-size-bytes. Its files carry 122,880-row row groups (about 4.6 MB) whatever is set. A seven-column scan of eighteen 120 MB files therefore still merges into ~1,470 requests (§5d). Larger row groups need another writer (below).
+- DuckDB writes row groups of 122,880 rows (about 4.6 MB here) unless the table sets write.parquet.row-group-size-bytes. While that is set, DuckDB 1.5 refuses an INSERT that preserves insertion order; 2.0.1 accepts it. With the default, a seven-column scan of eighteen 120 MB files still merges into ~1,470 requests (§5d). Larger row groups need another writer (below).
 
 ## What you control
 
@@ -63,18 +63,28 @@ Choose the column your queries filter on most: a time column for time series, ot
 
 ### Tables with a geometry column
 
-When the files have a geometry column, lhbox table import (CLI 0.4.1) writes the rows in Hilbert order of the primary geometry. Nearby features then share files and row groups. The order is kept for good. Two settings below it are temporary workarounds for DuckDB 1.5 (measured 2026-09-29), and the import report's spatial_layout.temporary says so:
+When the files have a geometry column, lhbox table import (CLI 0.4.1) writes the rows in Hilbert order of the primary geometry. Nearby features then share files and row groups. The order is kept for good. Two settings below it are temporary workarounds for DuckDB (measured 2026-09-29), and the import report's spatial_layout.temporary says so:
 
 | setting | why, today | goes when |
 |---|---|---|
-| one writer thread (SET threads = 1) | DuckDB's parallel Iceberg write spreads an ORDER BY across every file | DuckDB keeps the order in parallel Iceberg writes (in progress for DuckDB 2.0, duckdb-iceberg#1292) |
-| 8 MB row groups for the import's own INSERT | DuckDB's default is ~80 MB (122,880 rows); the table property that shrinks them makes every plain DuckDB INSERT fail while it is set, so the import removes it right after | DuckDB honours write.parquet.row-group-limit, or the bytes property with insertion order kept |
+| one writer thread (SET threads = 1) | DuckDB's parallel Iceberg write spreads an ORDER BY across every file | DuckDB keeps the order in parallel Iceberg writes (2.0.1 does not yet) |
+| 2 to 8 MB row groups for the import's own INSERT | DuckDB's default is ~80 MB (122,880 rows); the table property that shrinks them makes every plain INSERT from DuckDB 1.5 fail while it is set, so the import removes it right after | nobody writes with DuckDB 1.5 |
+
+The import picks the row-group size from the geometry's share of the row: 2 MB when the table is almost all geometry, 8 MB when the geometry is a quarter of the bytes or less. Small row groups make an area lookup read less. DuckDB fetches about 1 MB at least per column and row group, so on a wide table they would make a scan of the whole geometry column read far more than it holds. Measured on 2026-12-27 with DuckDB 2.0.1 (bytes per area lookup, SELECT *):
+
+| table | geometry's share | 8 MB row groups | the import's choice |
+|---|---|---|---|
+| 1.3 million buildings, 3 columns | 81 % | 11.2 MB | 2.5 MB: 3.8 MB read |
+| 645,000 buildings, 7 columns | 50 % | 9.8 MB | 4 MB: 5.4 MB read |
+| 2.2 million places, 16 columns | 14 % | 3.0 MB | 8 MB: unchanged |
 
 An append into a table that already has bbox_xmin, bbox_ymin, bbox_xmax and bbox_ymax still fills them from the geometry, so a filter on them never misses new rows.
 
-### Spatial filters: write them with &&
+### Spatial filters
 
-The server-side query (DuckDB 2.0.1) skips data for ST_Intersects and ST_DWithin too, as it does for &&. On 600,000 polygons a small box read 2.5 MB of 33 MB with either (2026-12-23). Transform the box to the column's coordinate system, never the column: a transformed column is read whole. The rest of this section is about DuckDB 1.5.
+Use DuckDB 2.0.1 or newer, as the server-side query does. It skips data for ST_Intersects, ST_DWithin and && alike. On 600,000 polygons a small box read 2.5 MB of 33 MB with either (2026-12-23). Transform the box to the column's coordinate system, never the column: a transformed column is read whole.
+
+On DuckDB 1.5, two limits apply. Reading a table through the catalog, it skips nothing in files that DuckDB 2 wrote, so a lookup reads the whole geometry column: 103 MB where 2.0.1 read 10.5 (2026-12-27). And in files DuckDB 1.5 wrote, it needs the filter below.
 
 DuckDB 1.5 skips data files (by the manifest's geometry bounds) and row groups (by the native geometry statistics) for the bounding-box operator &&. It never skips them for ST_Intersects alone. Put both in the query: && narrows the data, and ST_Intersects gives the exact answer.
 

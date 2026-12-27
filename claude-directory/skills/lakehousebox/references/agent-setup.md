@@ -36,7 +36,7 @@ The CLI needs Python 3.9 or newer. Where a sandbox refuses the install step, ins
 
 - Let lhbox duckdb or lhbox connect write the ATTACH. By hand, DuckDB attaches the bare bucket name from the recipe: ATTACH '<warehouse_name>'. With DuckDB 1.5.x, the form ATTACH 's3://…' attaches read-only and every write fails (2.0.1 writes through either). PyIceberg and Spark want the opposite: warehouse='s3://<bucket>/'.
 
-- Use DuckDB 2.0.1, or at least 1.5.5 to write. Older versions write metadata the catalog's maintenance cannot read. For spatial filters with &&, use 1.5.6 or newer.
+- Use DuckDB 2.0.1 or newer. Versions before 1.5.5 write metadata the catalog's maintenance cannot read. DuckDB 1.5 can read a whole geometry table where 2.0.1 reads a few megabytes.
 
 - There is no CREATE OR REPLACE TABLE. Views work from your own engine only. CREATE VIEW in DuckDB makes one that any engine connected to the catalog reads; queries we run for you (MCP query, scheduled SQL, agents) answer view_not_supported. For those, keep a summary as a table, rebuilt as follows or by a scheduled query (Scheduled SQL). To rebuild a table's rows, BEGIN; DELETE FROM t; INSERT INTO t SELECT …; COMMIT; is one commit: readers see the old rows until it lands, and a run that fails or is killed before COMMIT leaves them. A change of columns needs no DROP: ALTER TABLE … ADD COLUMN, RENAME COLUMN and DROP COLUMN change the table in place, and in one BEGIN … COMMIT with an UPDATE they are one commit. A corrected file goes in with MERGE INTO (DuckDB).
 

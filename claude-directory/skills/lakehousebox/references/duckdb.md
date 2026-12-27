@@ -219,9 +219,11 @@ That was measured at 0.8 s for a small table, and read back as POINT. lhbox tabl
 
 Measured against the service: a million rows (18 MB of Parquet) in about 2.3 s from a laptop, three data files, one commit; format-version 2.
 
-### Filter with &&, and use DuckDB 1.5.6 or 2.0.0
+### Spatial filters: use DuckDB 2.0.1
 
 The server-side query (DuckDB 2.0.1) skips data for ST_Intersects and ST_DWithin too, as it does for &&. On 600,000 polygons a small box read 2.5 MB of 33 MB with either (2026-12-23). Transform the box to the column's coordinate system, never the column: a transformed column is read whole. The rest of this section is about DuckDB 1.5.
+
+Reading a table through the catalog, DuckDB 1.5 skips nothing in files that DuckDB 2 wrote: a lookup read 103 MB where 2.0.1 read 10.5 (2026-12-27). What follows holds for files DuckDB 1.5 wrote.
 
 DuckDB 1.5 skips data files (by the geometry bounds in the table's manifests) and row groups (by the native geometry statistics) for the bounding-box operator &&. It never skips them for ST_Intersects alone. Put both in the query: && narrows the data, and ST_Intersects gives the exact answer.
 
@@ -271,7 +273,7 @@ What a DuckDB query reads is decided by how the table was written. How tables ar
 
 - Row groups. DuckDB ignores write.parquet.row-group-limit. 1.5.6 writes 122,880-row row groups by default and will not cut one below 2,048 rows, whatever ROW_GROUP_SIZE says (2026-10-02); 2.0.1 wrote 300,000 rows as one row group (2026-12-03).
 
-- Geometry tables that lhbox table import writes are in Hilbert order of the primary geometry. They are written by one thread with 8 MB row groups, so nearby features share files and row groups. On Overture's places (7.26 million points), a box around central Madrid read 1.1–1.8 MB, against 25.8–27.4 MB from the same data as a version-2 WKB table. The price: a whole-table aggregate made 399 requests in 3.5 s instead of 16 in 1.0 s (DuckDB 1.5.6, 2026-10-02).
+- Geometry tables that lhbox table import writes are in Hilbert order of the primary geometry. They are written by one thread with 2 to 8 MB row groups, so nearby features share files and row groups. On Overture's places (7.26 million points), a box around central Madrid read 1.1–1.8 MB, against 25.8–27.4 MB from the same data as a version-2 WKB table. The price: a whole-table aggregate made 399 requests in 3.5 s instead of 16 in 1.0 s (DuckDB 1.5.6, 2026-10-02).
 
 - Large polygons do not cluster. With that 2,048-row floor, 5,210 country and region polygons (461 MB) make 2–3 row groups whatever the order. A point lookup then reads the whole table. Order such a table by an attribute you filter on instead (--order-by country_code). A one-country query then read 247 MB, against 237 MB from the same data as a version-2 table.
 
