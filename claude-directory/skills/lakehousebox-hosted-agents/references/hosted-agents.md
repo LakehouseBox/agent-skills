@@ -494,7 +494,7 @@ lhbox agent update garden_morning --integration linear:list_issues,create_issue
 
 The person: opens the sign-in link in a browser where they are signed in to LakehouseBox, and approves.
 
-A server that supports standard MCP sign-in needs no setup on the person's side: LakehouseBox registers itself there. The sign-in link completes only in a browser signed in to LakehouseBox. Credentials are stored encrypted and are never shown or returned. A run gets a short-lived token only for the integrations its agent uses, and can reach only those servers. lhbox integration list, show, reconnect and delete --yes manage them; the account page has the same.
+A server that supports standard MCP sign-in needs no setup on the person's side: LakehouseBox registers itself there. The sign-in link completes only in a browser signed in to LakehouseBox. Credentials are stored encrypted and are never shown or returned. A run gets a short-lived token only for the integrations its agent uses, and can reach only those servers. lhbox integration list, show, reconnect and delete --yes manage them; the account page has the same. An API token of yours cannot delete one (403 integration_needs_person) unless it is an admin's: do it signed in as yourself.
 
 Who may attach them. Only you attach your integrations and web keys to an agent. Only you change an agent that uses them: its prompt, catalogs and tables, and detaching them too. You do it signed in as yourself, on the account page or with the CLI signed in as you (lhbox login, or your own personal key). A token cannot, even one you made: an API token, a key limited to some catalogs or an MCP client.
 
