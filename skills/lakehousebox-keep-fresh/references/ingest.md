@@ -74,6 +74,7 @@ POST /v1/sinks/{sink_id}
 | 404 sink_not_found | the sink was deleted |
 | 403 send_only / forbidden | an MCP access token, or an API key or token without the right to send to this sink |
 | 409 sink_disabled (disabled_reason: table_missing) | the table went away: recreate it and make a new sink |
+| 409 sink_disabled (disabled_reason: foreign_table_location) | the table's write.data.path or write.metadata.path is outside its catalog's own storage: remove the property, and the sink goes on by itself within minutes with the batches that waited |
 | 409 quota_exceeded | the organisation is over its storage tier (the gate runs before any write) |
 | 409 batch_in_progress (Retry-After: 1) | a batch with the same Idempotency-Key is being stored right now: retry with the same key, it answers duplicate |
 | 413 batch_too_large (limit_bytes) | over 16 MiB: split the array |
