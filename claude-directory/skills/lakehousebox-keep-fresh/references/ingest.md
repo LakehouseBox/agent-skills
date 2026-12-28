@@ -262,6 +262,10 @@ lhbox sink update app_logs --retention-days 30 --retention-column ts
 
 - lhbox sink get app_logs answers retention.last: up to which day, when, and rows_deleted, or the error. A run that failed is tried again within the hour or so.
 
+- It belongs to the sink, not to whoever set it: it goes on after they leave, lose write or have their key revoked. retention.set_by says who set it, and retention.setter_ended that they no longer write the catalog (lost_write) or that the API key they used was revoked (key_revoked). The answer that removes or cuts them, or revokes the key, lists those sinks in retentions_still_running. A rule set before 2026-12-27 names nobody.
+
+- An admin, or anyone who writes the catalog, turns it off on any sink, whoever created it: lhbox sink update app_logs --no-retention. Setting it again puts it in your name.
+
 - A sink the platform disabled still has its old rows deleted. An installation without server-side writes refuses the setting (409 retention_unavailable).
 
 - Queries stop seeing the deleted rows at once. The files that held them go as the table's snapshots expire.
