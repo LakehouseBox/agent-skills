@@ -426,6 +426,8 @@ lhbox artifact restore Ab12Cd34
 
 - When an agent or an admin deletes a page, the person it belongs to gets an email with the way to restore it (at most five such emails an hour; the Deleted list has every one).
 
+- An admin cannot open a page you keep private. They can take a copy of it when they export the whole organisation to move it (lhbox org export --everyone); you then get an email that says who did it and when.
+
 - A restored page is private, whatever it was. The people it was shared with by name keep it; its owner shares it again from the page. Whoever may delete a page may restore it, except through an MCP connection.
 
 - DELETE /v1/artifacts/{id}, POST /v1/artifacts/{id}/restore, GET /v1/artifacts?deleted=true.
