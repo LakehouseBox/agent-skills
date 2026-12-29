@@ -7,7 +7,7 @@ Part of MCP (https://lakehousebox.com/docs/mcp/).
 
 ## The tools
 
-Sixteen tools only read, and are marked so (readOnlyHint, idempotentHint). connect_machine changes no data (readOnlyHint) but gives a machine a new token on each call. Fourteen change things: query_rw, create_catalog, document_table, set_agents_md, keep_account, talk_to_agent, publish_artifact, edit_artifact, delete_artifact, save_named_query, delete_named_query, save_page_assistant, test_page_assistant and restore_change. The counts include object_history and restore_change, which only a server that turns them on lists (below). query_rw, delete_artifact and delete_named_query are marked destructiveHint, so a client that honours it asks before they run.
+The tools that only read are marked so (readOnlyHint, idempotentHint). connect_machine changes no data (readOnlyHint) but gives a machine a new token on each call. These change things: query_rw, create_catalog, document_table, set_agents_md, propose_agents_md, write_context, undo_context, keep_account, talk_to_agent, publish_artifact, edit_artifact, delete_artifact, save_named_query, delete_named_query, save_page_assistant, test_page_assistant and restore_change. object_history and restore_change are listed only by a server that turns them on (below). query_rw, document_table, set_agents_md, talk_to_agent, delete_artifact and delete_named_query are marked destructiveHint, so a client that honours it asks before they run.
 
 Questions to the person. A client that can show a form to the person (protocol 2026-07-28 elicitation, form mode: Claude Code does) is asked three things directly, so the agent never answers for the person:
 
