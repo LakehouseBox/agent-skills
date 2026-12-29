@@ -22,7 +22,9 @@ The page is plain HTML, CSS and JavaScript. It loads one module, the runtime, fr
 
 ```
 <!doctype html>
+<html lang="en">
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
 <title>Readings</title>
 <h1>Readings, last 14 days</h1>
 <div id="total">Loading…</div>

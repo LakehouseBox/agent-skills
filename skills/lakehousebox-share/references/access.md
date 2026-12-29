@@ -263,6 +263,8 @@ lhbox token revoke nightly-load
 
 A token can create tokens within its own role and grants. Revoking a token also revokes every token below it.
 
+A token ends with the key that made it. The key lhbox login saves ends on a date, at most 30 days after the login, and so does every token made with it: expires_at in the answer is that date. For a job that has to go on, make its key on the website (Settings › Access keys).
+
 ### The MCP server
 
 Approving the remote MCP server (https://lakehousebox.com/docs/mcp/) also creates a token. It holds its own grants, or all catalogs, including ones created later, at read or at read and write. With all catalogs, it holds that level on each catalog, but never more than you hold there yourself at the moment it is used. So a catalog you create later needs no new approval, and one you lose is gone from it at once. The account page lists it as "All catalogs (read)". Connecting again changes it; revoking ends it.

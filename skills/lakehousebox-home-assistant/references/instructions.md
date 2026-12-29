@@ -37,7 +37,7 @@ In this order:
 
 - lhbox whoami answers: a key is already saved. Use it, and make a catalog for the history: lhbox catalog create lakehouse.
 
-- The person is at the keyboard: lhbox login prints a link and a code; they sign up or log in, tick write and approve. Then lhbox catalog create lakehouse.
+- The person is at the keyboard: lhbox login prints a link and a code; they sign up or log in and click Approve. Then lhbox catalog create lakehouse.
 
 - Otherwise, and this is the usual case when you are setting this up on your own:
 

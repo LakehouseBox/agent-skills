@@ -80,7 +80,7 @@ The pair can write to the whole catalog, so keep it in your shell or an uncommit
 
 ## 4. Publish the folder read-only
 
-Only an admin of the organisation can publish. The key lhbox login gives a machine is a member's, so an agent's attempt is refused (Only an admin of the organisation may make this warehouse public): ask the person to publish from the account page or to run this command signed in as an admin; never ask them to make the machine's key an admin (recorded agent run, 2026-10-04).
+Only an admin of the organisation can publish. The key lhbox login gives a machine acts as the person who approved it: if they are an admin, this command publishes, so an agent asks them before it runs it. If they are not, it is refused (Only an admin of the organisation may make this warehouse public): an admin publishes from the account page.
 
 ```
 lhbox catalog publish portland --confirm portland --files portland/
@@ -306,7 +306,7 @@ Wrote AGENTS.md to catalog portland: 1394 bytes, sha256 e2faa423d0c6593589232fc1
 
 - The table is a copy. A collection imported as a table is stored twice, and both copies count against the public allowance.
 
-- No tool writes the iceberg: block yet, and metadata_location changes with every commit to the table. The table root (s3://<handle>--portland/transit/stops) stays the same.
+- No tool writes the iceberg: block yet, and metadata_location changes with every commit to the table. The table root (s3://<handle>--portland/transit/stops-<uuid>) stays the same.
 
 - Format version 3 tables are compacted like any other (since 2026-09-30), and a table with one geometry column keeps its spatial order through compaction, so appends do not undo the import's layout.
 

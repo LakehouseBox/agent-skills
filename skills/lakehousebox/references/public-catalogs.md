@@ -166,12 +166,12 @@ One table by its files suits an engine that reads Iceberg files without a catalo
 
 ```
 CREATE SECRET lhbox_public (TYPE S3, ENDPOINT 'public-s3.lakehousebox.com', URL_STYLE 'path', USE_SSL true, KEY_ID '', SECRET '');
-SELECT count(*) FROM iceberg_scan('s3://<handle>--<catalog>/<ns>/<table>');   -- the root reads <ns>/<table>/metadata/version-hint.text
+SELECT count(*) FROM iceberg_scan('s3://<bucket>/<ns>/<table>-<uuid>');   -- the root reads <root>/metadata/version-hint.text
 ```
 
-The bucket name is the catalog's own: read bucket in lhbox catalog get rather than assuming the shape, since older catalogs have a w-<uuid> bucket (Numbers and dates).
+Do not build the root from the table's name: a table's folder is usually <table>-<uuid>, and an older catalog's bucket is w-<uuid>. lhbox catalog public-url <name> --table <ns>.<table> prints the address of the table's current metadata file, …/<bucket>/<ns>/<table>-<uuid>/metadata/…: the root is the part between the host and /metadata/. A wrong root also fails with "no version-hint could be found".
 
-lhbox catalog public-url <name> --table <ns>.<table> prints a table's current metadata URL, which changes on every commit. The table-root form follows version-hint.text. It is current at once after a change made through LakehouseBox. After a commit an engine makes directly, it is current within about ten minutes, and reads the previous version until then.
+The metadata address itself changes on every commit. The table-root form follows version-hint.text. It is current at once after a change made through LakehouseBox. After a commit an engine makes directly, it is current within about ten minutes, and reads the previous version until then.
 
 A reader with no account gets no catalog access: the REST catalog stays closed to anonymous callers.
 

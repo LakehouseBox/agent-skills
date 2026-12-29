@@ -297,7 +297,7 @@ As measured with DuckDB 1.5.6 (2026-10-03) unless dated otherwise:
 
 - DuckDB now and then commits a 0-row data file (1 of 44 files for the 81-million-row places, single-threaded). It costs one manifest entry and nothing else.
 
-- Other engines and DuckDB's geometry tables. Spark 4.1 with Iceberg 1.12 reads every value. Trino 483 reads them without spatial pruning. Snowflake fails on large DuckDB-written point and polygon tables; it reads line tables (Snowflake (https://lakehousebox.com/docs/engines/snowflake/)). iceberg-go 0.7.0 cannot read them ("only parquet format is implemented, got parquet").
+- Other engines and DuckDB's geometry tables. Spark 4.1 with Iceberg 1.12 reads every value of a table written by DuckDB 1.5.6, and fails with ST_INVALID_CRS_VALUE on the geometry column of one written by 2.0.1 (its other columns read; 2026-12-29). Trino 483 reads them without spatial pruning. Snowflake fails on large DuckDB-written point and polygon tables; it reads line tables (Snowflake (https://lakehousebox.com/docs/engines/snowflake/)). iceberg-go 0.7.0 cannot read them ("only parquet format is implemented, got parquet").
 
 - DuckDB 2.0.0 (released 2026-10-21) prunes with && through Iceberg. The 2.0 nightlies before 19 October did not.
 
