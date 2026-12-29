@@ -197,7 +197,7 @@ The report warns about these, and changes nothing:
 
 The person: opens a catalog, goes to Tables and chooses Import files. The dialog has three steps:
 
-- Choose files: files on their computer (Parquet, CSV, or JSON: .json, .jsonl, .ndjson), or files in a bucket LakehouseBox serves (one of your catalogs, or a public one). The key they type stays in the tab and is never sent to LakehouseBox. The page cannot read a bucket at another provider: download the files, or read the bucket with lhbox duckdb on your computer.
+- Choose files: files on their computer (Parquet, CSV, or JSON: .json, .jsonl, .ndjson), or files in an S3-compatible bucket at any provider (below).
 
 - Preview: the columns, their DuckDB and Iceberg types, and the first rows. For CSV and JSON, Ignore errors drops rows that fail to parse.
 
@@ -208,6 +208,35 @@ Import into … writes the table from the tab, with the catalog credential, as o
 The files travel from the disk through the browser, so a large import is bound by the upload speed. The browser engine is single-threaded with a 4 GB address space. Large sets of files are better imported with the CLI.
 
 Under Or ask your agent, the dialog gives the same import as an lhbox table import command and as DuckDB statements (The same import in DuckDB), with no credential in it.
+
+### From a bucket at any provider
+
+Choose Import from cloud storage (S3-compatible) instead, and name the files: s3://my-bucket/exports/*.parquet.
+
+- Endpoint: empty for Amazon S3. Another provider gives you its address: <account>.r2.cloudflarestorage.com for Cloudflare R2, s3.lakehousebox.com for one of your catalogs here. It must be https.
+
+- Region: on Amazon S3 leave it empty, and the bucket's own is found. R2 takes auto.
+
+- URL style: leave it on automatic. An Amazon S3 bucket with a dot in its name needs path, and its region.
+
+- Key: empty for a public bucket. A private one needs a key that may list the bucket and read its files. The key stays in the browser tab, is never sent to LakehouseBox, and is gone when the dialog closes.
+
+- Size: up to 512 MB a file and 2 GB in all, because the files pass through the tab. For more, use lhbox table import or lhbox duckdb on your computer.
+
+The bucket must allow the page. A browser reads a bucket for a web page only if the bucket says so, in its CORS rules. On Amazon S3 this is under Permissions, Cross-origin resource sharing (CORS):
+
+```
+[{"AllowedOrigins": ["https://lakehousebox.com"], "AllowedMethods": ["GET", "HEAD"], "AllowedHeaders": ["*"], "ExposeHeaders": ["x-amz-bucket-region"]}]
+```
+
+On a self-hosted install, write your own site's address instead; the dialog shows the rule with the right one. The rule gives nobody access: a private bucket still needs the key. If you cannot change the bucket, lhbox duckdb on your computer reads it without one.
+
+| The preview says | What it means |
+|---|---|
+| cannot_reach | the browser was not allowed to read the answer: no CORS rule for the page, or a wrong region, endpoint or bucket name |
+| access_denied | the bucket answered and refused: no key for a private bucket, a wrong key, or a key without the rights |
+| wrong_region | the bucket is in another region, which the message names when the provider says it |
+| not_found | no file matches the path |
 
 ## Other formats and your own SQL
 
