@@ -197,7 +197,7 @@ The report warns about these, and changes nothing:
 
 The person: opens a catalog, goes to Tables and chooses Import files. The dialog has three steps:
 
-- Choose files: files on their computer (Parquet, CSV, or JSON: .json, .jsonl, .ndjson), or files in S3-compatible cloud storage. For cloud storage, the key they type stays in the tab and is never sent to LakehouseBox. The bucket's CORS must allow the site to read.
+- Choose files: files on their computer (Parquet, CSV, or JSON: .json, .jsonl, .ndjson), or files in a bucket LakehouseBox serves (one of your catalogs, or a public one). The key they type stays in the tab and is never sent to LakehouseBox. The page cannot read a bucket at another provider: download the files, or read the bucket with lhbox duckdb on your computer.
 
 - Preview: the columns, their DuckDB and Iceberg types, and the first rows. For CSV and JSON, Ignore errors drops rows that fail to parse.
 

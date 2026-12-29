@@ -98,7 +98,7 @@ SELECT count(*) FROM analytics.events.clicks AT (VERSION => <snapshot id>);
 
 - The timestamp is UTC. The table is read as of the newest snapshot committed at or before it.
 
-- A time before the oldest snapshot the catalog still keeps answers sql_error: "Could not find snapshot at or before timestamp". describe_table (MCP) lists the snapshots a table has, with their commit times.
+- A time before the oldest snapshot the catalog still keeps answers sql_error: "Could not find snapshot at or before timestamp". describe_table (MCP) lists the snapshots a table has, with their ids and commit times; the query tool refuses iceberg_snapshots.
 
 - The answer's snapshots field names each table's current snapshot, not the older one an AT clause read.
 
