@@ -62,7 +62,7 @@ lhbox duckdb --catalog <handle>/<catalog>        # another organisation's public
 
 lhbox duckdb runs the duckdb binary with the recipe in a private file, removed a second later. Arguments after -- go to duckdb.
 
---persist writes the catalog credential as DuckDB persistent secrets instead. They sit in DuckDB's secret directory, readable by any DuckDB you run. The shell and Python then need only the printed ATTACH. Revoke them with lhbox catalog rotate or DROP PERSISTENT SECRET.
+--persist writes the catalog credential as DuckDB persistent secrets instead. They sit in DuckDB's secret directory, readable by any DuckDB you run. The shell and Python then need only the printed lines. Revoke them with lhbox catalog rotate or DROP PERSISTENT SECRET.
 
 To paste the statements yourself, or hand them to an agent:
 
@@ -81,9 +81,12 @@ CREATE SECRET lhbox (TYPE ICEBERG, CLIENT_ID '<client_id>', CLIENT_SECRET '<clie
 CREATE SECRET lhbox_s3 (TYPE S3, KEY_ID '<client_id>', SECRET '<client_secret>',
                             ENDPOINT 's3.lakehousebox.com', URL_STYLE 'path', USE_SSL true, REGION 'us-east-1');
 ATTACH '<handle>--<catalog>' AS <catalog_name> (TYPE ICEBERG, ENDPOINT 'https://catalog.lakehousebox.com', SECRET lhbox);
+SET iceberg_use_metadata_log = false;
 -- '<handle>--<catalog>' is the recipe's warehouse_name (older catalogs keep w-<uuid>)
 -- e.g. SELECT * FROM <catalog_name>.<namespace>.<table> LIMIT 10;
 ```
+
+Keep SET iceberg_use_metadata_log = false in every session, after the ATTACH. Without it DuckDB (1.5.3 and newer) picks a table's version by your computer's clock: one 3 seconds slow read a table without its latest rows and said nothing, and could not write to a table it had just created (DuckDB 2.0.1, 2026-12-29).
 
 The lhbox_s3 secret is not needed to read or write tables through the catalog: vended credentials cover that. It lets read_blob('s3://acme-corp--acme-corp/**') and friends inspect the bucket. The recipe attaches the catalog under its own name (catalog_alias in the API answer). That is acme_corp for the default catalog, which the examples on this page assume.
 
