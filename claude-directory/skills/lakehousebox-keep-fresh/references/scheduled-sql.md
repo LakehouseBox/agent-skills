@@ -25,7 +25,7 @@ FROM read_json('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_ho
                columns = {id: 'VARCHAR', "time": 'BIGINT', mag: 'DOUBLE', place: 'VARCHAR', geometry: 'JSON'})
 ```
 
-Without columns, the same read gives every property and a geometry column of type GEOMETRY. Engine 1.5 reads the file as one row instead. For a query that runs on both engines, read the file whole with format = 'unstructured' and unnest its features (without that option, this form returns 0 rows on 2.0: see the engine):
+Without columns, the same read gives every property and a geometry column of type GEOMETRY. To read the file whole instead, as one row, add format = 'unstructured' and unnest its features (without that option, this form returns 0 rows: see the engine):
 
 ```
 SELECT f->>'id'                                                      AS quake_id,
@@ -213,9 +213,9 @@ GROUP BY r.basin_id
 
 ## The engine
 
-A sink runs on one DuckDB engine and keeps it: 2.0 (DuckDB 2.0.1, the default) or 1.5 (DuckDB 1.5.6). The engine is stored when the sink is created (--engine, else the default of that day), so a later change of LakehouseBox's default never changes what an existing sink runs. Moving a sink (lhbox sink update <sink> --engine 1.5) previews its query on the new engine against the table first, and is refused if it does not run or fit there. Previews take --engine too. Every run in lhbox sink runs names its engine.
+A sink runs on one DuckDB engine and keeps it: 2.0 (DuckDB 2.0.1). 1.5 was withdrawn on 30 December 2026, for a security flaw with no fixed 1.5 release: naming it answers engine_unavailable, and a sink pinned to it moved to 2.0. The engine is stored when the sink is created (--engine, else the default of that day), so a later change of LakehouseBox's default never changes what an existing sink runs. Moving a sink (lhbox sink update <sink> --engine <engine>) previews its query on the new engine against the table first, and is refused if it does not run or fit there. Previews take --engine too. Every run in lhbox sink runs names its engine.
 
-The engines read some sources differently. The one we know of: DuckDB 2.0's read_json reads a GeoJSON FeatureCollection as one row per feature (its properties as columns, plus a GEOMETRY column), where 1.5 reads the file as one row with a features list. A query written for 1.5, unnest(features) over read_json(url, columns = {features: 'JSON[]'}), runs on 2.0 without an error and returns 0 rows. Either write it for 2.0 (the first example above), or add format = 'unstructured' to its read_json, which reads the file as one row on both engines (measured on the USGS feed, 2026-10-24: 238 rows on 1.5.6, and on 2.0.0 with it; 0 on 2.0.0 without).
+DuckDB 2.0 reads some sources differently from 1.5. The one we know of: DuckDB 2.0's read_json reads a GeoJSON FeatureCollection as one row per feature (its properties as columns, plus a GEOMETRY column), where 1.5 reads the file as one row with a features list. A query written for 1.5, unnest(features) over read_json(url, columns = {features: 'JSON[]'}), runs on 2.0 without an error and returns 0 rows. Either write it for 2.0 (the first example above), or add format = 'unstructured' to its read_json, which reads the file as one row on both engines (measured on the USGS feed, 2026-10-24: 238 rows on 1.5.6, and on 2.0.0 with it; 0 on 2.0.0 without).
 
 Because 0 rows fit any table, a change of a sink's query or engine whose preview returns 0 rows, while the sink's recent runs (its last 10 finished ones) returned rows, is refused with 409 preview_empty and changes nothing. When an empty answer is what you expect now, send the change again with allow_empty: true (lhbox sink update <sink> … --force).
 
@@ -442,7 +442,6 @@ lhbox sink runs madrid_air                                             # state, 
 lhbox sink pause madrid_air                                            # hold the schedule
 lhbox sink resume madrid_air                                           # start it again
 lhbox sink update madrid_air --sql @v2.sql                             # a new query
-lhbox sink update madrid_air --engine 1.5                              # another DuckDB engine, previewed first
 lhbox sink create ... --mode replace --min-rows 1000                   # each run replaces the table (above)
 lhbox sink update gtfs_trips --min-rows 50000                          # a replace sink's guard
 lhbox sink create ... --files --max-file-size 20MB                     # its rows are files to fetch (above)
@@ -507,7 +506,7 @@ GET   /v1/sinks/{id}/runs      state (queued, running, retry_wait, materialised,
 
 ## On the account page
 
-A catalog's Sinks tab lists its SQL sinks next to the other sinks: the engine (DuckDB 2.0 or 1.5), whether each run replaces the table (and its min_rows), the schedule, the last runs with the engine each ran on, Run now and Pause / Resume.
+A catalog's Sinks tab lists its SQL sinks next to the other sinks: the engine, whether each run replaces the table (and its min_rows), the schedule, the last runs with the engine each ran on, Run now and Pause / Resume.
 
 A person who can write to the catalog can also make and change a SQL sink there:
 
