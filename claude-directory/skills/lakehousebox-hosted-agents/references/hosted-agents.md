@@ -48,6 +48,8 @@ lhbox agent show garden_morning                   # its definition, schedule, me
 
 The account page does the same: Agents, "+ Create agent".
 
+A prompt may hold HTML, for example a page the agent should publish, and is kept as you wrote it. A prompt that is only HTML, with no words of instruction, is refused, and so is a description with HTML tags: it is one line of plain text.
+
 lhbox agent update <name> changes any part of an agent. Only what you pass changes, and every change is a new version. --pause and --resume stop and restart its schedule. lhbox agent delete <name> --yes removes it; its runs stay readable.
 
 ## What an agent can do in a run
