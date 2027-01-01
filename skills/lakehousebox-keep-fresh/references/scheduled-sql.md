@@ -490,6 +490,7 @@ POST  /v1/sinks                {name, warehouse, table, sql, every + offset? or 
 PATCH /v1/sinks/{id}           {sql?, every?, offset?, schedule?, paused?, key?, engine?, min_rows?, allow_empty?}   a new query or
                                engine is previewed against the table first; 0 rows there after runs with rows: 409
                                preview_empty unless allow_empty
+                               resuming one whose creator or query author is a business user: 409 business_user
 POST  /v1/sinks/{id}/run       one run now (a paused sink too: a builder's, 403 business_user); 409 run_already_queued
 POST  /v1/sql/connections     {warehouse, name, url_prefix, kind: bearer|header|basic, header_name?, value}
                               or {warehouse, name, url_prefix, kind: query, params: {NAME: value, …}}   (1 to 8)
