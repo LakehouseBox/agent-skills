@@ -363,7 +363,7 @@ When looking at the files stops at one of these, the answer says so (more_files,
 - Connections. Any member may create one, or only admins: the organisation's policy, lhbox org policy --create-connections admins (see what members may do (https://lakehousebox.com/docs/access/#what-members-may-do)). A connection belongs to its maker, a person or a token, and is private to them: besides its owner and the admins, only those it is shared with may use it, that is attach connected catalogs from it.
 
 ```
-lhbox connection share exports --everyone             # every member may attach from it
+lhbox connection share exports --everyone             # every builder may attach from it
 lhbox connection share exports --principal <id>       # one person or token
 lhbox connection unshare exports --principal <id>
 lhbox connection rotate exports --access-key-id-env SRC_KEY_ID --value-env SRC_SECRET   # a new key, in place
@@ -372,7 +372,7 @@ lhbox connection transfer exports --to <id>
 
 Its owner or an admin replaces its key, shares, transfers or deletes it; an admin sees every connection. A connection that connected catalogs use is not deleted until they are detached.
 
-- Connected catalogs. Attached by whoever may use the connection; managed (opened, granted, looked at again, detached) by an admin or the person who attached it. Reading one never needs the connection: an admin reads every connected catalog; a member reads one opened to the organisation; a person, token or agent reads one it was granted. A new connected catalog is Restricted unless attached with --everyone.
+- Connected catalogs. Attached by a builder who may use the connection; managed (opened, granted, looked at again, detached) by an admin or the person who attached it (made a business user, they may restrict or detach it, not open it). Reading one never needs the connection: an admin reads every connected catalog; a member reads one opened to the organisation; a person, token or agent reads one it was granted. A new connected catalog is Restricted unless attached with --everyone.
 
 ```
 lhbox source access exports everyone                  # every member reads it
